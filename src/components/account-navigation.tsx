@@ -13,10 +13,12 @@ const sections = [
 
 export function AccountNavigation() {
   const pathname = usePathname();
-  const active = Math.max(0, sections.findIndex(section => pathname === section.href));
+  // O cadastro completo fica dentro de "Meus dados".
+  const current = pathname === '/minha-conta/certificado' ? '/minha-conta/dados' : pathname;
+  const active = Math.max(0, sections.findIndex(section => current === section.href));
   return <nav className="ca-tabs" aria-label="Área do cliente" style={{ ['--active' as string]: active, ['--tab-color' as string]: sections[active].color }}>
     <span className="ca-tabs-pill" aria-hidden="true" />
-    {sections.map(({ href, label, icon: Icon }, index) => <Link key={href} href={href} aria-current={index === active && pathname === href ? 'page' : undefined}>
+    {sections.map(({ href, label, icon: Icon }, index) => <Link key={href} href={href} aria-current={index === active && current === href ? 'page' : undefined}>
       <Icon size={18} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>
     </Link>)}
   </nav>;
