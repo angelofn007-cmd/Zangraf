@@ -141,3 +141,13 @@ body:has(.auth-shell) .zg-header{display:none}
 
 /* Fundo atrás do cartão de login na mesma cor da página (sem mancha) */
 .section:has(>.auth-shell),html[data-theme=dark] .section:has(>.auth-shell){background:none}
+
+/* Recuperar senha: só o painel do formulário, centralizado. */
+.auth-panel.auth-recover{max-width:480px;margin:24px auto 56px;padding:38px 30px;background:#fffaf4;border:1px solid var(--line);border-radius:30px;box-shadow:0 22px 60px #302d1814;animation:auth-rise .55s cubic-bezier(.2,.7,.2,1) both}
+.auth-recover form{display:grid}
+.auth-recover p.auth-status{color:var(--muted);font-size:14px;line-height:1.6}
+.auth-recover .form-switch a{display:inline-flex;align-items:center;gap:6px}
+.auth-forgot{margin:-4px 0 0;text-align:right;font-size:13px}
+.auth-forgot a{color:var(--muted);text-underline-offset:3px}
+html[data-theme=dark] .auth-panel.auth-recover{background:var(--zg-surface);box-shadow:0 22px 60px #0006}
+@media(max-width:600px){.auth-panel.auth-recover{padding:28px 18px;border-radius:24px}}

@@ -3,6 +3,7 @@ import {betterAuth} from 'better-auth';
 import {nextCookies} from 'better-auth/next-js';
 import {headers} from 'next/headers';
 import {getDatabase, databaseConfigured} from './db';
+import {emailConfigured, passwordResetEmail, sendEmail} from './email';
 
 export function authenticationConfigured() {
   if (!databaseConfigured() || !process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 32 || !process.env.BETTER_AUTH_URL) return false;
@@ -12,7 +13,16 @@ function createAuth() {
   if (!authenticationConfigured()) throw new Error('Autenticação não configurada');
   return betterAuth({
     appName: 'Zangraf', database: getDatabase(), secret: process.env.BETTER_AUTH_SECRET, baseURL: process.env.BETTER_AUTH_URL,
-    emailAndPassword: {enabled: true, minPasswordLength: 12, maxPasswordLength: 128},
+    emailAndPassword: {
+      enabled: true, minPasswordLength: 12, maxPasswordLength: 128,
+      // "Esqueci minha senha" só funciona com e-mail configurado (RESEND_API_KEY + EMAIL_FROM).
+      ...(emailConfigured() ? {
+        revokeSessionsOnPasswordReset: true,
+        sendResetPassword: async ({user, url}: {user: {email: string; name: string}; url: string}) => {
+          await sendEmail({to: user.email, ...passwordResetEmail(user.name, url)});
+        },
+      } : {}),
+    },
     socialProviders: googleAuthenticationConfigured() ? {google: {
       clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
       prompt: 'select_account',
