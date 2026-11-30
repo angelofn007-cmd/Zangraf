@@ -1,12 +1,13 @@
 import {getDatabase} from '@/lib/server/db';
 import {AdminError, adminError, adminResponse, readAdminBody, requireAdmin} from '@/lib/server/admin-access';
-import {isOwnerEmail} from '@/lib/admin-owner';
+import {isOwnerEmail} from '@/lib/server/admin-owner';
 export async function GET(request: Request) {
   try {
     await requireAdmin();
     const query = (new URL(request.url).searchParams.get('q') || '').trim().slice(0,200);
     const result = await getDatabase().query('SELECT u.id,u.name,u.email,u."createdAt" AS created_at,(a.user_id IS NOT NULL) AS admin FROM "user" u LEFT JOIN zangraf_admins a ON a.user_id=u.id WHERE ($1 = \'\' OR strpos(lower(u.name),lower($1)) > 0 OR strpos(lower(u.email),lower($1)) > 0) ORDER BY (a.user_id IS NOT NULL) DESC,u."createdAt" DESC LIMIT 500', [query]);
-    return adminResponse({users:result.rows});
+    // `owner` é calculado aqui: o e-mail do dono nunca vai para o navegador.
+    return adminResponse({users:result.rows.map(row=>({...row,owner:isOwnerEmail(row.email)}))});
   } catch (error) { return adminError(error); }
 }
 export async function PATCH(request: Request) {
