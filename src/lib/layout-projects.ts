@@ -165,11 +165,6 @@ export function removeSpread(project: LayoutProject,index:number):LayoutProject 
  if(project.spreads.length<=1||!project.spreads[index])throw new Error('O projeto precisa de pelo menos uma lâmina.');
  return {...project,spreads:project.spreads.filter((_,i)=>i!==index)};
 }
-export function moveSpread(project:LayoutProject,from:number,to:number):LayoutProject {
- if(!project.spreads[from]||to<0||to>=project.spreads.length)return project;
- const spreads=[...project.spreads];const [spread]=spreads.splice(from,1);spreads.splice(to,0,spread);return {...project,spreads};
-}
-/** Fill only empty frames with photos not yet used. Existing work is never replaced. */
 /** Resolução efetiva (DPI) da foto no tamanho em que será impressa, considerando recorte e zoom. */
 export function effectiveDpi(photo:{width?:number;height?:number}|undefined,imageWidthMm:number,imageHeightMm:number,slot:Slot):number|undefined{
  if(!photo?.width||!photo.height||imageWidthMm<=0||imageHeightMm<=0)return undefined;
@@ -181,18 +176,6 @@ export type ResolutionLevel='ok'|'limit'|'low';
 export function resolutionLevel(dpi:number|undefined,targetDpi:number):ResolutionLevel{
  if(dpi===undefined)return 'ok';
  return dpi<targetDpi*.5?'low':dpi<targetDpi*.75?'limit':'ok';
-}
-export function fillEmptyFrames(project: LayoutProject): {project:LayoutProject; placed:number; remaining:number} {
- const used=new Set(project.spreads.flatMap(s=>s.slots.map(slot=>slot.photoId)).filter(Boolean));
- if(project.cover?.photo.photoId)used.add(project.cover.photo.photoId);
- if(project.backCover?.photo.photoId)used.add(project.backCover.photo.photoId);
- for(const c of [project.cover,project.backCover])for(const slot of c?.composition?.slots||[])if(slot.photoId)used.add(slot.photoId);
- const available=project.photos.filter(p=>!p.background&&!used.has(p.id));let next=0;
- const spreads=project.spreads.map(spread=>({...spread,slots:spread.slots.map(slot=>{
-  if(slot.photoId||!available[next])return slot;
-  return {...emptySlot(),photoId:available[next++].id};
- })}));
- return {project:{...project,spreads},placed:next,remaining:available.length-next};
 }
 export function copyProject(project:LayoutProject):LayoutProject {
  const {cartItemId: _cart, ...original}=project;

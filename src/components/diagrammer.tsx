@@ -41,6 +41,7 @@ async function photoInterest(blob:Blob,options?:{skin?:boolean}):Promise<Interes
  }catch{return undefined;}finally{bitmap.close();}
 }
 import { readCart, writeCart, unlinkProjects, restoreProjectItem, fetchCatalog } from '@/lib/cart';
+import { preloadSounds } from '@/lib/sounds';
 import { products } from '@/lib/products';
 import { AlbumCover, AlbumSpread, type PhotoSizes } from './diagrammer-preview';
 import {ApprovalPanel} from './diagrammer-approval';
@@ -861,7 +862,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
  function finishAlbum(){
   if(printOpen){setPrintOpen(false);return;}
   if(issueErrors||projectPrintError||formatError){setPrintOpen(true);return;}
-  setPreviewPage(-1);setShareOpen(false);setShowPreview(true);
+  preloadSounds();setPreviewPage(-1);setShareOpen(false);setShowPreview(true);
  }
  async function continueOrder(){
   if(!project!.cartItemId){setNotice('Este projeto não está vinculado ao carrinho. Configure seu álbum na loja para fazer o pedido.');return;}
@@ -872,6 +873,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
  async function autoBuildAlbum(onlyIds?:string[]){
   const full=projectRef.current;
   if(!full||busy||!full.photos.length||!full.spreads.length)return;
+  preloadSounds(['pronto']);
   // Com fotos selecionadas, monta só com elas (as outras continuam na biblioteca).
   const chosen=onlyIds?.length?new Set(onlyIds):null;
   const current=chosen?{...full,photos:full.photos.filter(p=>chosen.has(p.id))}:{...full,photos:full.photos.filter(p=>!p.background)};

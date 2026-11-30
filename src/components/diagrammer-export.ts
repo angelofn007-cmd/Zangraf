@@ -1,16 +1,10 @@
 import {ensureProjectFonts} from '@/lib/album-fonts';
 import {drawIcons,drawTexture,surfaceFit,surfaceUrl} from '@/lib/album-decorations';
 import {coverPageIndices} from '@/lib/cover-production';
-import { cropRectangle, defaultCover, defaultBackCover, spreadRectangles, projectSpec, frameGeometry, printDimensions, validateProjectForPrint, type LayoutProject, type Slot, loadProject, projectPageIndices } from '@/lib/layout-projects';
+import { cropRectangle, defaultCover, defaultBackCover, spreadRectangles, projectSpec, frameGeometry, printDimensions, validateProjectForPrint, type LayoutProject, type Slot, loadProject } from '@/lib/layout-projects';
 import {drawCoverText,drawAlbumTexts} from './diagrammer-text';
 import {applyPhotoAdjust,isNeutralAdjust,photoWarmthLayer} from '@/lib/photo-adjust';
 
-export function downloadBlob(blob:Blob,filename:string){
- const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=filename;
- document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
-function escapeHtml(value:string){return value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));}
-/** Recorte da foto já com a tonalidade aplicada, no tamanho em pixels em que ele será impresso. */
 function adjustedPhoto(ctx:CanvasRenderingContext2D,bitmap:ImageBitmap,crop:{x:number;y:number;width:number;height:number},width:number,height:number,slot:Slot):HTMLCanvasElement|undefined{
  const t=ctx.getTransform(),scale=Math.hypot(t.a,t.b)||1;
  let w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
@@ -98,23 +92,6 @@ export async function renderPage(project:LayoutProject,index:number):Promise<HTM
  ctx.save();ctx.scale(scale,scale);await drawComposition(ctx,project,index);ctx.restore();
  return canvas;
 }
-export async function exportAlbumPreview(project:LayoutProject,onProgress:(text:string)=>void){
- const pages:string[]=[];
- for(const index of projectPageIndices(project)){
-  onProgress(`Preparando ${index<0?(index===-2?'verso da capa':'capa'):`lâmina ${index+1} de ${project.spreads.length}`}…`);
-  const canvas=await renderPage(project,index);
-  pages.push(`<figure class="${index<0?'cover':''}"><img src="${canvas.toDataURL('image/jpeg',.88)}" alt="${index<0?(index===-2?'Verso da capa':'Capa'):`Lâmina ${index+1}`}"/><figcaption>${index<0?(index===-2?'Verso da capa':'Capa'):`Lâmina ${index+1} · páginas ${index*2+1} e ${index*2+2}`}</figcaption></figure>`);
- }
- const html=`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(project.name)} — prévia Zangraf</title><style>*{box-sizing:border-box}body{margin:0;padding:40px 20px;background:#eee8dc;color:#292823;font:16px system-ui}header,main,footer{max-width:1100px;margin:auto}h1{font:42px Georgia}p{line-height:1.6}figure{margin:40px 0}figure.cover{max-width:550px;margin:40px auto}img{display:block;width:100%;box-shadow:0 14px 40px #29282320}figcaption{text-align:center;font-size:13px;margin-top:14px}footer{border-top:1px solid #ccc4b7;padding-top:20px}@media print{body{background:white}figure{break-inside:avoid;page-break-after:always}img{box-shadow:none}}</style><header><p>ZANGRAF · PRÉVIA DO ÁLBUM</p><h1>${escapeHtml(project.name)}</h1><p>Uma prévia para revisar as fotos, a capa e a sequência. As proporções são ilustrativas. Este arquivo não contém as especificações técnicas para impressão.</p></header><main>${pages.join('')}</main><footer>Exportado em ${new Date().toLocaleString('pt-BR')}. Contém as fotografias deste projeto; compartilhe apenas com quem você deseja que as veja.</footer></html>`;
- downloadBlob(new Blob([html],{type:'text/html;charset=utf-8'}),'zangraf-previa-do-album.html');
-}
-export async function exportCurrentPage(project:LayoutProject,index:number){
- const canvas=await renderPage(project,index);const ctx=canvas.getContext('2d')!;
- ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(0,canvas.height-34,canvas.width,34);ctx.fillStyle='#292823';ctx.font='13px Arial';ctx.textAlign='left';ctx.fillText('ZANGRAF · PRÉVIA PARA REVISÃO · NÃO UTILIZAR PARA IMPRESSÃO',14,canvas.height-12);
- const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error('Não foi possível gerar o arquivo.')),'image/png'));
- downloadBlob(blob,`zangraf-${index<0?(index===-2?'verso da capa':'capa'):`lamina-${index+1}`}.png`);
-}
-
 export type PrintFileKind = 'cover-front' | 'cover-back' | 'page' | 'spread';
 export type PrintProgress = (message:string)=>void;
 
@@ -161,23 +138,6 @@ export async function renderPrintJpeg(project:LayoutProject,kind:PrintFileKind,i
  const blob=await canvasJpeg(canvas,spec.dpi);canvas.width=1;canvas.height=1;return blob;
 }
 
-const crcTable=Array.from({length:256},(_,value)=>{let crc=value;for(let i=0;i<8;i++)crc=crc&1?0xedb88320^(crc>>>1):crc>>>1;return crc>>>0;});
-function crc32(bytes:Uint8Array){let crc=0xffffffff;for(const byte of bytes)crc=crcTable[(crc^byte)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;}
-export async function zipFiles(files:{name:string;blob:Blob}[]):Promise<Blob>{
- const encoder=new TextEncoder();const chunks:BlobPart[]=[];const directory:Uint8Array<ArrayBuffer>[]=[];let offset=0;
- for(const file of files){
-  const filename=encoder.encode(file.name);const data=new Uint8Array(await file.blob.arrayBuffer());const checksum=crc32(data);
-  const header=new Uint8Array(30+filename.length);const local=new DataView(header.buffer);
-  local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint16(6,0x800,true);local.setUint32(14,checksum,true);local.setUint32(18,data.length,true);local.setUint32(22,data.length,true);local.setUint16(26,filename.length,true);header.set(filename,30);
-  const central=new Uint8Array(46+filename.length);const entry=new DataView(central.buffer);
-  entry.setUint32(0,0x02014b50,true);entry.setUint16(4,20,true);entry.setUint16(6,20,true);entry.setUint16(8,0x800,true);entry.setUint32(16,checksum,true);entry.setUint32(20,data.length,true);entry.setUint32(24,data.length,true);entry.setUint16(28,filename.length,true);entry.setUint32(42,offset,true);central.set(filename,46);
-  chunks.push(header,file.blob);directory.push(central);offset+=header.length+data.length;
- }
- const directorySize=directory.reduce((size,entry)=>size+entry.length,0);const end=new Uint8Array(22);const view=new DataView(end.buffer);
- view.setUint32(0,0x06054b50,true);view.setUint16(8,files.length,true);view.setUint16(10,files.length,true);view.setUint32(12,directorySize,true);view.setUint32(16,offset,true);
- return new Blob([...chunks,...directory,end],{type:'application/zip'});
-}
-
 export function printWarnings(project:LayoutProject):string[]{
  const spec=project.printSpec;if(!spec)return ['O tamanho do álbum ainda não foi escolhido.'];
  const warnings:string[]=[];let lowResolution=0,emptyFrames=0;
@@ -194,18 +154,4 @@ export function printWarnings(project:LayoutProject):string[]{
  if(emptyFrames)warnings.push(`${emptyFrames} quadro(s) vazio(s) serão exportados sem fotografia.`);
  if(lowResolution)warnings.push(`${lowResolution} aplicação(ões) de foto têm resolução inferior a ${spec.dpi} DPI ou dimensões ainda desconhecidas. A ampliação não acrescenta detalhes à imagem.`);
  return warnings;
-}
-
-/** Returns a ZIP blob without triggering download, suitable for checkout uploads. */
-export async function exportPrintPackage(project:LayoutProject,onProgress:PrintProgress=()=>{}):Promise<Blob>{
- validateProjectForPrint(project);const files:{name:string;blob:Blob}[]=[];
- const wrap=project.productionModel?.coverMode==='wrap',spread=project.productionModel?.insideMode==='spread';
- const covers:[PrintFileKind,string][]=coverPageIndices(project.productionModel?.coverMode).map(index=>index===-2?['cover-back','capa-verso.jpg']:['cover-front',wrap?'capa-inteira.jpg':'capa-frente.jpg']);
- for(const [kind,name] of covers){onProgress(`Preparando ${name}…`);files.push({name:'Capa/'+name,blob:await renderPrintJpeg(project,kind)});}
- const count=project.spreads.length*(spread?1:2);
- for(let index=0;index<count;index++){
-  const name=`${spread?'Lâminas':'Páginas'}/${String(index+1).padStart(3,'0')}.jpg`;
-  onProgress(`Preparando ${spread?'lâmina':'página'} ${index+1} de ${count}…`);files.push({name,blob:await renderPrintJpeg(project,spread?'spread':'page',index)});
- }
- onProgress('Organizando os JPGs no arquivo ZIP…');return zipFiles(files);
 }

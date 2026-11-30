@@ -39,33 +39,41 @@ function decode(ctx: AudioContext, url: string) {
   .catch(() => null);
 }
 
-/**
- * Baixa e decodifica um som (uma vez só). Tenta o AAC (.m4a, leve); se o navegador não decodificar
- * — o navegador embutido do VS Code (Electron) vem sem AAC/MP3 —, usa o WAV, que todo navegador toca.
- */
+/** Baixa e decodifica um som (uma vez só), em AAC (.m4a). */
 function load(ctx: AudioContext, name: SoundName) {
  let buffer = buffers.get(name);
  if (!buffer) {
-  buffer = decode(ctx, `/sounds/${name}.m4a`).then(b => b ?? decode(ctx, `/sounds/${name}.wav`));
+  buffer = decode(ctx, `/sounds/${name}.m4a`);
   buffers.set(name, buffer);
  }
  return buffer;
 }
 
-/** Deixa todos os sons prontos (chamado no primeiro toque, bem antes de precisar deles). */
-function preload(ctx: AudioContext) {
- for (const name of SOUND_NAMES) void load(ctx, name);
+/**
+ * Deixa os sons prontos antes de precisar deles. Chamado quando a prévia (abertura) ou a montagem
+ * automática começa — não em todo primeiro clique do site.
+ */
+export function preloadSounds(names: readonly SoundName[] = SOUND_NAMES) {
+ const ctx = createContext();
+ if (ctx) for (const name of names) void load(ctx, name);
+}
+
+const UNLOCK_EVENTS = ['pointerdown', 'touchend', 'keydown', 'click'] as const;
+function stopUnlocking() {
+ for (const type of UNLOCK_EVENTS) window.removeEventListener(type, unlockAudio, {capture: true});
 }
 
 /**
  * Destrava o áudio no primeiro toque, clique ou tecla da pessoa.
  * Os navegadores (o Safari principalmente) só deixam o som sair se o áudio for ligado dentro de uma
  * interação; a abertura e o "PRONTO!" começam depois, fora do clique, e sem isso ficariam mudos.
+ * Quando o áudio já está liberado, os ouvintes saem.
  */
 function unlockAudio() {
  const ctx = createContext();
- if (!ctx) return;
- if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+ if (!ctx) { stopUnlocking(); return; }
+ if (ctx.state === 'running') { stopUnlocking(); return; }
+ void ctx.resume().then(() => { if (ctx.state === 'running') stopUnlocking(); }).catch(() => undefined);
  // Um instante de silêncio tocado dentro do gesto termina de liberar o áudio no Safari.
  try {
   const source = ctx.createBufferSource();
@@ -73,10 +81,9 @@ function unlockAudio() {
   source.connect(ctx.destination);
   source.start(0);
  } catch {}
- preload(ctx);
 }
 if (typeof window !== 'undefined') {
- for (const type of ['pointerdown', 'touchend', 'keydown', 'click'] as const)
+ for (const type of UNLOCK_EVENTS)
   window.addEventListener(type, unlockAudio, {capture: true, passive: true});
 }
 
@@ -152,6 +159,7 @@ function saveIntroVolume(volume: number) {
 /** Religa o áudio dentro de um clique (para o botão "Ativar som"). */
 export function resumeAudio() {
  unlockAudio();
+ preloadSounds();
  return context ? context.resume().then(() => context!.state === 'running').catch(() => false) : Promise.resolve(false);
 }
 
@@ -191,7 +199,6 @@ const INTRO_TRACK: [number, SoundName, ClipOptions][] = [
 export function playIntroSounds(elapsed = 0): IntroSounds {
  const ctx = audio();
  if (!ctx) return {stop: () => undefined, setMuted: () => undefined, playing: () => false, setVolume: saveIntroVolume};
- console.info('[Zangraf] sons da abertura · áudio:', ctx.state);
  const t0 = ctx.currentTime + .03 - elapsed;
  // Compressor na saída: quando vários sons coincidem (caixa + campainha + confete), nada estoura.
  const out = ctx.createGain(), compressor = ctx.createDynamicsCompressor(), level = ctx.createGain();
@@ -200,7 +207,7 @@ export function playIntroSounds(elapsed = 0): IntroSounds {
  level.gain.value = MAX_LEVEL * introVolume();
  out.connect(compressor).connect(level).connect(ctx.destination);
  let stopped = false;
- // Cada som entra assim que o arquivo estiver pronto (normalmente já foi baixado no primeiro clique).
+ // Cada som entra assim que o arquivo estiver pronto (normalmente já foi baixado ao abrir a prévia).
  for (const [time, name, opts] of INTRO_TRACK)
   void load(ctx, name).then(buffer => {if (!stopped) playClip(ctx, out, buffer, t0 + time, opts);});
  return {
