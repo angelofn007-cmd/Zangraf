@@ -17,7 +17,15 @@ import {specLabel, type PrintModel} from '@/lib/diagrammer-models';
 const money = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
 type ConfigStep = {key: keyof Configuration; label: string; title: string; options: string[]};
 
-export function Configurator({product, models = []}: {product: Product; models?: PrintModel[]}) {
+/** Link para pedir orçamento de um produto sem preço (WhatsApp ou e-mail da Zangraf, se cadastrados). */
+function quoteHref(contact: {whatsapp?: string; email?: string} | undefined, product: Product, values: Configuration) {
+ const text = `Olá! Gostaria de um orçamento para ${product.name}${Object.values(values).filter(Boolean).length ? ' (' + Object.values(values).filter(Boolean).join(' · ') + ')' : ''}.`;
+ if (contact?.whatsapp) return 'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent(text);
+ if (contact?.email) return 'mailto:' + contact.email + '?subject=' + encodeURIComponent('Orçamento: ' + product.name) + '&body=' + encodeURIComponent(text);
+ return null;
+}
+
+export function Configurator({product, models = [], contact}: {product: Product; models?: PrintModel[]; contact?: {whatsapp?: string; email?: string}}) {
  const router = useRouter();
  const isAlbum = usesAlbumLayout(product);
  const categoryHref = product.kind==='kit' ? '/kits-layflat' : isAlbum ? '/albuns' : product.kind === 'case' ? '/estojos' : '/acessorios';
@@ -48,6 +56,9 @@ export function Configurator({product, models = []}: {product: Product; models?:
  const chosenModel = models.find(model => model.sizeLabel === values.size);
  const chosenVariant = chosenModel?.variants.find(variant => variant.sheets === Number.parseInt(values.sheets, 10) && variant.stock === values.stock);
  const canDiagram = isAlbum && !!chosenSize && !!chosenVariant;
+ // Sem preço final (sob consulta ou modelo conceitual) o pedido não passaria no pagamento: oferece orçamento.
+ const quoteOnly = completeSelection && selectedPrice === null;
+ const quoteLink = quoteOnly ? quoteHref(contact, product, values) : null;
  function save(openEditor: boolean) {
   if (!completeSelection || (isAlbum && !canDiagram)) {
    setError('Esta combinação ainda não tem as medidas de impressão cadastradas. Escolha outro modelo ou entre em contato com a Zangraf.');
@@ -84,8 +95,9 @@ export function Configurator({product, models = []}: {product: Product; models?:
      {priceBreakdown&&<dl className="zg-price-breakdown"><div><dt>Encadernado</dt><dd>{money.format(priceBreakdown.bindingCents/100)}</dd></div><div><dt>{priceBreakdown.sheets} lâminas × {money.format(priceBreakdown.sheetCents/100)}</dt><dd>{money.format(priceBreakdown.sheets*priceBreakdown.sheetCents/100)}</dd></div><div><dt>Seu álbum</dt><dd>{money.format(priceBreakdown.totalCents/100)}</dd></div></dl>}
      {review && chosenVariant && <div className="zg-print-summary"><strong>Seu álbum já abre no tamanho certo</strong><p>{chosenVariant.sheets} lâminas · {chosenVariant.sheets * 2} páginas · {chosenVariant.stock}</p><dl><div><dt>{coverLabel(chosenModel?.coverMode)}</dt><dd>{chosenModel?.coverMode==='none'?'Personalização somente do miolo':specLabel(chosenVariant.front,true)}</dd></div><div><dt>{chosenModel?.insideMode === 'spread' ? 'Cada lâmina aberta' : 'Cada página'}</dt><dd>{specLabel(chosenVariant.page, true, chosenModel?.insideMode === 'spread')}</dd></div></dl>{chosenModel?.coverMode!=='none'&&<p>{coverMarginDescription(chosenModel?.coverMargins)}</p>}<small>Medidas dos JPGs, com as sobras de corte incluídas. Você não precisará escolher medidas no editor.</small></div>}
      {error && <p role="alert" className="zg-config-error">{error}</p>}
-     <div className="zg-config-actions">{step > 0 ? <button type="button" className="back" onClick={() => setStep(value => value - 1)}><ArrowLeft size={15}/> Voltar</button> : <Link className="back" href={categoryHref}><ArrowLeft size={15}/> Coleção</Link>}<button type="button" className="button zg-button" disabled={review ? (isAlbum && !canDiagram) : !values[current.key]} onClick={() => review ? save(canDiagram) : setStep(value => value + 1)}>{review ? (isAlbum ? (canDiagram ? 'Começar diagramação' : 'Diagramação indisponível') : 'Adicionar ao carrinho') : 'Continuar'}<ArrowRight size={16}/></button></div>
-     {review && canDiagram && <button type="button" className="zg-save-for-later" onClick={() => save(false)}>Guardar no carrinho para criar depois</button>}
+     <div className="zg-config-actions">{step > 0 ? <button type="button" className="back" onClick={() => setStep(value => value - 1)}><ArrowLeft size={15}/> Voltar</button> : <Link className="back" href={categoryHref}><ArrowLeft size={15}/> Coleção</Link>}{review && quoteOnly ? (quoteLink ? <a className="button zg-button" href={quoteLink} target={quoteLink.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">Solicitar orçamento<ArrowUpRight size={16}/></a> : <button type="button" className="button zg-button" disabled>Solicitar orçamento<ArrowRight size={16}/></button>) : <button type="button" className="button zg-button" disabled={review ? (isAlbum && !canDiagram) : !values[current.key]} onClick={() => review ? save(canDiagram) : setStep(value => value + 1)}>{review ? (isAlbum ? (canDiagram ? 'Começar diagramação' : 'Diagramação indisponível') : 'Adicionar ao carrinho') : 'Continuar'}<ArrowRight size={16}/></button>}</div>
+     {review && quoteOnly && <p className="zg-config-help">Este produto ainda não tem preço para compra pelo site. {quoteLink ? 'Peça um orçamento e a Zangraf responde com os valores.' : 'Entre em contato com a Zangraf para um orçamento.'}</p>}
+     {review && canDiagram && !quoteOnly && <button type="button" className="zg-save-for-later" onClick={() => save(false)}>Guardar no carrinho para criar depois</button>}
      {review && isAlbum && !canDiagram && <p className="zg-config-help">As medidas de impressão desta combinação ainda precisam ser cadastradas pela Zangraf. Escolha outro modelo ou fale com a equipe para confirmar as medidas. Este álbum não será enviado ao carrinho sem a opção de diagramação.</p>}
     </>}
    </div>
