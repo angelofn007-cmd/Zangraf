@@ -1,7 +1,8 @@
-import {readdir, readFile} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import {betterAuth} from 'better-auth';
 import {getMigrations} from 'better-auth/db/migration';
 import {Pool} from 'pg';
+import {applyMigrations} from './migrations.mjs';
 
 // Executado somente pelo processo de implantação, nunca em uma rota pública.
 async function prepare() {
@@ -25,9 +26,8 @@ async function prepare() {
     const migration = await getMigrations(options);
     if (migration.schemaProblems.length) throw new Error('Há conflitos na estrutura da autenticação. Revise as migrações antes de continuar.');
     await migration.runMigrations();
-    for (const filename of (await readdir(new URL('../database/',import.meta.url))).filter(name=>/^\d+.*\.sql$/.test(name)).sort()) {
-      await client.query(await readFile(new URL('../database/'+filename,import.meta.url),'utf8'));
-    }
+    // Cada arquivo de database/ roda uma única vez (registro em zangraf_migrations).
+    await applyMigrations(client);
     // A marcação impede que produtos excluídos voltem em futuras publicações.
     await client.query('BEGIN');
     try {
