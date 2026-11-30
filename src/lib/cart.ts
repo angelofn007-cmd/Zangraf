@@ -2,6 +2,7 @@ import {usesAlbumLayout} from './products';
 import {parseProduct} from './product-validation';
 import {products, displayProductText, type Configuration, type Product} from './products';
 import {ALBUM_SHEET_OPTIONS, ALBUM_STOCK_OPTIONS} from './album-options';
+import {productPrice} from './pricing';
 
 export type CartItem = {id: string; productId: string; configuration: Configuration; quantity: number; product?: Product; layoutProjectId?: string};
 export const CART_KEY = 'zangraf-cart-v1';
@@ -16,8 +17,31 @@ export function validConfiguration(productId: string, value: Configuration, snap
  return (['size', 'sheets', 'cover', 'finish'] as const).every(key => typeof value[key] === 'string' && (lists[key].length ? lists[key].map(displayProductText).includes(displayProductText(value[key])) : value[key] === ''));
 }
 
+/**
+ * O carrinho fica no localStorage (sobrevive ao fechar a aba, como os projetos no IndexedDB).
+ * Versões antigas guardavam no sessionStorage: o conteúdo é migrado uma vez.
+ */
+function migrateLegacyCart() {
+ try {
+  if (typeof sessionStorage === 'undefined') return;
+  const legacy = sessionStorage.getItem(CART_KEY);
+  if (legacy === null) return;
+  const current = localStorage.getItem(CART_KEY);
+  if (!current) localStorage.setItem(CART_KEY, legacy);
+  else {
+   const a = JSON.parse(current), b = JSON.parse(legacy);
+   if (Array.isArray(a) && Array.isArray(b)) {
+    const ids = new Set(a.map((item: {id?: unknown}) => item?.id));
+    localStorage.setItem(CART_KEY, JSON.stringify([...a, ...b.filter((item: {id?: unknown}) => !ids.has(item?.id))]));
+   }
+  }
+  sessionStorage.removeItem(CART_KEY);
+ } catch { /* Sem armazenamento de sessão ou conteúdo antigo inválido: segue com o localStorage. */ }
+}
+
 export function readCart(): CartItem[] {
- const stored = sessionStorage.getItem(CART_KEY);
+ migrateLegacyCart();
+ const stored = localStorage.getItem(CART_KEY);
  let raw: unknown;
  try {raw = JSON.parse(stored || '[]');} catch {return [];}
  if (!Array.isArray(raw)) return [];
@@ -25,7 +49,7 @@ export function readCart(): CartItem[] {
 }
 
 export function writeCart(items: CartItem[]) {
- sessionStorage.setItem(CART_KEY, JSON.stringify(items));
+ localStorage.setItem(CART_KEY, JSON.stringify(items));
  if (typeof window !== 'undefined') window.dispatchEvent(new Event('zangraf-cart-change'));
 }
 
@@ -59,4 +83,72 @@ export function unlinkProjects(ids: string[]) {
   const cart = readCart();
   if (!cart.some(item => item.layoutProjectId && ids.includes(item.layoutProjectId))) return;
   writeCart(cart.map(item => item.layoutProjectId && ids.includes(item.layoutProjectId) ? {...item, layoutProjectId: undefined} : item));
+}
+
+/**
+ * Recoloca no carrinho o produto de um álbum salvo cujo item foi removido (ou que veio de outra aba antiga).
+ * Usa o mesmo id de item que o projeto guarda, para o vínculo continuar valendo. Devolve o id ou null.
+ */
+export function restoreProjectItem(product: Product, project: {id: string; cartItemId?: string; productId?: string; configuration?: Configuration}): string | null {
+ if (!project.productId || !project.configuration || product.id !== project.productId) return null;
+ let snapshot: Product;
+ try {snapshot = parseProduct(product);} catch {return null;}
+ if (!validConfiguration(product.id, project.configuration, snapshot)) return null;
+ const cart = readCart();
+ const existing = cart.find(item => item.layoutProjectId === project.id || (project.cartItemId && item.id === project.cartItemId));
+ if (existing) return existing.id;
+ const id = project.cartItemId || crypto.randomUUID();
+ cart.push({id, productId: product.id, product: snapshot, configuration: project.configuration, quantity: 1, layoutProjectId: project.id});
+ writeCart(cart);
+ return id;
+}
+
+/** Catálogo atual do servidor (preços e opções vigentes). Sem conexão, usa o catálogo embutido. */
+export async function fetchCatalog(): Promise<Product[]> {
+ try {
+  const response = await fetch('/api/catalogo', {cache: 'no-store'});
+  if (!response.ok) return products;
+  const data = await response.json();
+  if (!Array.isArray(data?.products)) return products;
+  return data.products.flatMap((value: unknown) => {try {return [parseProduct(value)];} catch {return [];}});
+ } catch {return products;}
+}
+
+/**
+ * Atualiza a cópia do produto guardada em cada item com a versão do catálogo, mantendo o mesmo id de item
+ * (o vínculo com o álbum continua). Itens cuja configuração deixou de existir mantêm a cópia antiga e
+ * ficam marcados pelo cartIssues. Devolve a lista nova e se algo mudou.
+ */
+export function refreshCartProducts(items: CartItem[], catalog: Product[]): {items: CartItem[]; changed: boolean} {
+ let changed = false;
+ const next = items.map(item => {
+  const fresh = catalog.find(product => product.id === item.productId);
+  if (!fresh || !validConfiguration(item.productId, item.configuration, fresh)) return item;
+  if (item.product && JSON.stringify(item.product) === JSON.stringify(fresh)) return item;
+  changed = true;
+  return {...item, product: fresh};
+ });
+ return {items: next, changed};
+}
+
+export type CartIssue = 'unavailable' | 'no-price' | 'needs-design';
+export type CartLine = {item: CartItem; product?: Product; unitCents: number | null; lineCents: number | null; issue?: CartIssue};
+export type CartTotals = {lines: CartLine[]; quantity: number; subtotalCents: number; quoted: number; blocked: boolean};
+
+/** Totais do carrinho e o que impede finalizar (mesmas regras do envio do pedido). Use no carrinho e no pagamento. */
+export function cartTotals(items: CartItem[], catalog: Product[] = products): CartTotals {
+ const lines = items.map((item): CartLine => {
+  const product = item.product || catalog.find(entry => entry.id === item.productId);
+  if (!product) return {item, unitCents: null, lineCents: null, issue: 'unavailable'};
+  const unitCents = productPrice(product, item.configuration);
+  const issue: CartIssue | undefined = unitCents === null ? 'no-price' : usesAlbumLayout(product) && !item.layoutProjectId ? 'needs-design' : undefined;
+  return {item, product, unitCents, lineCents: unitCents === null ? null : unitCents * item.quantity, issue};
+ });
+ return {
+  lines,
+  quantity: items.reduce((sum, item) => sum + item.quantity, 0),
+  subtotalCents: lines.reduce((sum, line) => sum + (line.lineCents ?? 0), 0),
+  quoted: lines.filter(line => line.unitCents === null).length,
+  blocked: lines.some(line => line.issue),
+ };
 }

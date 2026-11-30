@@ -40,7 +40,7 @@ async function photoInterest(blob:Blob,options?:{skin?:boolean}):Promise<Interes
   return interestMap(context.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,options);
  }catch{return undefined;}finally{bitmap.close();}
 }
-import { readCart, writeCart, unlinkProjects } from '@/lib/cart';
+import { readCart, writeCart, unlinkProjects, restoreProjectItem, fetchCatalog } from '@/lib/cart';
 import { products } from '@/lib/products';
 import { AlbumCover, AlbumSpread, type PhotoSizes } from './diagrammer-preview';
 import {ApprovalPanel} from './diagrammer-approval';
@@ -504,7 +504,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
     const expired=await purgeExpiredProjects().catch(()=>[] as string[]);unlinkProjects(expired);
     if(projectId&&expired.includes(projectId))throw new Error(`Este projeto foi excluído automaticamente ${PROJECT_LIFETIME_DAYS} dias depois de criado. Comece um novo álbum pelo carrinho.`);
     try{const response=await fetch('/api/diagramador/modelos');if(response.ok){const data=await response.json();official=data.models;}}catch{/* Local catalog remains available offline. */}
-    const cart=readCart();
+    let cart=readCart();
     const requestedItem=cartItemId?cart.find(item=>item.id===cartItemId):undefined;
     if(cartItemId&&!requestedItem)throw new Error('Este item não está mais no carrinho. Abra seu álbum pelo carrinho.');
     if(projectId&&requestedItem?.layoutProjectId&&requestedItem.layoutProjectId!==projectId)throw new Error('Este item está ligado a outro projeto. Abra a personalização diretamente pelo carrinho.');
@@ -512,7 +512,14 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
     let loaded=resolvedId?await loadProject(resolvedId):undefined;
     if(!resolvedId&&!requestedItem)throw new Error('Escolha e configure um produto antes de começar a personalização.');
     if(resolvedId&&!loaded)throw new Error('Este projeto não está salvo neste navegador. Abra no mesmo dispositivo em que você o criou.');
-    if(loaded&&!requestedItem&&!cart.some(item=>item.id===loaded!.cartItemId)){throw new Error('Este álbum está salvo, mas não está no carrinho. Abra o carrinho para escolher um produto. O projeto anterior continua preservado em sua conta.');}
+    if(loaded&&!requestedItem&&!cart.some(item=>item.id===loaded!.cartItemId)){
+     // O álbum está salvo, mas o item saiu do carrinho: recoloca o mesmo produto e configuração para continuar.
+     const saved=loaded;const catalog=await fetchCatalog();const product=catalog.find(entry=>entry.id===saved.productId);
+     const restoredId=product?restoreProjectItem(product,saved):null;
+     if(!restoredId)throw new Error('Este álbum continua salvo neste navegador, mas o produto dele não está mais disponível com as mesmas opções. Escolha o produto no catálogo para criar um novo álbum.');
+     cart=readCart();loaded={...saved,cartItemId:restoredId};
+     setNotice('Este álbum não estava no carrinho. Colocamos o produto dele de volta para você continuar.');
+    }
     const isNew=!loaded;
     if(!loaded)loaded=createProject();
     if(requestedItem&&loaded.cartItemId&&loaded.cartItemId!==requestedItem.id)throw new Error('Este projeto já pertence a outro item do carrinho.');
@@ -672,7 +679,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
  }
 
 
- if (!project) return <section className="dm-start"><span className="zg-eyebrow">ESTÚDIO ZANGRAF</span><h1>{notice?'Não foi possível abrir este álbum.':'Preparando sua personalização.'}</h1><p role="status">{notice || 'Carregando o produto e as medidas escolhidas…'}</p>{notice&&<Link className="button" href="/carrinho">Voltar ao carrinho <ArrowRight size={16}/></Link>}</section>;
+ if (!project) return <section className="dm-start"><span className="zg-eyebrow">ESTÚDIO ZANGRAF</span><h1>{notice?'Não foi possível abrir este álbum.':'Preparando sua personalização.'}</h1><p role="status">{notice || 'Carregando o produto e as medidas escolhidas…'}</p>{notice&&<Link className="button" href="/carrinho">Voltar ao carrinho <ArrowRight size={16}/></Link>}{notice&&<Link className="zg-quiet-link" href="/albuns">Escolher um produto</Link>}</section>;
  const pageIndices=projectPageIndices(project);
  const wrapMode=project.productionModel?.coverMode==='wrap';
  // Modelos Anti-Risco têm 1,5 cm de debruagem depois do dorso (o nome do modelo é normalizado para "Anti-Risco").
