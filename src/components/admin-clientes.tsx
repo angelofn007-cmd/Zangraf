@@ -1,0 +1,83 @@
+'use client';
+import {useEffect, useState} from 'react';
+import {BadgeCheck, Search, Send, Users} from 'lucide-react';
+import {adminApi, Chips, PaperFeed, Pill, PrinterLoader} from './admin-ui';
+
+type Tier = 'todos' | 'primario' | 'certificado';
+type Customer = {
+  id: string; name: string; email: string; created_at: string; kind: 'F' | 'J' | null; document_masked: string;
+  city: string | null; state: string | null; certified: boolean; sax_client_id: number | null; sax_synced_at: string | null; sax_error: string | null;
+};
+type Listing = {customers: Customer[]; total: number; profiles: boolean};
+
+function SaxState({customer}: {customer: Customer}) {
+  if (customer.sax_client_id) return <Pill tone="ok" title={customer.sax_synced_at ? 'Enviado em ' + new Date(customer.sax_synced_at).toLocaleString('pt-BR') : undefined}>Enviado #{customer.sax_client_id}</Pill>;
+  if (customer.sax_error) return <Pill tone="error" title={customer.sax_error}>Erro</Pill>;
+  if (customer.certified) return <Pill tone="warn">Pendente</Pill>;
+  return <Pill>—</Pill>;
+}
+
+/** Aba "Clientes": contas do site, nível do cadastro e envio ao SAX. */
+export function AdminClientes({connected, onNotice, onError}: {connected: boolean | null; onNotice: (message: string) => void; onError: (message: string) => void}) {
+  const [tier, setTier] = useState<Tier>('todos');
+  const [search, setSearch] = useState('');
+  const [data, setData] = useState<Listing | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [offset, setOffset] = useState(0);
+  const [sending, setSending] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    const timer = setTimeout(() => {
+      adminApi<Listing>(`producao/cadastros?tier=${tier}&q=${encodeURIComponent(search.trim())}&offset=${offset}`)
+        .then(result => { if (current) setData(result); })
+        .catch(error => { if (current) { setData({customers: [], total: 0, profiles: false}); onError(error.message); } })
+        .finally(() => { if (current) setLoading(false); });
+    }, search ? 250 : 0);
+    return () => { current = false; clearTimeout(timer); };
+  }, [tier, search, offset, version, onError]);
+
+  async function send(customer: Customer) {
+    if (sending) return;
+    if (!window.confirm(`Enviar o cadastro de ${customer.name} ao SAX? Se o CPF/CNPJ já existir lá, o código existente será usado.`)) return;
+    setSending(customer.id);
+    try {
+      const result = await adminApi<{saxClientId: number; existente: boolean}>('producao/cadastros', {method: 'POST', body: JSON.stringify({userId: customer.id})});
+      onNotice(result.existente ? `Cliente já existia no SAX: código #${result.saxClientId}.` : `Cliente cadastrado no SAX com o código #${result.saxClientId}.`);
+    } catch (error) { onError((error as Error).message); }
+    finally { setSending(null); setVersion(v => v + 1); }
+  }
+
+  const customers = data?.customers ?? [];
+  return <section className="aw-panel ax-card" aria-labelledby="ax-clientes-title">
+    <div className="aw-panel-heading"><div><h2 id="ax-clientes-title">Clientes da loja</h2><p>Todo cadastro começa com o login primário. Quem completa e certifica os dados (CPF/CNPJ e endereço) pode ser enviado ao SAX para gerar OS em seu nome.</p></div></div>
+    <div className="ax-toolbar">
+      <Chips<Tier> label="Filtrar clientes" value={tier} onChange={value => { setTier(value); setOffset(0); }} options={[{value: 'todos', label: 'Todos'}, {value: 'primario', label: 'Login primário'}, {value: 'certificado', label: 'Com certificado'}]}/>
+      <label className="aw-search ax-search"><Search size={17} aria-hidden="true"/><span className="ax-sr">Buscar clientes</span><input type="search" placeholder="Nome, e-mail ou documento" value={search} onChange={event => { setSearch(event.target.value); setOffset(0); }}/></label>
+    </div>
+    {data && !data.profiles && <p className="ax-note">O cadastro completo de clientes ainda não foi ativado neste banco: todos aparecem como login primário.</p>}
+    {connected === false && <p className="ax-note">Produção não conectada: o envio ao SAX fica disponível quando a integração for configurada.</p>}
+    {loading && !data ? <PrinterLoader label="Buscando clientes…"/> : <>
+      {loading && <PaperFeed label="Atualizando lista"/>}
+      {customers.length ? <div className="ax-table" role="table" aria-label="Clientes">
+        <div className="ax-tr ax-th" role="row"><span role="columnheader">Nome</span><span role="columnheader">Tipo</span><span role="columnheader">Documento</span><span role="columnheader">Cidade/UF</span><span role="columnheader">SAX</span><span role="columnheader"><span className="ax-sr">Ações</span></span></div>
+        <div className="ax-fan">{customers.map((customer, index) => <div className="ax-tr" role="row" key={customer.id} style={{'--i': Math.min(index, 12)} as React.CSSProperties}>
+          <span role="cell" className="ax-person"><span className="aw-avatar" aria-hidden="true">{customer.name.slice(0, 1).toUpperCase()}</span><span><strong>{customer.name}{customer.certified && <BadgeCheck size={14} className="ax-cert" aria-label="Cadastro certificado"/>}</strong><small>{customer.email}</small></span></span>
+          <span role="cell" data-label="Tipo">{customer.kind === 'J' ? 'PJ' : customer.kind === 'F' ? 'PF' : '—'}</span>
+          <span role="cell" data-label="Documento" className="ax-mono">{customer.document_masked || '—'}</span>
+          <span role="cell" data-label="Cidade/UF">{customer.city ? `${customer.city}${customer.state ? '/' + customer.state : ''}` : '—'}</span>
+          <span role="cell" data-label="SAX"><SaxState customer={customer}/></span>
+          <span role="cell">{customer.certified && !customer.sax_client_id
+            ? <button type="button" className="aw-button ax-small" disabled={!connected || sending !== null} onClick={() => send(customer)}><Send size={14} aria-hidden="true"/>{sending === customer.id ? 'Enviando…' : 'Enviar ao SAX'}</button>
+            : customer.certified && customer.sax_error ? <button type="button" className="aw-button aw-secondary ax-small" disabled={!connected || sending !== null} onClick={() => send(customer)}>Tentar de novo</button> : null}</span>
+        </div>)}</div>
+      </div> : <div className="aw-empty"><Users size={32} aria-hidden="true"/><h2>{search ? 'Nenhum cliente encontrado.' : tier === 'certificado' ? 'Nenhum cadastro certificado ainda.' : 'Aguardando o primeiro cadastro.'}</h2><p>{search ? 'Tente outro nome, e-mail ou documento.' : 'As contas criadas no site aparecerão aqui.'}</p></div>}
+      <div className="ax-pager"><span>{data ? `${data.total} cliente${data.total === 1 ? '' : 's'}` : ''}</span>
+        <button type="button" className="aw-button aw-secondary ax-small" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - 50))}>Anteriores</button>
+        <button type="button" className="aw-button aw-secondary ax-small" disabled={!data || offset + 50 >= data.total || loading} onClick={() => setOffset(offset + 50)}>Próximos</button>
+      </div>
+    </>}
+  </section>;
+}

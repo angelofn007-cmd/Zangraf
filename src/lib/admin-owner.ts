@@ -1,6 +1,9 @@
 /**
- * Administrador principal (dono): a única conta que pode remover o acesso de outros
- * administradores. Pode ser trocada pela variável de ambiente ZANGRAF_OWNER_EMAIL.
+ * Comparação de e-mails do administrador principal (pura, sem nenhum e-mail embutido).
+ * O e-mail do dono fica só no servidor: src/lib/server/admin-owner.ts.
  */
-export const OWNER_EMAIL = (process.env.ZANGRAF_OWNER_EMAIL || 'angelofn007@gmail.com').trim().toLowerCase();
-export const isOwnerEmail = (email?: string | null) => !!email && email.trim().toLowerCase() === OWNER_EMAIL;
+export const normalizeEmail = (email?: string | null) => (email ?? '').trim().toLowerCase();
+export const sameEmail = (email: string | null | undefined, owner: string | null | undefined) => {
+  const a = normalizeEmail(email), b = normalizeEmail(owner);
+  return !!a && !!b && a === b;
+};
