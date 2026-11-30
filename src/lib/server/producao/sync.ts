@@ -1,0 +1,274 @@
+import 'server-only';
+import {getDatabase} from '../db';
+import {getPrintModels} from '../diagrammer-models';
+import {producao, ProducaoError, getProducaoConfig} from './client';
+import {
+  checkAgainstAny, MapperError, maskDocument, onlyDigits, orderToOsBody, osNumber, profileToClienteBody, siteCapaSpecs, siteLaminaSpecs,
+  type CustomerProfile, type DimensionCheck, type ProductMap, type SiteModelLike, type SiteOrderItem,
+} from './mappers';
+import type {ProdutoSaxDetalhe, WebhookPayload} from './types';
+
+/** Erro de negócio com status HTTP e mensagem pronta para a administração. */
+export class SyncError extends Error { constructor(message: string, public status = 400) { super(message); this.name = 'SyncError'; } }
+
+export function errorInfo(error: unknown): {message: string; status: number} {
+  if (error instanceof ProducaoError) return {message: error.message, status: error.status >= 500 || error.status === 401 ? 502 : error.status};
+  if (error instanceof MapperError || error instanceof SyncError) return {message: error.message, status: error instanceof SyncError ? error.status : 400};
+  return {message: 'Não foi possível concluir a integração com a produção.', status: 500};
+}
+
+/** Trilha de auditoria. Nunca grava tokens; falhas no registro não interrompem a operação. */
+export async function logSax(action: string, target: string | null, ok: boolean, status: number | null, message: string | null) {
+  try {
+    await getDatabase().query('INSERT INTO zangraf_sax_log(action,target,ok,status,message) VALUES($1,$2,$3,$4,$5)', [action, target?.slice(0, 200) ?? null, ok, status, message?.slice(0, 500) ?? null]);
+  } catch { /* tabela ainda não criada: ignora */ }
+}
+
+async function withLog<T>(action: string, target: string | null, run: () => Promise<T>, success?: (result: T) => string): Promise<T> {
+  try {
+    const result = await run();
+    await logSax(action, target, true, 200, success ? success(result) : null);
+    return result;
+  } catch (error) {
+    const info = errorInfo(error);
+    await logSax(action, target, false, error instanceof ProducaoError ? error.status : info.status, info.message);
+    throw error;
+  }
+}
+
+export async function recentLog(limit = 60) {
+  const result = await getDatabase().query('SELECT id::text,at,action,target,ok,status,message FROM zangraf_sax_log ORDER BY at DESC LIMIT $1', [Math.min(Math.max(limit, 1), 200)]);
+  return result.rows;
+}
+
+// ---------------- Clientes do site ----------------
+export type CustomerTier = 'primario' | 'certificado' | 'todos';
+export type SiteCustomer = {
+  id: string; name: string; email: string; created_at: string; kind: 'F' | 'J' | null; document_masked: string; city: string | null; state: string | null;
+  certified: boolean; sax_client_id: number | null; sax_synced_at: string | null; sax_error: string | null;
+};
+
+async function profilesTableExists() {
+  const result = await getDatabase().query("SELECT to_regclass('public.zangraf_customer_profiles') IS NOT NULL AS ok");
+  return result.rows[0]?.ok === true;
+}
+
+/**
+ * Lista contas do site com o cadastro de cliente (zangraf_customer_profiles).
+ * "Login primário" = sem cadastro certificado; "Com certificado" = certified_at preenchido.
+ * TODO(merge): trocar por listProfiles() de src/lib/server/customer-profile.ts quando existir.
+ */
+export async function listSiteCustomers({tier = 'todos', search = '', limit = 50, offset = 0}: {tier?: CustomerTier; search?: string; limit?: number; offset?: number}) {
+  const db = getDatabase();
+  const q = search.trim().slice(0, 120);
+  const digits = onlyDigits(q);
+  limit = Math.min(Math.max(limit, 1), 100); offset = Math.max(offset, 0);
+  const hasProfiles = await profilesTableExists();
+  if (!hasProfiles) {
+    if (tier === 'certificado') return {customers: [], total: 0, profiles: false};
+    const where = `($1 = '' OR strpos(lower(u.name),lower($1)) > 0 OR strpos(lower(u.email),lower($1)) > 0)`;
+    const [rows, count] = await Promise.all([
+      db.query(`SELECT u.id,u.name,u.email,u."createdAt" AS created_at FROM "user" u WHERE ${where} ORDER BY u."createdAt" DESC LIMIT $2 OFFSET $3`, [q, limit, offset]),
+      db.query(`SELECT count(*)::int AS total FROM "user" u WHERE ${where}`, [q]),
+    ]);
+    return {customers: rows.rows.map(row => ({...row, kind: null, document_masked: '', city: null, state: null, certified: false, sax_client_id: null, sax_synced_at: null, sax_error: null})) as SiteCustomer[], total: count.rows[0].total as number, profiles: false};
+  }
+  const where = `($1 = 'todos' OR ($1 = 'certificado' AND p.certified_at IS NOT NULL) OR ($1 = 'primario' AND p.certified_at IS NULL))
+    AND ($2 = '' OR strpos(lower(u.name),lower($2)) > 0 OR strpos(lower(u.email),lower($2)) > 0 OR ($3 <> '' AND strpos(coalesce(p.document,''),$3) > 0))`;
+  const [rows, count] = await Promise.all([
+    db.query(`SELECT u.id,u.name,u.email,u."createdAt" AS created_at,p.kind,p.document,p.city,p.state,p.certified_at,p.sax_client_id,p.sax_synced_at,p.sax_error
+      FROM "user" u LEFT JOIN zangraf_customer_profiles p ON p.user_id=u.id WHERE ${where} ORDER BY u."createdAt" DESC LIMIT $4 OFFSET $5`, [tier, q, digits.length >= 3 ? digits : '', limit, offset]),
+    db.query(`SELECT count(*)::int AS total FROM "user" u LEFT JOIN zangraf_customer_profiles p ON p.user_id=u.id WHERE ${where}`, [tier, q, digits.length >= 3 ? digits : '']),
+  ]);
+  return {
+    customers: rows.rows.map(row => ({
+      id: row.id, name: row.name, email: row.email, created_at: row.created_at, kind: row.kind ?? null, document_masked: maskDocument(row.document),
+      city: row.city ?? null, state: row.state ?? null, certified: !!row.certified_at, sax_client_id: row.sax_client_id ?? null,
+      sax_synced_at: row.sax_synced_at ?? null, sax_error: row.sax_error ?? null,
+    })) as SiteCustomer[],
+    total: count.rows[0].total as number, profiles: true,
+  };
+}
+
+async function loadProfile(userId: string): Promise<CustomerProfile | null> {
+  if (!await profilesTableExists()) return null;
+  const result = await getDatabase().query('SELECT * FROM zangraf_customer_profiles WHERE user_id=$1', [userId]);
+  return result.rows[0] ?? null;
+}
+
+/**
+ * Envia o cliente certificado ao SAX (POST /cliente) e guarda o código em sax_client_id.
+ * Antes de cadastrar, procura o CPF/CNPJ no SAX (GET /clientes) para não duplicar o cadastro.
+ */
+export async function sendCustomer(userId: string): Promise<{saxClientId: number; nome: string; existente: boolean}> {
+  const profile = await loadProfile(userId);
+  if (!profile) throw new SyncError('Este cliente ainda não preencheu o cadastro completo.', 409);
+  if (!getProducaoConfig()) throw new SyncError('Produção não conectada.', 503);
+  const db = getDatabase();
+  try {
+    return await withLog('cliente.enviar', userId, async () => {
+      const body = profileToClienteBody(profile);
+      const doc = onlyDigits(profile.document);
+      const found = (await producao.buscarClientes(doc)).find(c => onlyDigits(c.cpf_cnpj ?? '') === doc);
+      const result = found ? {id: found.codigo, nome: found.nome, existente: true} : {...await producao.cadastrarCliente(body), existente: false};
+      if (!Number.isInteger(result.id) || result.id <= 0) throw new SyncError('A produção não devolveu o código do cliente.', 502);
+      await db.query('UPDATE zangraf_customer_profiles SET sax_client_id=$2,sax_synced_at=now(),sax_error=NULL,updated_at=now() WHERE user_id=$1', [userId, result.id]);
+      return {saxClientId: result.id, nome: result.nome, existente: result.existente};
+    }, r => `${r.existente ? 'Já existia' : 'Cadastrado'} no SAX como #${r.saxClientId}`);
+  } catch (error) {
+    await db.query('UPDATE zangraf_customer_profiles SET sax_error=$2,updated_at=now() WHERE user_id=$1', [userId, errorInfo(error).message]).catch(() => undefined);
+    throw error;
+  }
+}
+
+// ---------------- Mapa de produtos ----------------
+export type ProductMapRow = ProductMap & {snapshot: MapSnapshot | null; checkedAt: string | null; updatedAt: string};
+export type MapSnapshot = {
+  lamina?: {codigo: number; descricao: string; dimensoes: ProdutoSaxDetalhe['dimensoes']; ativo: boolean} | null;
+  capa?: {codigo: number; descricao: string; dimensoes: ProdutoSaxDetalhe['dimensoes']; ativo: boolean} | null;
+  estojo?: {codigo: number; descricao: string; dimensoes: ProdutoSaxDetalhe['dimensoes']; ativo: boolean} | null;
+  checks?: {lamina: DimensionCheck | null; capa: DimensionCheck | null};
+  capaCombina?: boolean | null;
+  erro?: string;
+};
+
+const rowToMap = (row: Record<string, unknown>): ProductMapRow => ({
+  siteProductId: String(row.site_product_id), laminaCodigo: Number(row.lamina_codigo),
+  capaCodigo: row.capa_codigo === null ? null : Number(row.capa_codigo), estojoCodigo: row.estojo_codigo === null ? null : Number(row.estojo_codigo),
+  laminaQuantidade: row.lamina_quantidade === 'por_album' ? 'por_album' : 'por_lamina',
+  snapshot: (row.snapshot as MapSnapshot) ?? null, checkedAt: row.checked_at ? String(row.checked_at) : null, updatedAt: String(row.updated_at),
+});
+
+export async function listProductMaps(): Promise<ProductMapRow[]> {
+  const result = await getDatabase().query('SELECT * FROM zangraf_sax_product_map ORDER BY site_product_id');
+  return result.rows.map(rowToMap);
+}
+
+const code = (value: unknown, label: string, required: boolean): number | null => {
+  if ((value === null || value === undefined || value === '') && !required) return null;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n <= 0 || n > 2_000_000_000) throw new SyncError(`Informe um código válido para ${label}.`);
+  return n;
+};
+
+export async function saveProductMap(input: Record<string, unknown>): Promise<ProductMapRow> {
+  const id = typeof input.siteProductId === 'string' ? input.siteProductId.trim() : '';
+  if (!/^[-a-zA-Z0-9]{1,100}(@[^@]{1,40})?$/.test(id)) throw new SyncError('Produto do site inválido.');
+  const base = id.split('@')[0];
+  const exists = await getDatabase().query('SELECT 1 FROM zangraf_products WHERE id=$1', [base]);
+  if (!exists.rowCount) throw new SyncError('Produto do site não encontrado.', 404);
+  const lamina = code(input.laminaCodigo, 'a lâmina', true)!;
+  const capa = code(input.capaCodigo, 'a capa', false);
+  const estojo = code(input.estojoCodigo, 'o estojo', false);
+  const modo = input.laminaQuantidade === 'por_album' ? 'por_album' : 'por_lamina';
+  const result = await getDatabase().query(`INSERT INTO zangraf_sax_product_map(site_product_id,lamina_codigo,capa_codigo,estojo_codigo,lamina_quantidade,snapshot,checked_at,updated_at)
+    VALUES($1,$2,$3,$4,$5,NULL,NULL,now())
+    ON CONFLICT(site_product_id) DO UPDATE SET lamina_codigo=EXCLUDED.lamina_codigo,capa_codigo=EXCLUDED.capa_codigo,estojo_codigo=EXCLUDED.estojo_codigo,
+      lamina_quantidade=EXCLUDED.lamina_quantidade,
+      snapshot=CASE WHEN zangraf_sax_product_map.lamina_codigo=EXCLUDED.lamina_codigo AND zangraf_sax_product_map.capa_codigo IS NOT DISTINCT FROM EXCLUDED.capa_codigo AND zangraf_sax_product_map.estojo_codigo IS NOT DISTINCT FROM EXCLUDED.estojo_codigo THEN zangraf_sax_product_map.snapshot END,
+      checked_at=CASE WHEN zangraf_sax_product_map.lamina_codigo=EXCLUDED.lamina_codigo AND zangraf_sax_product_map.capa_codigo IS NOT DISTINCT FROM EXCLUDED.capa_codigo AND zangraf_sax_product_map.estojo_codigo IS NOT DISTINCT FROM EXCLUDED.estojo_codigo THEN zangraf_sax_product_map.checked_at END,
+      updated_at=now()
+    RETURNING *`, [id, lamina, capa, estojo, modo]);
+  await logSax('mapa.salvar', id, true, null, `Lâmina ${lamina}${capa ? ', capa ' + capa : ''}${estojo ? ', estojo ' + estojo : ''}`);
+  return rowToMap(result.rows[0]);
+}
+
+export async function deleteProductMap(siteProductId: string) {
+  await getDatabase().query('DELETE FROM zangraf_sax_product_map WHERE site_product_id=$1', [siteProductId]);
+  await logSax('mapa.remover', siteProductId, true, null, null);
+}
+
+const brief = (p: ProdutoSaxDetalhe | null) => p ? {codigo: p.codigo, descricao: p.descricao, dimensoes: p.dimensoes, ativo: p.ativo} : null;
+
+/** "Conferir medidas": busca as dimensões no SAX e compara com o modelo de impressão do site. */
+export async function checkProductMap(siteProductId: string): Promise<ProductMapRow> {
+  const db = getDatabase();
+  const found = await db.query('SELECT * FROM zangraf_sax_product_map WHERE site_product_id=$1', [siteProductId]);
+  if (!found.rowCount) throw new SyncError('Associação não encontrada.', 404);
+  const map = rowToMap(found.rows[0]);
+  const [base, stock] = siteProductId.split('@');
+  const snapshot = await withLog('mapa.conferir', siteProductId, async (): Promise<MapSnapshot> => {
+    const fetchOr404 = async (codigo: number | null) => {
+      if (!codigo) return null;
+      try { return await producao.produto(codigo); }
+      catch (error) { if (error instanceof ProducaoError && error.status === 404) throw new SyncError(`O código ${codigo} não existe no SAX.`, 404); throw error; }
+    };
+    const [lamina, capa, estojo] = await Promise.all([fetchOr404(map.laminaCodigo), fetchOr404(map.capaCodigo), fetchOr404(map.estojoCodigo)]);
+    const models: SiteModelLike[] = (await getPrintModels()).filter(m => m.productId === base)
+      .map(m => ({...m, variants: stock ? m.variants.filter(v => v.stock === stock) : m.variants}))
+      .filter(m => m.variants.length);
+    const laminaSpecs = models.flatMap(siteLaminaSpecs), capaSpecs = models.flatMap(siteCapaSpecs);
+    return {
+      lamina: brief(lamina), capa: brief(capa), estojo: brief(estojo),
+      checks: {lamina: lamina ? checkAgainstAny(laminaSpecs, lamina.dimensoes) : null, capa: capa ? checkAgainstAny(capaSpecs, capa.dimensoes) : null},
+      // O detalhe de um produto "Foto" traz as encadernações que combinam com ele.
+      capaCombina: capa && lamina?.encadernacoes ? lamina.encadernacoes.some(e => e.codigo === capa.codigo) : null,
+    };
+  }, s => [s.checks?.lamina?.ok === false ? 'Lâmina ⚠' : 'Lâmina ✓', s.checks?.capa ? (s.checks.capa.ok ? 'Capa ✓' : 'Capa ⚠') : ''].filter(Boolean).join(' · '));
+  const result = await db.query('UPDATE zangraf_sax_product_map SET snapshot=$2,checked_at=now() WHERE site_product_id=$1 RETURNING *', [siteProductId, JSON.stringify(snapshot)]);
+  return rowToMap(result.rows[0]);
+}
+
+// ---------------- Pedido → OS ----------------
+export type OrderSaxInfo = {id: string; sax_os: number | null; sax_pedido_id: number | null; sax_status: string | null; sax_synced_at: string | null; sax_error: string | null};
+
+export async function ordersSaxInfo(limit = 100): Promise<Record<string, OrderSaxInfo>> {
+  try {
+    const result = await getDatabase().query('SELECT id,sax_os,sax_pedido_id,sax_status,sax_synced_at,sax_error FROM zangraf_orders ORDER BY created_at DESC LIMIT $1', [limit]);
+    return Object.fromEntries(result.rows.map(row => [row.id, row as OrderSaxInfo]));
+  } catch { return {}; }
+}
+
+/**
+ * Gera a OS no SAX para um pedido do site (POST /os). Usa o id do pedido como chave_integracao:
+ * repetir o envio devolve a mesma OS (repetida: true), nunca cria outra.
+ * Cliente do SAX: o informado pela administração, senão o do cadastro certificado do cliente,
+ * senão PRODUCAO_CLIENTE_PADRAO (útil com token zgf_, que é ligado a um único cliente).
+ */
+export async function sendOrder(orderId: string, saxClientId?: number | null) {
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) throw new SyncError('Pedido inválido.');
+  if (!getProducaoConfig()) throw new SyncError('Produção não conectada.', 503);
+  const db = getDatabase();
+  const found = await db.query('SELECT id,status,items,shipping_address,user_id FROM zangraf_orders WHERE id=$1', [orderId]);
+  if (!found.rowCount) throw new SyncError('Pedido não encontrado.', 404);
+  const order = found.rows[0];
+  if (order.status === 'cancelled') throw new SyncError('Pedido cancelado não gera OS.', 409);
+  if (order.status === 'draft') throw new SyncError('Este pedido ainda está sendo enviado pelo cliente (arquivos pendentes).', 409);
+  try {
+    return await withLog('os.criar', orderId, async () => {
+      let cliente = saxClientId ?? null;
+      if (!cliente) {
+        const profile = await loadProfile(order.user_id);
+        if (profile?.sax_client_id) cliente = Number(profile.sax_client_id);
+        else if (profile?.certified_at) cliente = (await sendCustomer(order.user_id)).saxClientId;
+      }
+      if (!cliente) {
+        const fallback = Number(process.env.PRODUCAO_CLIENTE_PADRAO);
+        if (Number.isInteger(fallback) && fallback > 0) cliente = fallback;
+      }
+      if (!cliente) throw new SyncError('O cliente não tem cadastro certificado no SAX. Escolha um cliente do SAX para esta OS.', 409);
+      const maps = await listProductMaps();
+      const body = orderToOsBody({id: order.id, items: (Array.isArray(order.items) ? order.items : []) as SiteOrderItem[], notes: order.shipping_address?.notes ?? null}, maps, cliente);
+      const {status, data} = await producao.criarOs(body);
+      await db.query("UPDATE zangraf_orders SET sax_os=$2,sax_pedido_id=$3,sax_status=COALESCE(sax_status,'OS gerada'),sax_synced_at=now(),sax_error=NULL WHERE id=$1", [orderId, data.os, data.pedido_id ?? null]);
+      return {...data, httpStatus: status};
+    }, r => `OS ${r.os}${r.repetida ? ' (já existia)' : ''} · total ${r.total_geral}`);
+  } catch (error) {
+    await db.query('UPDATE zangraf_orders SET sax_error=$2,sax_synced_at=now() WHERE id=$1', [orderId, errorInfo(error).message]).catch(() => undefined);
+    throw error;
+  }
+}
+
+// ---------------- Webhook ----------------
+export async function recordWebhook(raw: unknown, payload: WebhookPayload | null) {
+  const db = getDatabase();
+  await db.query('INSERT INTO zangraf_sax_webhooks(payload) VALUES($1)', [JSON.stringify(raw ?? null)]);
+  if (!payload) return 0;
+  const os = osNumber(payload.os);
+  const result = await db.query(
+    'UPDATE zangraf_orders SET sax_status=$3,sax_pedido_id=COALESCE(sax_pedido_id,$2),sax_synced_at=now() WHERE ($1::int IS NOT NULL AND sax_os=$1) OR sax_pedido_id=$2',
+    [os, Math.trunc(payload.pedido_id), payload.situacao],
+  );
+  await logSax('webhook', os ? `OS ${os}` : `pedido ${payload.pedido_id}`, true, 200, `${payload.situacao}${result.rowCount ? '' : ' (nenhum pedido do site correspondente)'}`);
+  return result.rowCount ?? 0;
+}
