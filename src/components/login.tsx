@@ -36,9 +36,9 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
       router.push(destination);router.refresh();
     }catch{setError('Não foi possível conectar. Confira sua conexão e tente novamente.')}finally{setPending(false)}
   }
-  return <><Link href="/" className="auth-home" aria-label="Voltar para a página inicial da Zangraf"><Image className="zg-logo-day" src="/brand/zangraf.png" alt="Zangraf" width={120} height={65}/><Image className="zg-logo-night" src="/brand/zangraf-noturno.png" alt="Zangraf" width={120} height={65}/></Link><div className="auth-shell">
+  return <><Link href="/" className="auth-home" aria-label="Voltar para a página inicial da Zangraf"><Image className="zg-logo-day" src="/brand/zangraf-660.png" alt="Zangraf" width={120} height={65}/><Image className="zg-logo-night" src="/brand/zangraf-noturno-660.png" alt="Zangraf" width={120} height={65}/></Link><div className="auth-shell">
     <aside className="auth-visual">
-      <Image src="/images/zangraf-editorial.png" alt="" fill sizes="(max-width:860px) 100vw, 50vw" preload/>
+      <Image src="/images/zangraf-editorial.jpg" alt="" fill sizes="(max-width:860px) 100vw, 50vw" preload/>
       <span className="auth-visual-tag"><span/> DO PRIMEIRO CLIQUE À ÚLTIMA PÁGINA</span>
       <div className="auth-visual-copy">
         <p>Suas fotos têm histórias.</p>

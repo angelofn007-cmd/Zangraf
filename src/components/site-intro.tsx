@@ -7,7 +7,7 @@ const SOFT_DURATION = 1300;
 
 /**
  * Abertura animada: logo, faixa com as cinco cores e uma cortina que sobe revelando o site.
- * A abertura completa toca só na primeira visita da sessão (marcada pelo script do <head>).
+ * A abertura completa toca só na página inicial ("/"), na primeira visita da sessão (marcada pelo script do <head>).
  * Ao clicar no Home, toca uma transição mais tranquila.
  * Um clique pula. Quem prefere menos movimento não vê a abertura.
  */
@@ -52,9 +52,9 @@ export function SiteIntro() {
   return <><span className="zg-home-sweep" key={'s' + run} aria-hidden="true"/><div className="zg-intro" key={run} aria-hidden="true" onClick={finish}>
     <div className="zg-intro-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="zg-intro-logo zg-logo-day" src="/brand/zangraf.png" alt="" width={220} height={119}/>
+      <img className="zg-intro-logo zg-logo-day" src="/brand/zangraf-660.png" alt="" decoding="async" width={220} height={119}/>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="zg-intro-logo zg-logo-night" src="/brand/zangraf-noturno.png" alt="" width={220} height={119}/>
+      <img className="zg-intro-logo zg-logo-night" src="/brand/zangraf-noturno-660.png" alt="" decoding="async" width={220} height={119}/>
       <span className="zg-intro-rays"><i/><i/><i/><i/><i/></span>
       <span className="zg-intro-tagline">Histórias para guardar</span>
     </div>
@@ -62,5 +62,5 @@ export function SiteIntro() {
   </div></>;
 }
 
-/** Roda no <head>, antes da pintura: liga a abertura só na primeira visita da sessão. */
-export const introBootScript = `try{var p=location.pathname;if(!sessionStorage.getItem('${SEEN_KEY}')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^\\/(diagramador|admin|aprovar|api)/.test(p))document.documentElement.classList.add('zg-intro-play')}catch(e){}`;
+/** Roda no <head>, antes da pintura: liga a abertura só na página inicial, na primeira visita da sessão. */
+export const introBootScript = `try{var p=location.pathname;if(!sessionStorage.getItem('${SEEN_KEY}')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&p==='/')document.documentElement.classList.add('zg-intro-play')}catch(e){}`;

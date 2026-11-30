@@ -18,7 +18,7 @@ function Box({big=false}:{big?:boolean}){
   <span className="dm-in-box-front">
    <i className="dm-in-tape"/>
    <span className="dm-in-label">
-    <img src="/brand/zangraf.png" alt="" draggable={false}/>
+    <img src="/brand/zangraf-660.png" alt="" draggable={false}/>
     <b>CORREIOS · SEDEX</b>
     <i className="dm-in-barcode"/>
    </span>
@@ -63,7 +63,7 @@ function FactoryInside(){
   {/* faixa da Zangraf pendurada na treliça */}
   <path d="M1262 212 L1290 248 M1518 212 L1490 248" stroke="#3b4048" strokeWidth="3"/>
   <g className="dm-in-banner"><rect x="1250" y="246" width="300" height="150" rx="6" fill="#fff" stroke="#d6d0c4" strokeWidth="2"/>
-   <image href="/brand/zangraf.png" x="1268" y="258" width="264" height="112" preserveAspectRatio="xMidYMid meet"/>
+   <image href="/brand/zangraf-660.png" x="1268" y="258" width="264" height="112" preserveAspectRatio="xMidYMid meet"/>
    {['#e8221e','#19b33a','#f5e21a','#1aa8e8','#e81aa5'].map((c,i)=><rect key={c} x={1250+i*60} y="382" width="60" height="14" fill={c}/>)}</g>
   {/* relógio de parede (o tempo voa) */}
   <g transform="translate(748 338)"><circle r="40" fill="#fff" stroke="#3b4048" strokeWidth="7"/>{Array.from({length:12},(_,i)=><rect key={i} x="-1.5" y="-36" width="3" height={i%3?6:10} fill="#3b4048" transform={`rotate(${i*30})`}/>)}
@@ -184,7 +184,7 @@ function Factory(){
   <rect x="417" y="130" width="3" height="96" fill="#f4f1ea"/><rect x="370" y="177" width="96" height="3" fill="#f4f1ea"/>
   <rect x="262" y="330" width="66" height="90" fill="#5f7d8e"/><rect x="294" y="330" width="3" height="90" fill="#e7ded0"/>
   <rect x="352" y="272" width="126" height="60" rx="5" fill="#fff" stroke="#d9cfbf"/>
-  <image href="/brand/zangraf.png" x="361" y="276" width="108" height="52" preserveAspectRatio="xMidYMid meet"/>
+  <image href="/brand/zangraf-660.png" x="361" y="276" width="108" height="52" preserveAspectRatio="xMidYMid meet"/>
   {rays.map((c,i)=><rect key={c} x={352+i*25.2} y="332" width="25.2" height="4" fill={c}/>)}
   <rect x="404" y="0" width="4" height="82" fill="#3b3c35"/>
   <g className="dm-in-flag"><rect x="408" y="4" width="76" height="52" fill="#009b3a"/><path d="M446 9 L479 30 L446 51 L413 30Z" fill="#fedf00"/><circle cx="446" cy="30" r="12" fill="#002776"/><path d="M434 28 Q446 23 458 31" stroke="#fff" strokeWidth="2.4" fill="none"/></g>
@@ -193,7 +193,7 @@ function Factory(){
   <rect x="474" y="142" width="346" height="12" fill="#c9bfae"/>
   <rect x="500" y="166" width="300" height="38" rx="6" fill="#fff" stroke="#d9cfbf"/>
   <text x="520" y="195" fill="#25261f" fontFamily={font} fontSize="24" letterSpacing="2">EXPEDIÇÃO</text>
-  <image href="/brand/zangraf.png" x="676" y="168" width="110" height="34" preserveAspectRatio="xMidYMid meet"/>
+  <image href="/brand/zangraf-660.png" x="676" y="168" width="110" height="34" preserveAspectRatio="xMidYMid meet"/>
   {rays.map((c,i)=><rect key={'e'+c} x={500+i*60} y="204" width="60" height="4" fill={c}/>)}
   <rect x="498" y="218" width="322" height="202" fill="url(#inBay)"/>
   <rect x="498" y="218" width="322" height="202" fill="url(#inLamp)"/>
