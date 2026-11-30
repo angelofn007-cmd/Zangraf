@@ -48,7 +48,7 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
     <div className="form-panel auth-panel">
       <span className="eyebrow">{admin?'ADMINISTRAÇÃO ZANGRAF':'SEU ESPAÇO ZANGRAF'}</span>
       <h1>{register?<>Comece uma <em>nova história.</em></>:<>Bom ter você <em>por aqui.</em></>}</h1>
-      <p className="auth-lead">{register?'Crie sua conta para acompanhar seus pedidos e organizar seus álbuns.':admin?'Entre com uma conta autorizada pela equipe Zangraf.':'Entre para continuar de onde parou.'}</p>
+      <p className="auth-lead">{register?'Só nome, e-mail e senha. A conta serve para salvar seus álbuns e voltar a eles quando quiser. Dados de entrega e pagamento ficam para o fim, quando o álbum estiver pronto.':admin?'Entre com uma conta autorizada pela equipe Zangraf.':'Entre para salvar seus álbuns e continuar de onde parou.'}</p>
       <button type="button" className="google-sign-in" disabled={!enabled||!googleEnabled||pending} aria-describedby={!googleEnabled?'google-availability':undefined} onClick={()=>void signInWithGoogle()}><GoogleMark/>{googlePending?'Conectando ao Google…':'Entrar com Google'}</button>
       {!googleEnabled&&<p id="google-availability" className="google-unavailable">Disponível em breve. Você pode continuar com seu e-mail.</p>}
       {error&&<p role="alert" className="auth-error">{error}</p>}
@@ -64,7 +64,8 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
               <button type="button" aria-label={showPassword?'Ocultar senha':'Mostrar senha'} aria-pressed={showPassword} onClick={()=>setShowPassword(value=>!value)}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button>
             </div>
           </div>
-          {register&&<p className="small">Use uma senha com pelo menos 12 caracteres. Novas contas têm acesso de cliente.</p>}
+          {register&&<p className="small">Use uma senha com pelo menos 12 caracteres.</p>}
+          {!register&&!admin&&<p className="auth-forgot"><Link href="/entrar/recuperar">Esqueci minha senha</Link></p>}
           <button className="button zg-button auth-submit" disabled={pending}>{pending?'Aguarde…':<>{register?'Criar minha conta':'Entrar'} <ArrowUpRight size={18}/></>}</button>
         </form>
         <p className="form-switch">{register?'Já tem uma conta?':'Primeira vez aqui?'} <Link className="text-link" href={(register?'/entrar':'/criar-conta')+'?destino='+encodeURIComponent(destination)}>{register?'Entrar':'Criar uma conta'}</Link></p>

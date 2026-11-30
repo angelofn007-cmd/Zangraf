@@ -26,7 +26,7 @@ const studioGuardCss = '.dm-studio,.dm-fly-layer{visibility:hidden}';
 export default async function Layout({children}: {children: React.ReactNode}) {
   await connection();
   const content = await getSiteContent();
-  let adminAuthorized = false;
-  try { const session = await getSession(); adminAuthorized = Boolean(session && await isAdmin(session.user.id)); } catch { /* Hide privileged navigation when authentication is unavailable. */ }
-  return <html lang="pt-BR" suppressHydrationWarning><head><style dangerouslySetInnerHTML={{__html: studioGuardCss}}/><script dangerouslySetInnerHTML={{__html: themeBootScript}}/><script dangerouslySetInnerHTML={{__html: introBootScript}}/></head><body><ThemeProvider><SiteIntro/><a href="#conteudo" className="skip-link">Pular para conteúdo</a><Header adminAuthorized={adminAuthorized}/><main id="conteudo">{children}</main><Footer content={content}/></ThemeProvider></body></html>;
+  let adminAuthorized = false, signedIn = false;
+  try { const session = await getSession(); signedIn = Boolean(session); adminAuthorized = Boolean(session && await isAdmin(session.user.id)); } catch { /* Hide privileged navigation when authentication is unavailable. */ }
+  return <html lang="pt-BR" suppressHydrationWarning><head><style dangerouslySetInnerHTML={{__html: studioGuardCss}}/><script dangerouslySetInnerHTML={{__html: themeBootScript}}/><script dangerouslySetInnerHTML={{__html: introBootScript}}/></head><body><ThemeProvider><SiteIntro/><a href="#conteudo" className="skip-link">Pular para conteúdo</a><Header adminAuthorized={adminAuthorized} signedIn={signedIn}/><main id="conteudo">{children}</main><Footer content={content}/></ThemeProvider></body></html>;
 }

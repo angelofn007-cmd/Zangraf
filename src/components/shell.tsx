@@ -16,7 +16,7 @@ const navigation = [
   {href: '/kits-layflat', label: 'Kits Layflat'},
 ];
 
-export function Header({adminAuthorized = false}: {adminAuthorized?: boolean}) {
+export function Header({adminAuthorized = false, signedIn = false}: {adminAuthorized?: boolean; signedIn?: boolean}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
@@ -47,7 +47,7 @@ export function Header({adminAuthorized = false}: {adminAuthorized?: boolean}) {
     <div className="zg-header-actions">
       <Link href="/diagramador" className="zg-studio-link" aria-current={pathname.startsWith('/diagramador') ? 'page' : undefined} title="Abrir o diagramador" onClick={() => setMenuOpen(false)}><Sparkles size={17} strokeWidth={1.8} aria-hidden="true"/><span>Diagramador</span></Link>
       <ThemeToggle/>
-      <Link href="/minha-conta" className="zg-account-link" aria-label="Entrar na minha conta" title="Minha conta" onClick={() => setMenuOpen(false)}><UserRound size={19} strokeWidth={1.5}/></Link>
+      <Link href="/minha-conta" className="zg-account-link" aria-label={signedIn ? 'Minha conta' : 'Entrar na minha conta'} title={signedIn ? 'Minha conta' : 'Entrar'} onClick={() => setMenuOpen(false)}><UserRound size={19} strokeWidth={1.5}/></Link>
       {adminAuthorized && <Link href="/admin" className="zg-admin-link" aria-label="Área administrativa" title="Área administrativa" onClick={() => setMenuOpen(false)}><Settings size={19} strokeWidth={1.5} aria-hidden="true"/></Link>}
       <CartLink/>
       <button className="zg-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="zg-navigation" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={22}/> : <Menu size={22}/>}</button>
