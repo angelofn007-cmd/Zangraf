@@ -6,9 +6,11 @@ import {randomUUID,createHash} from 'node:crypto';
 import {getDatabase} from '@/lib/server/db';
 import {requireCustomer,RequestError,requestError,jsonPrivate,readBody} from '@/lib/server/customer-access';
 import {parseProduct} from '@/lib/product-validation';
+import {isCertified} from '@/lib/server/customer-profile';
+import {isValidUf} from '@/lib/customer-document';
 import {canonicalSelection,expectedPrintFiles} from '@/lib/order-rules';
 const PAYMENT_LABELS:Record<string,string>={pix:'Pix',card:'Cartão de crédito',boleto:'Boleto'};
-type Delivery={name:string;cep:string;address:string;number:string;city:string;notes:string};
+type Delivery={name:string;cep:string;address:string;number:string;complement?:string;district?:string;city:string;state?:string;notes:string};
 /** Endereço de entrega informado na página de pagamento (opcional para pedidos antigos). */
 function parseDelivery(value:unknown):Delivery|undefined{
  if(value===undefined)return undefined;
@@ -18,16 +20,23 @@ function parseDelivery(value:unknown):Delivery|undefined{
  const name=text(d.name,3,100),address=text(d.address,4,160),number=text(d.number,0,20),city=text(d.city,2,80),notes=text(d.notes??'',0,300);
  const cep=typeof d.cep==='string'?d.cep.replace(/\D/g,''):'';
  if(!name||!address||number===null||!city||notes===null||cep.length!==8)throw new RequestError('Confira os dados de entrega: nome, CEP, endereço e cidade.',400);
- return {name,cep,address,number,city,notes};
+ // Bairro, complemento e estado chegaram depois; pedidos antigos sem eles continuam válidos.
+ const complement=text(d.complement??'',0,80),district=text(d.district??'',0,80);
+ const state=typeof d.state==='string'&&d.state?d.state.toUpperCase():'';
+ if(complement===null||district===null||(state&&!isValidUf(state)))throw new RequestError('Confira os dados de entrega: complemento, bairro e estado.',400);
+ return {name,cep,address,number,...(complement?{complement}:{}),...(district?{district}:{}),city,...(state?{state}:{}),notes};
 }
 function deliveryText(delivery:Delivery|undefined,payment:string|undefined){
  if(!delivery)return 'Entrega e eventual frete a combinar com a equipe';
  const cep=delivery.cep.replace(/^(\d{5})(\d{3})$/,'$1-$2');
- return [delivery.name,`${delivery.address}${delivery.number?', '+delivery.number:''}`,delivery.city,`CEP ${cep}`,delivery.notes,payment?`Pagamento: ${PAYMENT_LABELS[payment]}`:''].filter(Boolean).join(' · ');
+ return [delivery.name,`${delivery.address}${delivery.number?', '+delivery.number:''}${delivery.complement?' - '+delivery.complement:''}`,delivery.district,delivery.state?`${delivery.city}/${delivery.state}`:delivery.city,`CEP ${cep}`,delivery.notes,payment?`Pagamento: ${PAYMENT_LABELS[payment]}`:''].filter(Boolean).join(' · ');
 }
 export async function POST(request:Request){
  try{
-  const session=await requireCustomer(request);const body=await readBody(request);
+  const session=await requireCustomer(request);
+  // Frete e pagamento só com o cadastro completo ("login com certificado").
+  if(!await isCertified(session.user.id))throw new RequestError('Complete seu cadastro (CPF ou CNPJ e endereço) em Minha conta para calcular o frete e finalizar o pedido.',403);
+  const body=await readBody(request);
   if(typeof body.requestKey!=='string'||!/^[-a-zA-Z0-9]{16,80}$/.test(body.requestKey)||!Array.isArray(body.items)||!body.items.length||body.items.length>10)throw new RequestError('Confira os itens do pedido.',400);
   if(typeof body.phone!=='string'||!/^\+?[\d ()-]{10,22}$/.test(body.phone))throw new RequestError('Informe um telefone válido para combinar a entrega.',400);
   if(typeof body.notes!=='string'||body.notes.length>1000)throw new RequestError('Observações inválidas.',400);
