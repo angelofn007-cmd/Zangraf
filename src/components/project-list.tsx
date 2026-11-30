@@ -40,6 +40,13 @@ export function ProjectList(){
 
  if(!ready)return <div className="ca-albums" aria-busy="true" role="status" aria-label="Carregando seus álbuns">{[0,1,2].map(i=><div key={i} className="ca-skeleton" style={order(i)}/>)}</div>;
 
+ // Falha ao ler o armazenamento: mostra o erro (não a tela de "nenhum álbum", que faria parecer que tudo sumiu).
+ if(!projects.length&&error)return <div className="ca-empty">
+  <h2>Não foi possível abrir seus álbuns</h2>
+  <p className="ca-error" role="alert">{error} Seus álbuns não foram apagados. Tente recarregar a página; se continuar, confira se o navegador está bloqueando o armazenamento de sites.</p>
+  <button type="button" className="ca-button" onClick={()=>window.location.reload()}>Tentar de novo</button>
+ </div>;
+
  if(!projects.length)return <div className="ca-empty">
   <span className="ca-photos" aria-hidden="true"><i/><i/><i/></span>
   <h2>Seu primeiro álbum começa aqui</h2>
@@ -72,7 +79,7 @@ export function ProjectList(){
       </form>:<h3>{name}</h3>}
       <p>{p.spreads.length} {p.spreads.length===1?'lâmina':'lâminas'} · {photos} {photos===1?'foto':'fotos'}</p>
       <div className="ca-album-foot">
-       <span className={'ca-expiry'+(days<=1?' soon':'')} title={`Os álbuns ficam salvos neste navegador por ${PROJECT_LIFETIME_DAYS} dias.`}><Clock size={13} aria-hidden="true"/>{days===0?'Expira hoje':days===1?'Expira amanhã':`Expira em ${days} dias`}</span>
+       <span className={'ca-expiry'+(days<=1?' soon':'')} title={`Os álbuns ficam salvos neste navegador por ${PROJECT_LIFETIME_DAYS} dias depois da última alteração.`}><Clock size={13} aria-hidden="true"/>{days===0?'Expira hoje':days===1?'Expira amanhã':`Expira em ${days} dias`}</span>
        <span className="ca-tools">
         <button title="Renomear" aria-label={`Renomear ${name}`} disabled={busy} onClick={()=>setRenaming({id:p.id,value:name})}><Pencil size={16}/></button>
         <button className="danger" title="Excluir" aria-label={`Excluir ${name}`} disabled={busy} onClick={()=>void remove(p)}><Trash2 size={16}/></button>
@@ -83,6 +90,6 @@ export function ProjectList(){
    })}
   </div>
   {term&&!filtered.length&&<p className="ca-note">Nenhum álbum com esse nome.</p>}
-  <p className="ca-note">Seus álbuns ficam salvos neste navegador por {PROJECT_LIFETIME_DAYS} dias.</p>
+  <p className="ca-note">Seus álbuns ficam salvos neste navegador por {PROJECT_LIFETIME_DAYS} dias depois da última alteração. Cada edição renova o prazo.</p>
  </>;
 }

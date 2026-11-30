@@ -16,7 +16,7 @@ import {BuildShow,type BuildShowState} from './diagrammer-build-show';
 import {CoverFinishingGuides} from './cover-finishing-guides';
 import {PHOTO_EFFECTS,isNeutralAdjust,photoFilterCss,photoWarmthLayer,type PhotoAdjust} from '@/lib/photo-adjust';
 import {coverMarginDescription} from '@/lib/cover-production';
-import { frameGeometry, createProject, createSpread, defaultCover, defaultBackCover, defaultPrintSpec, emptySlot, removePhoto, loadProject, saveProjectRevision, validateProjectForPrint, type LayoutProject, type LayoutName, type Photo, type Slot, type AlbumText, type FrameRect, type Spread, spreadRectangles, newAlbumText, projectSpec, projectPageIndices, combinedCover, isReusableSpread, purgeExpiredProjects, PROJECT_LIFETIME_DAYS } from '@/lib/layout-projects';
+import { frameGeometry, createProject, createSpread, defaultCover, defaultBackCover, defaultPrintSpec, emptySlot, removePhoto, loadProject, saveProjectRevision, validateProjectForPrint, type LayoutProject, type LayoutName, type Photo, type Slot, type AlbumText, type FrameRect, type Spread, spreadRectangles, newAlbumText, projectSpec, projectPageIndices, combinedCover, isReusableSpread, purgeExpiredProjects, projectDaysLeft, PROJECT_LIFETIME_DAYS } from '@/lib/layout-projects';
 import {configuredSheetCount} from '@/lib/print-rules';
 import {pushHistory,restoreAlbum} from '@/lib/album-history';
 import {autoLayoutProject,readExifDate,dateFromName} from '@/lib/auto-album';
@@ -52,6 +52,8 @@ type SaveState = 'pending' | 'saving' | 'saved' | 'error';
 const PHOTO_LIMIT = MAX_PHOTO_BYTES;
 /** Anti-Risco: faixa de debruagem (dobradura) de cada lado do dorso, em mm. */
 const HINGE_MM = 15;
+/** Prazo até a exclusão automática do projeto, em texto curto. */
+function expiryText(days:number){return days===0?'expira hoje':days===1?'expira amanhã':`expira em ${days} dias`;}
 /** Passos guardados no desfazer (o primeiro, ponto de partida, sempre fica). */
 const HISTORY_LIMIT = 80;
 
@@ -503,7 +505,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
     let official:PrintModel[]=[];
     // Projetos com mais de 5 dias são excluídos antes de abrir qualquer um.
     const expired=await purgeExpiredProjects().catch(()=>[] as string[]);unlinkProjects(expired);
-    if(projectId&&expired.includes(projectId))throw new Error(`Este projeto foi excluído automaticamente ${PROJECT_LIFETIME_DAYS} dias depois de criado. Comece um novo álbum pelo carrinho.`);
+    if(projectId&&expired.includes(projectId))throw new Error(`Este projeto foi excluído automaticamente depois de ${PROJECT_LIFETIME_DAYS} dias sem alterações. Comece um novo álbum pelo carrinho.`);
     try{const response=await fetch('/api/diagramador/modelos');if(response.ok){const data=await response.json();official=data.models;}}catch{/* Local catalog remains available offline. */}
     let cart=readCart();
     const requestedItem=cartItemId?cart.find(item=>item.id===cartItemId):undefined;
@@ -1114,7 +1116,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   setNotice(`${ISSUE_INFO[issue.kind].title} · ${pageLabel(project!,issue.page)}: ${ISSUE_INFO[issue.kind].hint}`);
  }
  return <div className="zg-studio dm-studio">
-  <header className="dm-topbar"><a href="/" className="dm-brand" aria-label="Voltar ao site Zangraf" onClick={async e=>{e.preventDefault();if(await persist())window.location.assign('/')}}><img className="zg-logo-day" src="/brand/zangraf.png" alt="Zangraf" width={112} height={60}/><span>ESTÚDIO</span></a><div className="dm-top-divider"/><div className="dm-name"><input aria-label="Nome do álbum" value={project.name} maxLength={100} disabled={busy} onChange={e=>field(e.currentTarget,()=>edit({...project,name:e.target.value}))}/><span className={'dm-save '+saveState}><span/>{saveState==='saved'?'Salvo neste navegador':saveState==='saving'?'Salvando…':saveState==='error'?'Falha ao salvar':'Salvamento automático'}</span></div><div className="dm-top-actions"><div className="dm-top-tools"><button className="dm-icon" title="Salvar e voltar ao carrinho" aria-label="Salvar e voltar ao carrinho" onClick={async()=>{if(await persist())window.location.assign('/carrinho')}}><ShoppingBag size={18}/></button><button className="dm-icon" aria-label="Desfazer" title="Desfazer · Ctrl/⌘ Z" disabled={!past.length||busy} onClick={undo}><Undo2 size={19}/></button><button className="dm-icon" aria-label="Refazer" title="Refazer · Ctrl/⌘ Shift Z" disabled={!future.length||busy} onClick={redo}><Redo2 size={19}/></button></div><button className="dm-button dm-save-button" onClick={()=>void saveAlbum()} disabled={busy}><Save size={16}/><span>Salvar</span></button><button className="dm-button primary" disabled={busy} onClick={finishAlbum}><ArrowRight size={17}/><span>Finalizar álbum</span></button></div></header>
+  <header className="dm-topbar"><a href="/" className="dm-brand" aria-label="Voltar ao site Zangraf" onClick={async e=>{e.preventDefault();if(await persist())window.location.assign('/')}}><img className="zg-logo-day" src="/brand/zangraf.png" alt="Zangraf" width={112} height={60}/><span>ESTÚDIO</span></a><div className="dm-top-divider"/><div className="dm-name"><input aria-label="Nome do álbum" value={project.name} maxLength={100} disabled={busy} onChange={e=>field(e.currentTarget,()=>edit({...project,name:e.target.value}))}/><span className={'dm-save '+saveState} title={`O álbum fica salvo neste navegador por ${PROJECT_LIFETIME_DAYS} dias depois da última alteração.`}><span/>{saveState==='saved'?'Salvo neste navegador · '+expiryText(projectDaysLeft(project)):saveState==='saving'?'Salvando…':saveState==='error'?'Falha ao salvar':'Salvamento automático'}</span></div><div className="dm-top-actions"><div className="dm-top-tools"><button className="dm-icon" title="Salvar e voltar ao carrinho" aria-label="Salvar e voltar ao carrinho" onClick={async()=>{if(await persist())window.location.assign('/carrinho')}}><ShoppingBag size={18}/></button><button className="dm-icon" aria-label="Desfazer" title="Desfazer · Ctrl/⌘ Z" disabled={!past.length||busy} onClick={undo}><Undo2 size={19}/></button><button className="dm-icon" aria-label="Refazer" title="Refazer · Ctrl/⌘ Shift Z" disabled={!future.length||busy} onClick={redo}><Redo2 size={19}/></button></div><button className="dm-button dm-save-button" onClick={()=>void saveAlbum()} disabled={busy}><Save size={16}/><span>Salvar</span></button><button className="dm-button primary" disabled={busy} onClick={finishAlbum}><ArrowRight size={17}/><span>Finalizar álbum</span></button></div></header>
   {saveError&&<div className="dm-error" role="alert">{saveError}<button onClick={()=>void persist()}>Tentar novamente</button></div>}
   <div className={`dm-body ${panelOpen?'':'panel-collapsed'}`}>
    <nav className="dm-rail" aria-label="Ferramentas do diagramador">{tabs.map(tab=><button key={tab.id} data-tab={tab.id} aria-pressed={panel===tab.id&&panelOpen} className={panel===tab.id&&panelOpen?'active':''} onClick={()=>{setPanelOpen(panel===tab.id?!panelOpen:true);setPanel(tab.id)}}><tab.icon size={23}/><span>{tab.label}</span></button>)}</nav>

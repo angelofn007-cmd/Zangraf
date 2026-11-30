@@ -19,7 +19,7 @@ export type Spread = { id: string; layout: LayoutName; slots: Slot[]; frames?:Fr
 export type Cover = { title: string; subtitle: string; color: string; textColor: string; photo: Slot; texts?:AlbumText[]; customText?:boolean; texture?:TextureName; surface?:SurfaceName; backgroundPhotoId?:string; icons?:AlbumIcon[]; composition?:Spread };
 export type PrintSpec = { widthMm: number; heightMm: number; bleedMm: number; dpi: number; exportMode: 'page' };
 export type LayoutProject = {
- id: string; name: string; updatedAt: string; /** Quando o projeto foi criado; ele é excluído automaticamente PROJECT_LIFETIME_DAYS depois. */ createdAt?: string; photos: Photo[]; spreads: Spread[];
+ id: string; name: string; updatedAt: string; /** Quando o projeto foi criado. Ele é excluído automaticamente PROJECT_LIFETIME_DAYS depois da última alteração (updatedAt). */ createdAt?: string; photos: Photo[]; spreads: Spread[];
  cover?: Cover; backCover?: Cover; printSpec?: PrintSpec; productId?: string; configuration?: Configuration; cartItemId?: string;
  revision?: number; recoveryOf?: string;
  productionModel?: {id:string;variantId:string;version:string;name:string;sheets:number;stock?:string;coverMode?:CoverMode;coverMargins?:CoverMargins;insideMode?:'page'|'spread';front:PrintSpec;back:PrintSpec;page:PrintSpec};
@@ -118,17 +118,22 @@ export async function saveProjectRevision(project:LayoutProject):Promise<{projec
 }
 export async function saveProject(project:LayoutProject){const result=await saveProjectRevision(project);return result.project.id;}
 export function loadProject(id:string){return operation<LayoutProject|undefined>('readonly',store=>store.get(id));}
-/** Projetos ficam no navegador por este número de dias, contados da criação. */
+/** Projetos ficam no navegador por este número de dias, contados da última alteração. */
 export const PROJECT_LIFETIME_DAYS=5;
 const DAY_MS=24*60*60*1000;
-/** Momento em que o projeto será excluído automaticamente (ms), ou undefined sem data de criação. */
-export function projectExpiresAt(project:Pick<LayoutProject,'createdAt'>){const created=Date.parse(project.createdAt||'');return Number.isFinite(created)?created+PROJECT_LIFETIME_DAYS*DAY_MS:undefined;}
+/** Última alteração (ou a criação, em projetos sem data de alteração válida), em ms. */
+function lastTouched(project:Pick<LayoutProject,'createdAt'|'updatedAt'>){
+ const times=[Date.parse(project.updatedAt||''),Date.parse(project.createdAt||'')].filter(Number.isFinite);
+ return times.length?Math.max(...times):undefined;
+}
+/** Momento em que o projeto será excluído automaticamente (ms), ou undefined sem nenhuma data. */
+export function projectExpiresAt(project:Pick<LayoutProject,'createdAt'|'updatedAt'>){const touched=lastTouched(project);return touched===undefined?undefined:touched+PROJECT_LIFETIME_DAYS*DAY_MS;}
 /** Dias inteiros que ainda faltam (0 = é excluído hoje). */
-export function projectDaysLeft(project:Pick<LayoutProject,'createdAt'>,now=Date.now()){const expires=projectExpiresAt(project);return expires===undefined?PROJECT_LIFETIME_DAYS:Math.max(0,Math.ceil((expires-now)/DAY_MS)-1);}
+export function projectDaysLeft(project:Pick<LayoutProject,'createdAt'|'updatedAt'>,now=Date.now()){const expires=projectExpiresAt(project);return expires===undefined?PROJECT_LIFETIME_DAYS:Math.max(0,Math.ceil((expires-now)/DAY_MS)-1);}
 export async function deleteProject(id:string){await operation('readwrite',store=>store.delete(id));}
 /**
- * Exclui os projetos criados há mais de PROJECT_LIFETIME_DAYS dias e devolve os ids removidos.
- * Projetos antigos, salvos antes de existir a data de criação, recebem a data de hoje:
+ * Exclui os projetos sem alteração há mais de PROJECT_LIFETIME_DAYS dias e devolve os ids removidos.
+ * Projetos sem nenhuma data válida recebem a data de hoje:
  * assim ninguém perde um álbum sem antes ver o aviso de exclusão.
  */
 export async function purgeExpiredProjects(now=Date.now()):Promise<string[]>{
@@ -136,7 +141,7 @@ export async function purgeExpiredProjects(now=Date.now()):Promise<string[]>{
  const removed:string[]=[];
  for(const project of projects){
   const expires=projectExpiresAt(project);
-  if(expires===undefined)await operation('readwrite',store=>store.put({...project,createdAt:new Date(now).toISOString()}));
+  if(expires===undefined)await operation('readwrite',store=>store.put({...project,createdAt:new Date(now).toISOString(),updatedAt:new Date(now).toISOString()}));
   else if(expires<=now){await deleteProject(project.id);removed.push(project.id);}
  }
  return removed;
