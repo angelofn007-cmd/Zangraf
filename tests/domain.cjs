@@ -8,3 +8,10 @@ test('Produto de demonstração nunca tem preço; produto simples usa o preço c
 test('Layouts preservam fotos e enquadramento ao expandir',()=>{const spread={id:'x',layout:'dupla',slots:[{photoId:'foto',x:30,y:70},{photoId:null,x:50,y:50}]};const next=layouts.changeLayout(spread,'quatro');assert.equal(next.slots.length,4);assert.deepEqual(next.slots[0],spread.slots[0]);assert.equal(next.slots[2].photoId,null);assert.equal(spread.slots.length,2);});
 test('Layouts cobrem toda a área sem espaços fora dos limites',()=>{for(const layout of ['inteira','dupla','quatro']){const rs=layouts.rectangles(layout);assert.equal(rs.reduce((sum,r)=>sum+r.w*r.h,0),1);for(const r of rs){assert.ok(r.x+r.w<=1);assert.ok(r.y+r.h<=1);}}});
 test('Cadastro de modelo rejeita campos incompletos e formatos perigosos',()=>{assert.throws(()=>validation.parseProduct({}));assert.throws(()=>validation.parseProduct({id:'../arquivo'}));const p=validation.parseProduct({id:'novo',name:'Novo álbum',category:'Clássicos',description:'Exemplo',color:'#c7b79b',options:{sizes:['Quadrado','Quadrado'],sheets:['20 lâminas'],covers:['Linho'],finishes:['Fosco']}});assert.deepEqual(p.options.sizes,['Quadrado']);});
+
+test('Destino depois do login aceita as áreas da conta e recusa endereços externos',()=>{
+ const {loginDestination}=require('./load-ts.cjs')('src/lib/login-destination.ts');
+ assert.equal(loginDestination('/minha-conta/pedidos'),'/minha-conta/pedidos');
+ assert.equal(loginDestination('/minha-conta/dados'),'/minha-conta/dados');
+ for(const bad of ['//evil.com','/minha-conta/../admin','/minha-conta/pedidos?x=1','https://evil.com','/minha-contaX'])assert.equal(loginDestination(bad),'/minha-conta');
+});
