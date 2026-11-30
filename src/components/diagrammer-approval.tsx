@@ -44,7 +44,7 @@ export function ApprovalPanel({project, busy, onGoToPage, onEditPage, onLoaded}:
   useEffect(() => { void load(); }, [load]);
 
   async function sendVersion() {
-    if (approval && !window.confirm('Enviar uma versão nova para o cliente? O link continua o mesmo e os comentários anteriores ficam guardados.')) return;
+    if (approval && !window.confirm('Enviar uma versão nova para o cliente? O link continua o mesmo, o cliente segue vendo a versão atual até a nova terminar de subir, e os comentários anteriores ficam guardados.')) return;
     setError(''); setCopied(false);
     try {
       const indices = projectPageIndices(project);
@@ -54,7 +54,15 @@ export function ApprovalPanel({project, busy, onGoToPage, onEditPage, onLoaded}:
         setProgress(`Enviando ${pageLabel(project, index).toLowerCase()} (${position + 1} de ${indices.length})…`);
         const canvas = await renderPage(project, index);
         const blob = await previewJpeg(canvas); canvas.width = 1; canvas.height = 1;
-        await call(`/api/aprovacao/${created.id}/paginas/${position}`, {method: 'PUT', headers: {'Content-Type': 'image/jpeg'}, body: blob});
+        // Uma falha de rede numa lâmina não perde o envio inteiro: tenta de novo até 2 vezes.
+        for (let attempt = 0; ; attempt++) {
+          try { await call(`/api/aprovacao/${created.id}/paginas/${position}`, {method: 'PUT', headers: {'Content-Type': 'image/jpeg'}, body: blob}); break; }
+          catch (e) {
+            if (attempt >= 2) throw e;
+            setProgress(`Tentando de novo ${pageLabel(project, index).toLowerCase()} (${position + 1} de ${indices.length})…`);
+            await new Promise(resolve => window.setTimeout(resolve, 1500 * (attempt + 1)));
+          }
+        }
       }
       setProgress('Liberando o link…');
       await call(`/api/aprovacao/${created.id}/publicar`, {method: 'POST'});
