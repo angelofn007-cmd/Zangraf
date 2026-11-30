@@ -134,11 +134,12 @@ export async function publicApproval(token:string):Promise<PublicApproval|null>{
  return toPublic(row,await commentsOf(row.id));
 }
 
+/** Prévia de uma lâmina da versão publicada e o número dessa versão (as prévias de uma versão nunca mudam). */
 export async function publicApprovalImage(token:string,position:number){
  const row=await publicRow(token);
  if(!row||row.status==='uploading'||!Number.isInteger(position)||!row.pages[position]?.pathname)return null;
  const object=await get(row.pages[position].pathname!,{access:'private'});
- return object&&object.statusCode===200?object.stream:null;
+ return object&&object.statusCode===200?{stream:object.stream,version:row.version}:null;
 }
 
 /** Comentário ou aprovação do cliente final. */
