@@ -53,6 +53,17 @@ type SaveState = 'pending' | 'saving' | 'saved' | 'error';
 const PHOTO_LIMIT = MAX_PHOTO_BYTES;
 /** Anti-Risco: faixa de debruagem (dobradura) de cada lado do dorso, em mm. */
 const HINGE_MM = 15;
+/** Amostra de uma fonte no seletor: o arquivo da fonte só é baixado quando a amostra aparece na tela. */
+function FontSample({family,children}:{family:string;children:React.ReactNode}){
+ const ref=useRef<HTMLSpanElement>(null);
+ useEffect(()=>{
+  const el=ref.current;if(!el)return;
+  if(typeof IntersectionObserver==='undefined'){void ensureFont(family).catch(()=>undefined);return;}
+  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();void ensureFont(family).catch(()=>undefined);}});
+  observer.observe(el);return()=>observer.disconnect();
+ },[family]);
+ return <span ref={ref} style={{fontFamily:`"${family}"`}}>{children}</span>;
+}
 /** Prazo até a exclusão automática do projeto, em texto curto. */
 function expiryText(days:number){return days===0?'expira hoje':days===1?'expira amanhã':`expira em ${days} dias`;}
 /** Passos guardados no desfazer (o primeiro, ponto de partida, sempre fica). */
@@ -271,7 +282,9 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
  const [backgroundTab,setBackgroundTab]=useState<'colors'|'themes'>('colors');
  const [iconCategory,setIconCategory]=useState('Todos');
  const [iconSearch,setIconSearch]=useState('');
- useEffect(()=>{void Promise.all(ALBUM_FONTS.slice(0,MAIN_FONT_COUNT).map(f=>ensureFont(f.family))).catch(()=>setNotice('Uma fonte não carregou. Confira a conexão e recarregue antes de finalizar o álbum.'));},[]);
+ // Só as fontes que o álbum usa (capa, verso e lâminas); as demais carregam no seletor, quando aparecem.
+ const usedFonts=project?[...new Set([project.cover,project.backCover].flatMap(c=>[...(c?.texts||[]),...(c?.composition?.texts||[])]).concat(project.spreads.flatMap(s=>s.texts||[])).map(t=>t.fontFamily))].sort().join('|'):'';
+ useEffect(()=>{if(!usedFonts)return;void Promise.all(usedFonts.split('|').map(family=>ensureFont(family))).catch(()=>setNotice('Uma fonte não carregou. Confira a conexão e recarregue antes de finalizar o álbum.'));},[usedFonts]);
 
 
  const [textId,setTextId]=useState<string>();
@@ -283,8 +296,6 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   const frame=requestAnimationFrame(()=>{const el=textField.current;if(!el)return;el.focus({preventScroll:true});el.select();setFreshTextId(undefined);});
   return()=>cancelAnimationFrame(frame);
  },[freshTextId,textId]);
- // O catálogo completo de fontes só carrega quando a ferramenta de texto é aberta.
- useEffect(()=>{if(panel==='text'&&panelOpen)void Promise.all(ALBUM_FONTS.map(f=>ensureFont(f.family))).catch(()=>undefined);},[panel,panelOpen]);
  const [zoom,setZoom]=useState(100);
  const [workspaceSize,setWorkspaceSize]=useState({width:800,height:500});
  const canvasViewport=useRef<HTMLDivElement>(null);
@@ -1224,7 +1235,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
       {!!savedLayouts.length&&<><h3>Meus layouts</h3>{savedLayouts.map(l=><div className="dm-saved-layout" key={l.id}><button disabled={busy} onClick={()=>useSavedLayout(l.spread)}>{l.name}<span>{l.spread.slots.length} fotos</span></button><button className="dm-icon" aria-label={`Excluir layout ${l.name}`} onClick={()=>{try{const next=savedLayouts.filter(v=>v.id!==l.id);localStorage.setItem('zangraf-personal-layouts-v1',JSON.stringify(next));setSavedLayouts(next)}catch{setNotice('Não foi possível remover o layout.')}}}><Trash2 size={14}/></button></div>)}</>}</div>;})()}
     {panel==='text'&&(()=>{
      const pickFont=(family:AlbumFont)=>{if(selectedText)updateText(selectedText.id,{fontFamily:family});else addText('title',family);};
-     const fontButton=(font:typeof ALBUM_FONTS[number])=><button key={font.family} type="button" aria-pressed={selectedText?.fontFamily===font.family} disabled={busy||(!selectedText&&texts.length>=20)} title={selectedText?`Usar ${font.family} no texto selecionado`:`Adicionar texto em ${font.family}`} onClick={()=>pickFont(font.family)}><span style={{fontFamily:`"${font.family}"`}}>{font.label}</span><small>{font.style} · {font.family}</small></button>;
+     const fontButton=(font:typeof ALBUM_FONTS[number])=><button key={font.family} type="button" aria-pressed={selectedText?.fontFamily===font.family} disabled={busy||(!selectedText&&texts.length>=20)} title={selectedText?`Usar ${font.family} no texto selecionado`:`Adicionar texto em ${font.family}`} onClick={()=>pickFont(font.family)}><FontSample family={font.family}>{font.label}</FontSample><small>{font.style} · {font.family}</small></button>;
      return <><HandwrittenTitle instant={!introOn}/>
       <button className="dm-button primary full" disabled={busy||texts.length>=20} onClick={()=>addText()}><Plus size={18}/>Adicionar texto</button>
       {selectedText?<label>Seu texto<textarea ref={textField} autoFocus rows={3} maxLength={600} value={selectedText.text} onChange={e=>field(e.currentTarget,()=>updateText(selectedText.id,{text:e.target.value}))}/></label>:null}
@@ -1287,7 +1298,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
       <span className="dm-bar-divider"/>
       <button type="button" className="dm-icon" aria-label="Duplicar ícone" title="Duplicar · Ctrl/⌘ D" disabled={icons.length>=30} onClick={duplicateSelected}><Copy size={16}/></button>
       <button type="button" className="dm-icon" aria-label="Excluir ícone" title="Excluir · Delete" onClick={()=>{updateIcons(icons.filter(i=>i.id!==selectedIcon.id));setIconId(undefined)}}><Trash2 size={16}/></button>
-      <button className="dm-button small" onClick={()=>setIconId(undefined)}>Concluir<Check size={14}/></button></>:selectedText?<><select aria-label="Fonte do texto" className="dm-toolbar-font" value={selectedText.fontFamily} style={{fontFamily:`"${selectedText.fontFamily}"`}} onFocus={()=>void Promise.all(ALBUM_FONTS.map(f=>ensureFont(f.family))).catch(()=>undefined)} onChange={e=>updateText(selectedText.id,{fontFamily:e.target.value as AlbumText['fontFamily']})}><optgroup label="Principais">{ALBUM_FONTS.slice(0,MAIN_FONT_COUNT).map(f=><option key={f.family} value={f.family}>{f.family}</option>)}</optgroup>{FONT_GROUPS.map(group=><optgroup key={group} label={group}>{fontsInGroup(group).map(f=><option key={f.family} value={f.family}>{f.family}</option>)}</optgroup>)}</select>
+      <button className="dm-button small" onClick={()=>setIconId(undefined)}>Concluir<Check size={14}/></button></>:selectedText?<><select aria-label="Fonte do texto" className="dm-toolbar-font" value={selectedText.fontFamily} style={{fontFamily:`"${selectedText.fontFamily}"`}} onChange={e=>updateText(selectedText.id,{fontFamily:e.target.value as AlbumText['fontFamily']})}><optgroup label="Principais">{ALBUM_FONTS.slice(0,MAIN_FONT_COUNT).map(f=><option key={f.family} value={f.family}>{f.family}</option>)}</optgroup>{FONT_GROUPS.map(group=><optgroup key={group} label={group}>{fontsInGroup(group).map(f=><option key={f.family} value={f.family}>{f.family}</option>)}</optgroup>)}</select>
       <div className="dm-size-control"><button type="button" className="dm-icon" aria-label="Diminuir tamanho" onClick={()=>updateText(selectedText.id,{fontSize:Math.max(8,selectedText.fontSize-2)})}><Minus size={14}/></button><input className="dm-toolbar-size" aria-label="Tamanho do texto em pontos" type="number" min={8} max={144} value={selectedText.fontSize} onChange={e=>field(e.currentTarget,()=>updateText(selectedText.id,{fontSize:Math.max(8,Math.min(144,Number(e.target.value)||8))}))}/><button type="button" className="dm-icon" aria-label="Aumentar tamanho" onClick={()=>updateText(selectedText.id,{fontSize:Math.min(144,selectedText.fontSize+2)})}><Plus size={14}/></button></div>
       <span className="dm-bar-divider"/>
       <button type="button" className="dm-icon" aria-label="Negrito" title="Negrito" aria-pressed={selectedText.bold} onClick={()=>updateText(selectedText.id,{bold:!selectedText.bold})}><Bold size={16}/></button>

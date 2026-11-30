@@ -14,8 +14,14 @@ type MediaPipeDetector={detect(image:HTMLCanvasElement):{detections:Detection[]}
 type Detectors={near:MediaPipeDetector;far:MediaPipeDetector|null};
 let loading:Promise<Detectors|null>|null=null;
 
+const FAILED_KEY='zg-mediapipe-failed';
+/**
+ * Carrega o MediaPipe uma vez. Se falhar (rede, navegador sem WebAssembly…), a falha fica lembrada
+ * durante a sessão: não baixa de novo os ~14 MB a cada foto; segue com o detector nativo ou sem rostos.
+ */
 function mediaPipe():Promise<Detectors|null>{
  loading??=(async()=>{
+  try{if(sessionStorage.getItem(FAILED_KEY))return null;}catch{/* sem armazenamento: tenta normalmente */}
   try{
    const url=`${BASE}/vision_bundle.mjs`;
    const vision=await import(/* webpackIgnore: true */ url);
@@ -27,7 +33,10 @@ function mediaPipe():Promise<Detectors|null>{
    const near=await create('blaze_face_short_range');
    const far=await create('blaze_face_full_range').catch(()=>null);
    return {near,far};
-  }catch{loading=null;return null;}
+  }catch{
+   try{sessionStorage.setItem(FAILED_KEY,'1');}catch{/* lembra só nesta página */}
+   return null;
+  }
  })();
  return loading;
 }
