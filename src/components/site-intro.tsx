@@ -43,7 +43,11 @@ export function SiteIntro() {
       // Ouvido na fase de captura: o Link do Next marca o clique como tratado antes de chegar aqui.
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = (event.target as HTMLElement).closest?.('a[href="/"]');
-      if (link && !link.closest('.dm-studio')) playSoft();
+      if (link && !link.closest('.dm-studio')) {
+        // Sempre volta ao topo da página inicial, mesmo quando já está nela.
+        if (location.pathname === '/') window.scrollTo({top: 0, left: 0});
+        playSoft();
+      }
     }
     document.addEventListener('click', onClick, true);
     return () => { document.removeEventListener('click', onClick, true); window.clearTimeout(timer.current); window.clearTimeout(softTimer.current); };
@@ -62,5 +66,10 @@ export function SiteIntro() {
   </div></>;
 }
 
-/** Roda no <head>, antes da pintura: liga a abertura só na página inicial, na primeira visita da sessão. */
-export const introBootScript = `try{var p=location.pathname;if(!sessionStorage.getItem('${SEEN_KEY}')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&p==='/')document.documentElement.classList.add('zg-intro-play')}catch(e){}`;
+/**
+ * Roda no <head>, antes da pintura: liga a abertura só na página inicial, na primeira visita da sessão.
+ * Também faz a página inicial abrir sempre no topo (ao abrir o site ou recarregar), em vez de voltar
+ * à rolagem anterior. Não mexe no botão Voltar do navegador nem em links com âncora (#...).
+ */
+export const introBootScript = `try{var p=location.pathname;if(!sessionStorage.getItem('${SEEN_KEY}')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&p==='/')document.documentElement.classList.add('zg-intro-play')}catch(e){}`
+  + `try{var n=performance.getEntriesByType('navigation')[0];if(location.pathname==='/'&&!location.hash&&(!n||n.type!=='back_forward')){history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',function(){scrollTo(0,0);setTimeout(function(){history.scrollRestoration='auto'},0)})}}catch(e){}`;
