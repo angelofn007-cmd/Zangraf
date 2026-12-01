@@ -43,7 +43,8 @@ export type OsProduto = {codigo: number; quantidade: number};
 export type OsBody = {cliente: number; produtos: OsProduto[]; contrato?: string; observacoes?: string; chave_integracao?: string};
 export type OsResposta = {
   os: number; pedido_id: number; cliente: {codigo: number; nome: string}; contrato?: string | null;
-  produtos: {codigo: number; descricao: string; quantidade: number; unitario: number; total: number}[];
+  /** id_item: item da produção (pasta do FTP e /upload_ftp). Não aparece no exemplo da doc; lido quando vier. */
+  produtos: {codigo: number; descricao: string; quantidade: number; unitario: number; total: number; id_item?: number | null; item?: number | null}[];
   total_geral: number; repetida: boolean;
 };
 /** GET /os/<codigo> */
@@ -51,7 +52,7 @@ export type OsConsulta = {
   os: number; pedido_id: number | null; status: number; status_descricao: string; situacao: string;
   cliente: {codigo: number; nome: string}; contrato: string | null; observacoes: string | null;
   data_cadastro: string; previsao_entrega: string | null; total_geral: number;
-  produtos: {codigo: number; descricao: string; quantidade: number; op: number | string | null}[];
+  produtos: {codigo: number; descricao: string; quantidade: number; op: number | string | null; id_item?: number | null; item?: number | null}[];
 };
 
 // ---------- Pedido (fluxo de formandos) ----------

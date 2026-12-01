@@ -1,6 +1,7 @@
 import {adminResponse, requireAdmin} from '@/lib/server/admin-access';
 import {getProducaoConfig, producao, ProducaoError} from '@/lib/server/producao/client';
 import {describeConfig} from '@/lib/server/producao/config';
+import {autoDeliveryEnabled, describeFtpConfig, parseFtpConfig} from '@/lib/server/producao/ftp-config';
 import {producaoRouteError} from '@/lib/server/producao/admin-route';
 
 /** Situação da conexão com a produção: configurada? alcançável? credencial aceita? */
@@ -9,8 +10,9 @@ export async function GET() {
     await requireAdmin();
     const config = getProducaoConfig();
     const webhook = {configured: Boolean(process.env.PRODUCAO_WEBHOOK_SECRET), path: '/api/producao/webhook?chave=…'};
+    const ftp = describeFtpConfig(parseFtpConfig(process.env)), autoDelivery = autoDeliveryEnabled(process.env);
     const defaultClient = Number(process.env.PRODUCAO_CLIENTE_PADRAO) > 0 ? Number(process.env.PRODUCAO_CLIENTE_PADRAO) : null;
-    if (!config) return adminResponse({...describeConfig(null), webhook, defaultClient});
+    if (!config) return adminResponse({...describeConfig(null), webhook, defaultClient, ftp, autoDelivery});
     const started = Date.now();
     let reachable = false, authenticated = false, error: string | null = null;
     let perfil: null | {nome: string; ativo: boolean; integracao_api: boolean; diagramacao: boolean; perfis: string[]} = null;
@@ -28,6 +30,6 @@ export async function GET() {
       reachable = e instanceof ProducaoError && ![502, 504].includes(e.status);
       authenticated = reachable && e instanceof ProducaoError && e.status === 404;
     }
-    return adminResponse({...describeConfig(config), reachable, authenticated, latencyMs: Date.now() - started, perfil, error, webhook, defaultClient});
+    return adminResponse({...describeConfig(config), reachable, authenticated, latencyMs: Date.now() - started, perfil, error, webhook, defaultClient, ftp, autoDelivery});
   } catch (error) { return producaoRouteError(error); }
 }

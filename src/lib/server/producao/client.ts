@@ -122,5 +122,11 @@ export const producao = {
   finalizarDiagramacao: (id: number) => call<unknown>('POST', '/diagramacao/' + seg(id) + '/finalizar').then(r => r.data),
   /** Prévia reduzida com marca d'água (CAPA.jpg, LAMINA01.jpg…). Devolve a resposta crua para repassar a imagem. */
   previaLamina: (id: number, arquivo: string, lado: number) => producaoFetch('GET', '/diagramacao/' + seg(id) + '/laminas/' + seg(arquivo), {query: {lado}}),
+  /**
+   * Registra os arquivos enviados pelo FTP (POST /upload_ftp/<id_item>/<tipo>). O corpo não está na doc:
+   * mandamos a pasta e a lista de arquivos; confirmar o formato com a produção antes de ligar.
+   */
+  registrarUploadFtp: (idItem: number, tipo: string, body: {pasta: string; arquivos: {nome: string; bytes: number; sha256: string}[]}) =>
+    call<unknown>('POST', '/upload_ftp/' + seg(idItem) + '/' + seg(tipo), {json: body}).then(r => r.data),
   perfilUsuario: (email: string) => call<UsuarioPerfil>('GET', '/usuario/perfil', {query: {email}}).then(r => r.data),
 };

@@ -54,6 +54,19 @@ function typeCast(field, next) {
   return next();
 }
 
+/**
+ * Conexão criptografada pela DATABASE_URL: ?ssl=true confere o certificado do servidor;
+ * ?ssl=certificado-proprio criptografa sem conferir (servidor com certificado autoassinado).
+ */
+function sslOption(value) {
+  if (!value || value === 'false') return {};
+  if (value === 'certificado-proprio') return {ssl: {rejectUnauthorized: false, minVersion: 'TLSv1.2'}};
+  if (value === 'true' || value === 'required') return {ssl: {rejectUnauthorized: true, minVersion: 'TLSv1.2'}};
+  throw new Error('DATABASE_URL: use ?ssl=true ou ?ssl=certificado-proprio');
+}
+
+// maxIdle 1: conexões paradas além de uma fecham em 10 s. Hospedagens compartilhadas limitam as
+// conexões por usuário (às vezes 15-30), e cada instância do site na Vercel tem o seu pool.
 export function mysqlPoolOptions(url, extra = {}) {
   const parsed = new URL(url);
   if (!/^mysql2?:$/.test(parsed.protocol)) throw new Error('DATABASE_URL precisa começar com mysql://');
@@ -63,8 +76,8 @@ export function mysqlPoolOptions(url, extra = {}) {
     database: decodeURIComponent(parsed.pathname.replace(/^\//, '')),
     charset: 'utf8mb4_0900_ai_ci', timezone: 'Z', dateStrings: false, decimalNumbers: true,
     supportBigNumbers: true, bigNumberStrings: false, typeCast,
-    waitForConnections: true, connectionLimit: 5, maxIdle: 5, idleTimeout: 10_000, connectTimeout: 5_000,
-    enableKeepAlive: true, ...extra,
+    waitForConnections: true, connectionLimit: 5, maxIdle: 1, idleTimeout: 10_000, connectTimeout: 5_000,
+    enableKeepAlive: true, ...sslOption(parsed.searchParams.get('ssl')), ...extra,
   };
 }
 

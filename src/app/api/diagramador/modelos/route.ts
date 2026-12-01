@@ -5,6 +5,7 @@ import {getSession,isAdmin} from '@/lib/server/auth';
 import {getProducts,getProduct} from '@/lib/server/catalog';
 import {AdminError,adminError,adminResponse,readAdminBody,requireAdmin} from '@/lib/server/admin-access';
 import {parsePrintModel,type PrintModel} from '@/lib/diagrammer-models';
+import {productionFormatError} from '@/lib/cover-production';
 import {productSheetOptions} from '@/lib/album-options';
 
 export async function GET(){
@@ -18,6 +19,7 @@ export async function PUT(request:Request){
  try{
   const session=await requireAdmin(request);const body=await readAdminBody(request);
   let model:PrintModel;try{model=parsePrintModel(body);}catch(error){throw new AdminError((error as Error).message,400);}
+  const formatError=productionFormatError(model);if(formatError)throw new AdminError(formatError,400);
   const product=await getProduct(model.productId);
   const size=product?.printSizes?.find(s=>s.label===model.sizeLabel);
   if(!product||!usesAlbumLayout(product)||!size)throw new AdminError('Escolha um álbum e um formato cadastrado no produto.',400);

@@ -38,6 +38,7 @@ async function timelines(userId:string,orderIds:string[]){
   for(const event of result.rows){
    // Anotações da equipe repetem a situação: no histórico do cliente aparece só a mudança.
    if(event.source==='admin'&&event.detail?.startsWith('Anotação:'))continue;
+   if(event.kind==='entrega')continue;
    map.set(event.order_id,[...(map.get(event.order_id)??[]),event]);
   }
   return map;

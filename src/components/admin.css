@@ -319,6 +319,10 @@ html[data-theme=dark] .admin-workspace.ax{
 .admin-workspace.ax .ax-tracking{margin-top:14px;padding-top:12px;border-top:1px dashed var(--ax-border);display:flex;flex-direction:column;gap:10px}
 .admin-workspace.ax .ax-tracking .ax-eyebrow{margin-top:6px}
 .admin-workspace.ax .ax-tracking>.aw-button{align-self:flex-start}
+.admin-workspace.ax .ax-delivery{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.admin-workspace.ax .ax-delivery p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.admin-workspace.ax .ax-delivery small{color:var(--ax-muted,#6b6b6b)}
+.admin-workspace.ax .ax-delivery details summary{cursor:pointer;font-size:.85rem}
 .admin-workspace.ax .ax-checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .admin-workspace.ax .ax-checklist li{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--ax-raised)}
 .admin-workspace.ax .ax-checklist li.ok svg{color:var(--ax-ok);flex:none;margin-top:2px}

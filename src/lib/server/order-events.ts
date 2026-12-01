@@ -7,7 +7,7 @@ import {
 type Queryable = {query(sql: string, params?: unknown[]): Promise<{rows: Record<string, unknown>[]; rowCount: number}>};
 export type EventSource = 'cliente' | 'pagamento' | 'admin' | 'producao' | 'sistema';
 export type OrderEvent = {
-  id: string; kind: 'pedido' | 'producao'; status: string; detail: string | null; localizador: string | null;
+  id: string; kind: 'pedido' | 'producao' | 'entrega'; status: string; detail: string | null; localizador: string | null;
   source: EventSource; created_at: string; user_name?: string | null;
 };
 
@@ -16,7 +16,7 @@ export type OrderEvent = {
  * se a tabela ainda não existir (banco sem a migração 003), apenas não registra.
  */
 export async function recordOrderEvent(db: Queryable, event: {
-  orderId: string; kind: 'pedido' | 'producao'; status: string; source: EventSource;
+  orderId: string; kind: 'pedido' | 'producao' | 'entrega'; status: string; source: EventSource;
   detail?: string | null; localizador?: string | null; userId?: string | null;
 }) {
   try {

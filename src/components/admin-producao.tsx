@@ -10,6 +10,7 @@ export type ProducaoStatus = {
   reachable?: boolean; authenticated?: boolean; latencyMs?: number; error?: string | null;
   perfil?: {nome: string; ativo: boolean; integracao_api: boolean; diagramacao: boolean; perfis: string[]} | null;
   webhook: {configured: boolean; path: string}; defaultClient: number | null;
+  ftp?: {configured: boolean; host?: string; port?: number; security?: string; folder?: string; tipo?: string; register?: boolean}; autoDelivery?: boolean;
 };
 type Dim = {largura: number; altura: number; largura_total: number; altura_total: number} | null;
 type Check = {ok: boolean; issues: string[]; site: string; sax: string} | null;
@@ -49,6 +50,8 @@ export function ProducaoStatusCard({status, loading, onRefresh}: {status: Produc
         {status.configured && <><div><dt>Servidor</dt><dd>{status.host} {status.secure ? <Pill tone="ok">HTTPS</Pill> : <Pill tone="warn" title="O token trafega sem criptografia. Peça à produção um endereço https.">HTTP sem criptografia</Pill>}</dd></div>
           <div><dt>Acesso</dt><dd>{status.modeLabel}{status.tokenLooksValid === false && <> <Pill tone="warn">o token deveria começar com zgf_</Pill></>}</dd></div></>}
         {status.perfil && <div><dt>Usuário</dt><dd>{status.perfil.nome} · {status.perfil.integracao_api ? 'Integração API ✓' : 'sem Integração API'} · {status.perfil.diagramacao ? 'Diagramação ✓' : 'sem Diagramação'}</dd></div>}
+        <div><dt>FTP dos JPGs</dt><dd>{status.ftp?.configured ? <><Pill tone="ok">configurado</Pill> <code>{status.ftp.host}:{status.ftp.port}</code> · pasta <code>{status.ftp.folder}</code>{status.ftp.security === 'nenhuma' ? <> · <Pill tone="warn">sem criptografia</Pill></> : null}</> : <Pill>desligado (PRODUCAO_FTP_HOST, _USUARIO, _SENHA)</Pill>}</dd></div>
+        <div><dt>Envio automático</dt><dd>{status.autoDelivery === false ? <Pill>só pelo botão do pedido</Pill> : <Pill tone="ok">ao confirmar o pagamento integral</Pill>}</dd></div>
         <div><dt>Avisos (webhook)</dt><dd>{status.webhook.configured ? <><Pill tone="ok">ativo</Pill> <code>{status.webhook.path}</code></> : <Pill>desligado (PRODUCAO_WEBHOOK_SECRET)</Pill>}</dd></div>
         <div><dt>Cliente padrão da OS</dt><dd>{status.defaultClient ? '#' + status.defaultClient : 'nenhum'}</dd></div>
       </dl>
@@ -383,15 +386,19 @@ export function OrderSaxPanel({orderId, status, info, connected, notify, onUpdat
 
 // ---------- Acompanhamento do pedido ----------
 type Readiness = {key: string; label: string; ok: boolean; detail: string};
-type TimelineEvent = {id: string; kind: 'pedido' | 'producao'; status: string; detail: string | null; localizador: string | null; source: string; created_at: string; user_name?: string | null};
+type TimelineEvent = {id: string; kind: 'pedido' | 'producao' | 'entrega'; status: string; detail: string | null; localizador: string | null; source: string; created_at: string; user_name?: string | null};
 type Tracking = {
   readiness: Readiness[]; timeline: TimelineEvent[];
   os: null | {os: number; pedido_id: number | null; cliente_codigo: number; cliente_nome: string | null; contrato: string | null; status: number | null; status_descricao: string | null; situacao: string | null; data_cadastro: string | null; previsao_entrega: string | null; total_geral: string | null};
-  produtos: {codigo: number; descricao: string | null; quantidade: number; unitario: string | null; total: string | null; op: string | null}[];
+  produtos: {codigo: number; descricao: string | null; quantidade: number; unitario: string | null; total: string | null; op: string | null; id_item?: number | null}[];
+  delivery: null | {delivery_status: string | null; delivery_error: string | null; delivery_attempts: number; delivery_at: string | null; busy: boolean};
+  files: {filename: string; ftp_path: string | null; delivered_at: string | null; blob_deleted_at: string | null; size_bytes: number}[];
 };
+type DeliveryReply = {status: 'enviado' | 'parcial' | 'erro' | 'ocupado' | 'ja-enviado'; message: string};
+const DELIVERY_NAMES: Record<string, string> = {enviando: 'Enviando…', parcial: 'Envio pela metade', enviado: 'Entregue à produção', erro: 'Envio com problema'};
 const SOURCE_NAMES: Record<string, string> = {cliente: 'Cliente', pagamento: 'Pagamento', admin: 'Equipe', producao: 'Produção', sistema: 'Sistema'};
 const SITE_STATUS_NAMES: Record<string, string> = {draft: 'Pedido criado', awaiting_payment: 'Aguardando pagamento', receipt: 'Recebimento', paid: 'Pagamento confirmado', production: 'Aprovado para produção', shipped: 'Enviado', cancelled: 'Cancelado'};
-const eventTitle = (event: TimelineEvent) => event.kind === 'producao' && isProductionStatus(event.status) ? PRODUCTION_LABELS[event.status] : SITE_STATUS_NAMES[event.status] ?? event.status;
+const eventTitle = (event: TimelineEvent) => event.kind === 'entrega' ? (event.status === 'enviado' ? 'Entregue à produção' : 'Falha no envio à produção') : event.kind === 'producao' && isProductionStatus(event.status) ? PRODUCTION_LABELS[event.status] : SITE_STATUS_NAMES[event.status] ?? event.status;
 
 /**
  * Conferência dos dados para a produção, OS guardada, linha do tempo e a situação do pedido na produção,
@@ -422,6 +429,21 @@ function OrderTracking({orderId, info, connected, notify, onUpdated}: {orderId: 
     } catch (e) { notify.onError((e as Error).message); }
     finally { setBusy(false); }
   }
+  /** Gera a OS (se faltar) e envia os JPGs; se o tempo do servidor acabar no meio, continua sozinho. */
+  async function deliver() {
+    setBusy(true);
+    try {
+      for (let round = 0; round < 15; round++) {
+        let reply: DeliveryReply;
+        try { reply = await adminApi<DeliveryReply>(`producao/pedidos/${orderId}`, {method: 'PATCH', body: JSON.stringify({action: 'entregar'})}); }
+        catch (e) { notify.onError((e as Error).message); break; }
+        if (reply.status === 'parcial') { notify.onNotice(reply.message); continue; }
+        if (reply.status === 'enviado' || reply.status === 'ja-enviado') notify.onNotice(reply.message); else notify.onError(reply.message);
+        break;
+      }
+      await load(); onUpdated();
+    } finally { setBusy(false); }
+  }
   if (!open) return <button type="button" className="aw-button aw-secondary ax-small" onClick={() => setOpen(true)}>Ver acompanhamento</button>;
   if (error && !data) return <div className="ax-tracking"><p className="ax-inline-error">{error}</p><button type="button" className="aw-button aw-secondary ax-small" onClick={() => void load()}>Tentar de novo</button></div>;
   if (!data) return <PrinterLoader compact label="Carregando o acompanhamento…"/>;
@@ -440,6 +462,20 @@ function OrderTracking({orderId, info, connected, notify, onUpdated}: {orderId: 
       {data.produtos.length > 0 && <ul className="ax-os-items">{data.produtos.map((p, i) => <li key={i}>{p.quantidade}× {p.descricao ?? `código ${p.codigo}`} <small>#{p.codigo}{p.op ? ` · OP ${p.op}` : ''}</small></li>)}</ul>}
       <button type="button" className="aw-button aw-secondary ax-small" disabled={busy || !connected} title={connected ? undefined : 'Produção não conectada'} onClick={() => patch({action: 'atualizar'}, 'Situação da OS atualizada.')}><RefreshCw size={13}/> Atualizar pela OS</button>
     </>}
+
+    <span className="ax-eyebrow">ENVIO À PRODUÇÃO (OS + JPGs PELO FTP)</span>
+    {(() => {
+      const d = data.delivery, delivered = data.files.filter(f => f.delivered_at).length, total = data.files.length;
+      const state = d?.busy ? 'enviando' : d?.delivery_status ?? null;
+      return <div className="ax-delivery">
+        <p>{state ? <Pill tone={state === 'enviado' ? 'ok' : state === 'erro' ? 'error' : 'warn'}>{DELIVERY_NAMES[state] ?? state}</Pill> : <Pill tone="warn">Ainda não enviado</Pill>}
+          {total > 0 && <small> {delivered} de {total} JPG(s) no FTP</small>}
+          {d?.delivery_at && <small> · última tentativa {dateTime(d.delivery_at)}</small>}</p>
+        {d?.delivery_error && state !== 'enviado' && <p className="ax-inline-error">{d.delivery_error}</p>}
+        {state !== 'enviado' && <button type="button" className="aw-button ax-small" disabled={busy || !connected || Boolean(d?.busy)} title={connected ? undefined : 'Produção não conectada'} onClick={() => void deliver()}>{busy ? 'Enviando…' : state === 'parcial' ? 'Continuar envio' : state === 'erro' ? 'Tentar de novo' : 'Enviar à produção agora'}</button>}
+        {delivered > 0 && <details><summary>Arquivos no FTP</summary><ul className="ax-os-items">{data.files.map(f => <li key={f.filename}>{f.filename} <small>{f.ftp_path ?? 'aguardando envio'}</small></li>)}</ul></details>}
+      </div>;
+    })()}
 
     <span className="ax-eyebrow">SITUAÇÃO NA PRODUÇÃO</span>
     {error && <p className="ax-inline-error">{error}</p>}

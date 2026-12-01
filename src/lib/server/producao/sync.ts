@@ -8,6 +8,7 @@ import {
 } from './mappers';
 import type {OsConsulta, OsResposta, ProdutoSaxDetalhe, WebhookPayload} from './types';
 import {setProductionStatus} from '../order-events';
+import {parseFtpConfig} from './ftp-config';
 import {expectedPrintFiles} from '@/lib/order-rules';
 import {productionStatusFrom, PRODUCTION_LABELS, statusFromOs} from '@/lib/production-status';
 import {
@@ -401,6 +402,9 @@ export async function orderReadiness(orderId: string): Promise<ReadinessCheck[]>
   add('entrega', 'Endereço de entrega completo', !missing.length, missing.length ? 'Falta: ' + missing.join(', ') + '.' : 'Nome, CEP, rua, número, bairro, cidade e UF.');
 
   add('conexao', 'Produção conectada', Boolean(getProducaoConfig()), getProducaoConfig() ? 'Credencial configurada.' : 'Configure a URL e a credencial da API.');
+  const ftp = parseFtpConfig(process.env);
+  add('ftp', 'FTP da produção para os JPGs', expected === 0 || Boolean(ftp), expected === 0 ? 'Este pedido não tem JPGs para enviar.'
+    : ftp ? `${ftp.host} · pasta ${ftp.folderTemplate}` : 'Configure PRODUCAO_FTP_HOST, PRODUCAO_FTP_USUARIO e PRODUCAO_FTP_SENHA.');
   if (order.sax_os) add('os', 'OS gerada', true, `OS ${order.sax_os}.`);
   return checks;
 }
@@ -478,13 +482,19 @@ const saxDate = (value: unknown): string | null => {
 };
 
 /** Pedido pago por inteiro: situação paga (ou além) e recebimentos que cobrem o total. */
-async function assertPaid(orderId: string, status: string, totalCents: unknown) {
+export async function assertPaid(orderId: string, status: string, totalCents: unknown) {
   if (!['paid', 'production', 'shipped'].includes(status) || totalCents === null || totalCents === undefined)
     throw new SyncError('O pedido só vai para a produção depois do pagamento confirmado. Registre o recebimento integral primeiro.', 409);
   const received = await getDatabase().query('SELECT CAST(COALESCE(SUM(amount_cents),0) AS CHAR) AS total FROM zangraf_receipts WHERE order_id=$1', [orderId]);
   if (Number(received.rows[0].total) < Number(totalCents))
     throw new SyncError('Ainda há saldo a receber neste pedido. A OS só é gerada com o pagamento integral.', 409);
 }
+
+/** Inteiro positivo seguro (BIGINT) ou null. */
+const positiveId = (value: unknown) => {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+};
 
 /** Guarda a OS e os produtos devolvidos pelo POST /os ou pelo GET /os/<codigo>. */
 async function saveOs(orderId: string | null, chave: string | null, observacoes: string | null, data: OsResposta | OsConsulta) {
@@ -505,12 +515,14 @@ async function saveOs(orderId: string | null, chave: string | null, observacoes:
       saxDate(consulta?.data_cadastro), saxDate(consulta?.previsao_entrega), data.total_geral ?? null, 'repetida' in data ? Boolean(data.repetida) : false,
     ]);
     // Os produtos são sempre a lista completa da OS: substitui os anteriores, guardando a OP quando vier.
+    const previous = await db.query('SELECT codigo,id_item FROM zangraf_sax_os_produtos WHERE os=$1 AND id_item IS NOT NULL', [data.os]);
+    const knownItem = new Map(previous.rows.map(row => [Number(row.codigo), Number(row.id_item)]));
     await db.query('DELETE FROM zangraf_sax_os_produtos WHERE os=$1', [data.os]);
     for (const produto of data.produtos ?? []) {
-      const p = produto as {codigo: number; descricao?: string; quantidade: number; unitario?: number; total?: number; op?: unknown};
-      await db.query('INSERT INTO zangraf_sax_os_produtos(os,codigo,descricao,quantidade,unitario,total,op) VALUES($1,$2,$3,$4,$5,$6,$7)', [
+      const p = produto as {codigo: number; descricao?: string; quantidade: number; unitario?: number; total?: number; op?: unknown; id_item?: unknown; item?: unknown};
+      await db.query('INSERT INTO zangraf_sax_os_produtos(os,codigo,descricao,quantidade,unitario,total,op,id_item) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [
         data.os, p.codigo, p.descricao ?? null, p.quantidade, p.unitario ?? null, p.total ?? null,
-        p.op === null || p.op === undefined || p.op === '' ? null : String(p.op).slice(0, 30),
+        p.op === null || p.op === undefined || p.op === '' ? null : String(p.op).slice(0, 30), positiveId(p.id_item ?? p.item) ?? knownItem.get(Number(p.codigo)) ?? null,
       ]);
     }
   } catch (error) {

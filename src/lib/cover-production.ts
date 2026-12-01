@@ -16,3 +16,13 @@ export function coverMarginDescription(margins?:CoverMargins){
  if(new Set(Object.values(margins)).size===1)return `Essa margem de ${cm(margins.topMm)} cm nas bordas não aparece na impressão. Mantenha rostos e elementos importantes fora dela.`;
  return 'As áreas sombreadas nas bordas não aparecem na impressão. Mantenha rostos e elementos importantes fora delas.';
 }
+
+/**
+ * Regra da produção: chega só 1 JPG de capa (capa inteira com verso + lombada + frente, ou só a frente
+ * nos álbuns de capa acrílica/vidro) e 1 JPG por lâmina aberta. Devolve o motivo quando o modelo foge disso.
+ */
+export function productionFormatError(model:{coverMode?:CoverMode;insideMode?:'page'|'spread'}):string|null{
+ if((model.coverMode||'separate')==='separate')return 'A produção recebe um único JPG de capa: use a capa inteira (verso + lombada + frente) ou só a frente.';
+ if(model.insideMode!=='spread')return 'A produção recebe um JPG por lâmina aberta: escolha "Um JPG por lâmina aberta" no miolo.';
+ return null;
+}

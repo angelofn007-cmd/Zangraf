@@ -1,5 +1,5 @@
 import {usesAlbumLayout} from './products';
-import {coverPageIndices} from './cover-production';
+import {coverPageIndices,productionFormatError} from './cover-production';
 import type {LayoutProject} from './layout-projects';
 import {displayProductText,type Configuration,type Product} from './products';
 import {configuredSheetCount,physicalPrintDimensions} from './print-rules';
@@ -23,6 +23,8 @@ export function expectedPrintFiles(product:Product,configuration:Configuration,m
  if(!usesAlbumLayout(product))return [];
  const spec=product.printSizes?.find(s=>s.label===configuration.size);
  if(!spec)throw new Error('Este modelo ainda não tem medidas de impressão cadastradas.');
+ if(!model)throw new Error('Escolha as medidas de produção do álbum no diagramador.');
+ const formatError=productionFormatError(model);if(formatError)throw new Error(formatError);
  const count=sheetCount(configuration),wrap=model?.coverMode==='wrap',spread=model?.insideMode==='spread';
  if(model&&(model.sheets!==count||(configuration.stock&&model.stock!==configuration.stock)||(['widthMm','heightMm','bleedMm','dpi'] as const).some(k=>model.page[k]!==spec[k])))throw new Error('O modelo de impressão não corresponde ao produto, gramatura ou quantidade.');
  const entries=[...coverPageIndices(model?.coverMode).map(index=>({filename:index===-2?'Capa/capa-verso.jpg':wrap?'Capa/capa-inteira.jpg':'Capa/capa-frente.jpg',spec:(index===-2?model?.back:model?.front)||spec,spread:false})),...Array.from({length:count*(spread?1:2)},(_,i)=>({filename:`${spread?'Lâminas':'Páginas'}/${String(i+1).padStart(3,'0')}.jpg`,spec,spread}))];

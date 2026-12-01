@@ -11,18 +11,22 @@ export type Database = {
   connect(): Promise<DbClient>;
 };
 
-let mysqlPool: ReturnType<typeof createMysqlPool> | undefined;
-let database: Database | undefined;
+/**
+ * Um único pool por processo, guardado no globalThis: no modo de desenvolvimento cada recarga do código
+ * avaliaria este arquivo de novo e abriria um pool novo sem fechar o antigo (as conexões acumulavam até o
+ * MySQL recusar novas). No site no ar não muda nada.
+ */
+const shared = globalThis as typeof globalThis & {__zangrafMysqlPool?: ReturnType<typeof createMysqlPool>; __zangrafDatabase?: Database};
 
 export function databaseConfigured() { return Boolean(process.env.DATABASE_URL); }
 
 /** Pool do mysql2 (usado direto pela autenticação, better-auth). */
 export function getMysqlPool() {
   if (!process.env.DATABASE_URL) throw new Error('Banco de dados não configurado');
-  return mysqlPool ??= createMysqlPool(process.env.DATABASE_URL);
+  return shared.__zangrafMysqlPool ??= createMysqlPool(process.env.DATABASE_URL);
 }
 
 /** Banco do site (MySQL). Aceita $1, $2... nas consultas. */
 export function getDatabase(): Database {
-  return database ??= wrapMysqlPool(getMysqlPool()) as Database;
+  return shared.__zangrafDatabase ??= wrapMysqlPool(getMysqlPool()) as Database;
 }
