@@ -22,6 +22,8 @@ export type LayoutProject = {
  id: string; name: string; updatedAt: string; /** Quando o projeto foi criado. Ele é excluído automaticamente PROJECT_LIFETIME_DAYS depois da última alteração (updatedAt). */ createdAt?: string; photos: Photo[]; spreads: Spread[];
  cover?: Cover; backCover?: Cover; printSpec?: PrintSpec; productId?: string; configuration?: Configuration; cartItemId?: string;
  revision?: number; recoveryOf?: string;
+ /** Conta que criou o álbum. Só ela vê e abre o álbum neste navegador. */
+ ownerId?: string;
  productionModel?: {id:string;variantId:string;version:string;name:string;sheets:number;stock?:string;coverMode?:CoverMode;coverMargins?:CoverMargins;insideMode?:'page'|'spread';front:PrintSpec;back:PrintSpec;page:PrintSpec};
 };
 export const MAX_SPREADS = MAX_ALBUM_SHEETS;
@@ -81,6 +83,16 @@ export function combinedCover(front:Cover,back:Cover,spineMm=0,widthMm=0):Cover 
  return {...front,photo:emptySlot(),customText:true,composition,texts:[...coverTexts(back,false),...coverTexts(front,true)]};
 }
 export function newAlbumText():AlbumText{return {id:crypto.randomUUID(),text:'Escreva sua história',x:12,y:15,width:40,fontSize:28,fontFamily:'Montserrat',color:'#292823',bold:false,italic:false,align:'left'};}
+/**
+ * Conta que está usando o site agora (definida pelo <ProjectOwner/> do layout).
+ * Sem conta, nenhum álbum é salvo, aberto ou listado: os álbuns só existem com login.
+ */
+let projectOwner: string | null = null;
+export function setProjectOwner(ownerId: string | null) { projectOwner = ownerId || null; }
+export function getProjectOwner() { return projectOwner; }
+/** Álbuns antigos, de antes do dono ser registrado, ficam com a primeira conta que os abrir. */
+const ownedByCurrent = (project: Pick<LayoutProject, 'ownerId'> | undefined) => !!project && projectOwner !== null && (!project.ownerId || project.ownerId === projectOwner);
+export const LOGIN_REQUIRED_MESSAGE = 'Entre na sua conta para salvar o álbum.';
 function database(): Promise<IDBDatabase> {
  return new Promise((resolve,reject)=>{
   if(typeof indexedDB === 'undefined'){reject(new Error('Este navegador não oferece armazenamento de projetos.'));return;}
@@ -102,14 +114,19 @@ async function operation<T>(mode: IDBTransactionMode, action:(store:IDBObjectSto
  });
 }
 export async function saveProjectRevision(project:LayoutProject):Promise<{project:LayoutProject;conflict:boolean}>{
+ const owner=projectOwner;
+ if(owner===null)throw new Error(LOGIN_REQUIRED_MESSAGE);
  const db=await database();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction('projects','readwrite');const store=tx.objectStore('projects');
   const read=store.get(project.id);let result:{project:LayoutProject;conflict:boolean};
   read.onsuccess=()=>{
-   const stored=read.result as LayoutProject|undefined;
-   const conflict=(stored?.revision??0)!==(project.revision??0);
-   const saved:LayoutProject=conflict?{...project,id:crypto.randomUUID(),name:project.name+' — recuperação',cartItemId:undefined,recoveryOf:project.id,revision:1}:{...project,revision:(stored?.revision??0)+1};
+   const found=read.result as LayoutProject|undefined;
+   // Álbum de outra conta com o mesmo id: nunca é sobrescrito; este vira uma cópia nova.
+   const foreign=!!found?.ownerId&&found.ownerId!==owner;
+   const stored=foreign?undefined:found;
+   const conflict=foreign||(stored?.revision??0)!==(project.revision??0);
+   const saved:LayoutProject=conflict?{...project,ownerId:owner,id:crypto.randomUUID(),name:project.name+' — recuperação',cartItemId:undefined,recoveryOf:project.id,revision:1}:{...project,ownerId:owner,revision:(stored?.revision??0)+1};
    store.put(saved);result={project:saved,conflict};
   };
   tx.oncomplete=()=>{db.close();resolve(result)};
@@ -117,7 +134,7 @@ export async function saveProjectRevision(project:LayoutProject):Promise<{projec
  });
 }
 export async function saveProject(project:LayoutProject){const result=await saveProjectRevision(project);return result.project.id;}
-export function loadProject(id:string){return operation<LayoutProject|undefined>('readonly',store=>store.get(id));}
+export async function loadProject(id:string){const project=await operation<LayoutProject|undefined>('readonly',store=>store.get(id));return ownedByCurrent(project)?project:undefined;}
 /** Projetos ficam no navegador por este número de dias, contados da última alteração. */
 export const PROJECT_LIFETIME_DAYS=5;
 const DAY_MS=24*60*60*1000;
@@ -146,7 +163,14 @@ export async function purgeExpiredProjects(now=Date.now()):Promise<string[]>{
  }
  return removed;
 }
-export async function listProjects(){const projects=await operation<LayoutProject[]>('readonly',store=>store.getAll());return projects.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));}
+/** Álbuns da conta que está usando o site (nenhum sem login). */
+export async function listProjects(){
+ if(projectOwner===null)return [];
+ const projects=(await operation<LayoutProject[]>('readonly',store=>store.getAll())).filter(ownedByCurrent);
+ // Álbuns antigos sem dono passam a ser desta conta, para não aparecerem em outra.
+ for(const project of projects)if(!project.ownerId){project.ownerId=projectOwner;await operation('readwrite',store=>store.put(project)).catch(()=>undefined);}
+ return projects.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+}
 
 export function removePhoto(project: LayoutProject, photoId: string): LayoutProject {
  const clearBg=<T extends {backgroundPhotoId?:string}>(item:T):T=>item.backgroundPhotoId===photoId?{...item,backgroundPhotoId:undefined}:item;

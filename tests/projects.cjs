@@ -1,5 +1,6 @@
 const test=require('node:test');const assert=require('node:assert/strict');const load=require('./load-ts.cjs');const {indexedDB}=require('fake-indexeddb');global.indexedDB=indexedDB;
 const projects=load('src/lib/layout-projects.ts');
+projects.setProjectOwner('conta-a');
 function sample(){return {id:crypto.randomUUID(),name:'Meu projeto',updatedAt:new Date().toISOString(),cartItemId:'carrinho-1',photos:[{id:'foto',name:'foto.png',blob:new Blob(['imagem'],{type:'image/png'})}],spreads:[{id:'pagina',layout:'dupla',slots:[{photoId:'foto',x:25,y:75},{photoId:'foto',x:50,y:50}]}]};}
 test('Projeto salvo pode ser reaberto com fotos e enquadramento',async()=>{const p=sample();await projects.saveProject(p);const loaded=await projects.loadProject(p.id);assert.equal(loaded.name,p.name);assert.equal(await loaded.photos[0].blob.text(),'imagem');assert.equal(loaded.spreads[0].slots[0].x,25);});
 test('Atualizar projeto existente não cria outra cópia',async()=>{const p=sample();const first=await projects.saveProjectRevision(p);await projects.saveProject({...first.project,name:'Nome atualizado'});const all=await projects.listProjects();assert.equal(all.filter(i=>i.id===p.id).length,1);assert.equal((await projects.loadProject(p.id)).name,'Nome atualizado');});
@@ -24,3 +25,6 @@ test('Projeto é excluído 5 dias depois da última alteração e mostra quantos
  assert.equal(projectDaysLeft(edited,created+4.5*day),3);
  assert.ok(createProject().createdAt,'projeto novo já nasce com data de criação');
 });
+
+test('Sem login nada é salvo nem listado',async()=>{projects.setProjectOwner(null);try{await assert.rejects(projects.saveProject(sample()),/Entre na sua conta/);assert.deepEqual(await projects.listProjects(),[]);}finally{projects.setProjectOwner('conta-a');}});
+test('Cada conta só vê e abre os próprios álbuns',async()=>{const p=sample();await projects.saveProject(p);projects.setProjectOwner('conta-b');try{assert.equal(await projects.loadProject(p.id),undefined);assert.ok(!(await projects.listProjects()).some(i=>i.id===p.id));const copy=await projects.saveProjectRevision({...p,revision:1});assert.notEqual(copy.project.id,p.id);assert.equal(copy.project.ownerId,'conta-b');}finally{projects.setProjectOwner('conta-a');}assert.equal((await projects.loadProject(p.id)).ownerId,'conta-a');});

@@ -8,7 +8,7 @@ test('Accepts 1000 photos and the exact 2 GiB boundary',()=>{
 });
 test('Original and lightweight previews survive saving and reopening',async()=>{
  global.indexedDB=require('fake-indexeddb').indexedDB;
- const p=load('src/lib/layout-projects.ts');const project=p.createProject();
+ const p=load('src/lib/layout-projects.ts');p.setProjectOwner('conta-a');const project=p.createProject();
  project.photos=[{id:'photo',name:'original.jpg',blob:new Blob(['original']),preview:new Blob(['preview']),thumbnail:new Blob(['thumb'])}];
  await p.saveProject(project);const saved=await p.loadProject(project.id);
  assert.equal(await saved.photos[0].blob.text(),'original');
