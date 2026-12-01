@@ -58,18 +58,23 @@ export async function deliverOrder(orderId: string, {userId = null, budgetMs = D
     await assertPaid(orderId, order.status, order.total_cents);
     const items = (Array.isArray(order.items) ? order.items : []) as (SiteOrderItem & {id: string; productionModel?: Parameters<typeof expectedPrintFiles>[2]})[];
 
-    // 2. OS (idempotente pela chave de integração).
+    // 2. Arquivos conferidos ANTES de abrir a OS: exatamente os esperados, todos conferidos no recebimento.
+    //    Assim a produção nunca recebe uma OS de um pedido que não pode ser impresso.
+    const files = (await db.query('SELECT id,item_key,filename,pathname,size_bytes,width_px,height_px,verified,ftp_path,delivered_at,blob_deleted_at FROM zangraf_order_files WHERE order_id=$1 ORDER BY item_key,filename', [orderId])).rows as FileRow[];
+    let expected = 0;
+    for (const item of items) {
+      if (!item.product) throw new SyncError('Um item do pedido não tem os dados do produto. Confira o pedido antes de mandar à produção.', 409);
+      expected += expectedPrintFiles(item.product as never, item.configuration as never, item.productionModel).length;
+    }
+    const verified = files.filter(file => Number(file.verified)).length;
+    if (files.length !== expected || verified !== files.length) throw new SyncError(`Os JPGs do pedido estão incompletos: ${verified} conferido(s) de ${expected} esperado(s). Nada foi enviado à produção.`, 409);
+
+    // 3. OS (idempotente pela chave de integração).
     os = order.sax_os ? Number(order.sax_os) : null;
     if (!os) {
       const created = await sendOrder(orderId, null, userId);
       os = Number(created.os);
     }
-
-    // 3. Arquivos: exatamente os esperados, todos conferidos no recebimento.
-    const files = (await db.query('SELECT id,item_key,filename,pathname,size_bytes,width_px,height_px,verified,ftp_path,delivered_at,blob_deleted_at FROM zangraf_order_files WHERE order_id=$1 ORDER BY item_key,filename', [orderId])).rows as FileRow[];
-    let expected = 0;
-    for (const item of items) expected += item.product ? expectedPrintFiles(item.product as never, item.configuration as never, item.productionModel).length : 0;
-    if (files.length !== expected || files.some(file => !Number(file.verified))) throw new SyncError(`Os arquivos do pedido estão incompletos (${files.filter(f => Number(f.verified)).length} de ${expected} conferidos). A OS ${os} foi gerada; os JPGs ainda não foram enviados.`, 409);
     if (!files.length) return await finish(orderId, os, 0, userId);
 
     const config = getFtpConfig();

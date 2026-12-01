@@ -99,6 +99,10 @@ BETTER_AUTH_URL=https://endereco-do-site
 6. **Publicar** o ramo `mysql-sax` no `main`. A Vercel publica e, na publicação, prepara o banco.
 7. **Passar à Zangraf a URL do webhook**: `https://<site>/api/producao/webhook?chave=<PRODUCAO_WEBHOOK_SECRET>`
 
+> **Atenção, pedidos já pagos:** pedidos que estiverem como **Pago** no momento da mudança (pagos e ainda não
+> aprovados para produção) serão enviados à produção pela rotina diária. Se algum deles não deve ir
+> (ex.: já foi mandado à Zangraf por fora), aprove-o para produção ou cancele antes da mudança.
+
 ## 4. Conferir depois de publicar
 
 - [ ] Entrar com uma conta existente. Os clientes não precisam criar conta de novo.
