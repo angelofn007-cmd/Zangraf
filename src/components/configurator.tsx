@@ -1,5 +1,6 @@
 'use client';
 import {usesAlbumLayout} from '@/lib/products';
+import {markStudioOpening} from '@/components/studio-opening';
 
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import Link from 'next/link';
@@ -68,7 +69,7 @@ export function Configurator({product, models = [], contact}: {product: Product;
    const itemId = addToCart(product, values, {separate: isAlbum});
    setSavedItemId(itemId);
    setError('');
-   if (openEditor) router.push('/diagramador?item=' + encodeURIComponent(itemId));
+   if (openEditor) { markStudioOpening(); router.push('/diagramador?item=' + encodeURIComponent(itemId)); }
   } catch (failure) {
    setError(failure instanceof Error ? failure.message : 'Não foi possível guardar a configuração. Tente novamente.');
   }

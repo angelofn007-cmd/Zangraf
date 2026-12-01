@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import {markStudioOpening} from '@/components/studio-opening';
 import {useRouter} from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -13,9 +14,12 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
   const [googlePending,setGooglePending]=useState(false);
   const [showPassword,setShowPassword]=useState(false);
   const admin=destination==='/admin';
+  // Indo para o diagramador: depois de entrar, abre com a animação do estúdio.
+  const studio=destination.startsWith('/diagramador');
   async function signInWithGoogle(){
     if(!googleEnabled||pending)return;
     setPending(true);setGooglePending(true);setError('');
+    if(studio)markStudioOpening();
     try{
       const result=await authClient.signIn.social({provider:'google',callbackURL:destination,errorCallbackURL:'/entrar?erro=google&destino='+encodeURIComponent(destination)});
       if(result.error)throw new Error();
@@ -33,6 +37,7 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
         setError(result.error.status===503?'O serviço está indisponível. Tente novamente em instantes.':result.error.status===429?'Muitas tentativas. Aguarde um momento antes de tentar novamente.':register?'Não foi possível criar a conta. Confira os dados ou tente entrar.':'Não foi possível entrar. Confira e-mail e senha.');
         return;
       }
+      if(studio)markStudioOpening();
       router.push(destination);router.refresh();
     }catch{setError('Não foi possível conectar. Confira sua conexão e tente novamente.')}finally{setPending(false)}
   }
@@ -48,7 +53,7 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
     <div className="form-panel auth-panel">
       <span className="eyebrow">{admin?'ADMINISTRAÇÃO ZANGRAF':'SEU ESPAÇO ZANGRAF'}</span>
       <h1>{register?<>Comece uma <em>nova história.</em></>:<>Bom ter você <em>por aqui.</em></>}</h1>
-      <p className="auth-lead">{register?'Só nome, e-mail e senha. A conta serve para salvar seus álbuns e voltar a eles quando quiser. Dados de entrega e pagamento ficam para o fim, quando o álbum estiver pronto.':admin?'Entre com uma conta autorizada pela equipe Zangraf.':'Entre para salvar seus álbuns e continuar de onde parou.'}</p>
+      <p className="auth-lead">{studio&&!register?'Entre na sua conta para começar a diagramar. Seu álbum fica salvo em Meus projetos e você continua de onde parou.':register?'Só nome, e-mail e senha. A conta serve para salvar seus álbuns e voltar a eles quando quiser. Dados de entrega e pagamento ficam para o fim, quando o álbum estiver pronto.':admin?'Entre com uma conta autorizada pela equipe Zangraf.':'Entre para salvar seus álbuns e continuar de onde parou.'}</p>
       <button type="button" className="google-sign-in" disabled={!enabled||!googleEnabled||pending} aria-describedby={!googleEnabled?'google-availability':undefined} onClick={()=>void signInWithGoogle()}><GoogleMark/>{googlePending?'Conectando ao Google…':'Entrar com Google'}</button>
       {!googleEnabled&&<p id="google-availability" className="google-unavailable">Disponível em breve. Você pode continuar com seu e-mail.</p>}
       {error&&<p role="alert" className="auth-error">{error}</p>}
