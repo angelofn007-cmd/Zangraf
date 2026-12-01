@@ -12,3 +12,6 @@ node-shasums.txt
 
 .backups/
 Microsoft/
+graphify-out/
+CLAUDE.local.md
+.graphifyignore
