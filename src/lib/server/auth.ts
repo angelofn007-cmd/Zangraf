@@ -9,10 +9,22 @@ export function authenticationConfigured() {
   if (!databaseConfigured() || !process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 32 || !process.env.BETTER_AUTH_URL) return false;
   try { return ['http:', 'https:'].includes(new URL(process.env.BETTER_AUTH_URL).protocol); } catch { return false; }
 }
+/**
+ * No site local, 127.0.0.1 e localhost são o mesmo computador: aceita os dois endereços,
+ * senão o login aberto pelo outro nome é recusado ("Invalid origin"). No site no ar não muda nada.
+ */
+export function loopbackAliases(baseURL: string): string[] {
+  try {
+    const url = new URL(baseURL);
+    if (!['127.0.0.1', 'localhost'].includes(url.hostname)) return [];
+    return ['127.0.0.1', 'localhost'].map(host => `${url.protocol}//${host}${url.port ? ':' + url.port : ''}`);
+  } catch { return []; }
+}
 function createAuth() {
   if (!authenticationConfigured()) throw new Error('Autenticação não configurada');
   return betterAuth({
     appName: 'Zangraf', database: getDatabase(), secret: process.env.BETTER_AUTH_SECRET, baseURL: process.env.BETTER_AUTH_URL,
+    trustedOrigins: loopbackAliases(process.env.BETTER_AUTH_URL!),
     emailAndPassword: {
       enabled: true, minPasswordLength: 12, maxPasswordLength: 128,
       // "Esqueci minha senha" só funciona com e-mail configurado (RESEND_API_KEY + EMAIL_FROM).
