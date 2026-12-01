@@ -198,3 +198,22 @@
  .ca-profile{padding:20px}.ca-profile-actions{width:100%}.ca-profile-actions>*{flex:1;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.customer-area *,.customer-area *:before,.customer-area *:after{animation:none!important;transition:none!important}}
+
+/* Situação na produção, rastreio e histórico (minha-conta/pedidos) */
+.ca-production{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--ca-soft);font-size:14px}
+.ca-production>svg{flex:none;margin-top:2px;color:var(--zg-blue)}
+.ca-production p{margin:0;line-height:1.5}
+.ca-production p+p{margin-top:4px}
+.ca-production a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ca-tracking{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;user-select:all}
+.ca-history{margin-top:14px;font-size:13.5px}
+.ca-history summary{cursor:pointer;color:var(--muted);font-weight:600;width:max-content}
+.ca-history summary:hover{color:var(--ink)}
+.ca-history ol{list-style:none;margin:12px 0 0;padding:0 0 0 16px;border-left:2px solid var(--line);display:grid;gap:12px}
+.ca-history li{position:relative;display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:12px}
+.ca-history li::before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--ca-surface);border:2px solid var(--zg-blue)}
+.ca-history li[data-kind=producao]::before{border-color:var(--zg-green)}
+.ca-history time{color:var(--muted);font-variant-numeric:tabular-nums}
+.ca-history strong{display:block;font-weight:600}
+.ca-history small{color:var(--muted)}
+@media(max-width:560px){.ca-history li{grid-template-columns:1fr;gap:2px}}

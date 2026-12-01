@@ -1,5 +1,9 @@
 import {getDatabase} from '@/lib/server/db';
 import {AdminError, adminError, adminResponse, readAdminBody, requireAdmin} from '@/lib/server/admin-access';
+import {recordOrderEvent} from '@/lib/server/order-events';
+
+const METHOD_NAMES: Record<string, string> = {pix: 'Pix', transfer: 'Transferência', card: 'Cartão', cash: 'Dinheiro', other: 'Outro'};
+const brl = (cents: number) => (cents / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
 export async function POST(request: Request) {
   try {
     const session = await requireAdmin(request);
@@ -23,7 +27,11 @@ export async function POST(request: Request) {
       const duplicate = await client.query('SELECT id FROM zangraf_receipts WHERE reference=$1',[body.reference.trim()]);
       if (duplicate.rowCount) throw new AdminError('Este comprovante já foi registrado.',409);
       await client.query('INSERT INTO zangraf_receipts(id,order_id,amount_cents,method,reference,paid_at,recorded_by) VALUES($1,$2,$3,$4,$5,$6,$7)',[crypto.randomUUID(),body.orderId,body.amountCents,body.method,body.reference.trim(),paidAt,session.user.id]);
-      if (received + body.amountCents === total && order.rows[0].status === 'awaiting_payment') await client.query("UPDATE zangraf_orders SET status='paid',updated_at=now() WHERE id=$1",[body.orderId]);
+      await recordOrderEvent(client,{orderId:body.orderId,kind:'pedido',status:'receipt',source:'pagamento',userId:session.user.id,detail:`Recebido ${brl(body.amountCents)} (${METHOD_NAMES[body.method]})`});
+      if (received + body.amountCents === total && order.rows[0].status === 'awaiting_payment') {
+        await client.query("UPDATE zangraf_orders SET status='paid',updated_at=now() WHERE id=$1",[body.orderId]);
+        await recordOrderEvent(client,{orderId:body.orderId,kind:'pedido',status:'paid',source:'pagamento',userId:session.user.id,detail:'Pagamento confirmado'});
+      }
       await client.query("INSERT INTO zangraf_admin_audit(user_id,action,target_id) VALUES($1,'record-receipt',$2)",[session.user.id,body.orderId]);
       await client.query('COMMIT');
     } catch (error) { await client.query('ROLLBACK'); if ((error as {code?:string}).code === 'ER_DUP_ENTRY') throw new AdminError('Este comprovante já foi registrado.',409); throw error; } finally { client.release(); }

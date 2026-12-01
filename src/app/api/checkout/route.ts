@@ -9,6 +9,7 @@ import {parseProduct} from '@/lib/product-validation';
 import {isCertified} from '@/lib/server/customer-profile';
 import {isValidUf} from '@/lib/customer-document';
 import {canonicalSelection,expectedPrintFiles} from '@/lib/order-rules';
+import {recordOrderEvent} from '@/lib/server/order-events';
 const PAYMENT_LABELS:Record<string,string>={pix:'Pix',card:'Cartão de crédito',boleto:'Boleto'};
 type Delivery={name:string;cep:string;address:string;number:string;complement?:string;district?:string;city:string;state?:string;notes:string};
 /** Endereço de entrega informado na página de pagamento (opcional para pedidos antigos). */
@@ -84,6 +85,7 @@ export async function POST(request:Request){
    if(files.length>150)throw new RequestError('Envie os álbuns em pedidos separados. Limite de 150 arquivos por pedido.',400);
    if(files.length&&!process.env.BLOB_READ_WRITE_TOKEN&&!process.env.BLOB_STORE_ID)throw new RequestError('O recebimento de arquivos está sendo preparado. Seu álbum continua salvo no navegador.',503);
    const id=randomUUID();await client.query("INSERT INTO zangraf_orders(id,user_id,request_key,status,items,shipping_address,subtotal_cents,total_cents) VALUES($1,$2,$3,'draft',$4,$5,$6,$6)",[id,session.user.id,body.requestKey,JSON.stringify(items),JSON.stringify({phone:body.phone,notes:body.notes,requestFingerprint:fingerprint,delivery:deliveryText(delivery,paymentMethod),...(delivery?{address:delivery}:{}),...(paymentMethod?{paymentMethod}:{})}),subtotal]);
+   await recordOrderEvent(client,{orderId:id,kind:'pedido',status:'draft',source:'cliente',userId:session.user.id,detail:'Pedido criado; enviando os arquivos'});
    for(const file of files){const fileId=randomUUID();await client.query('INSERT INTO zangraf_order_files(id,order_id,item_key,filename,pathname,width_px,height_px,dpi) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[fileId,id,file.itemKey,file.filename,`orders/${id}/${fileId}.jpg`,file.width,file.height,file.dpi]);}
    const savedFiles=await client.query('SELECT id,item_key,filename,pathname,verified,width_px,height_px,dpi FROM zangraf_order_files WHERE order_id=$1 ORDER BY item_key,filename',[id]);
    await client.query('COMMIT');return jsonPrivate({orderId:id,status:'draft',files:savedFiles.rows},201);

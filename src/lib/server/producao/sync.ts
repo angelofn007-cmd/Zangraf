@@ -6,7 +6,10 @@ import {
   checkAgainstAny, MapperError, maskDocument, onlyDigits, orderToOsBody, osNumber, profileToClienteBody, siteCapaSpecs, siteLaminaSpecs,
   type CustomerProfile, type DimensionCheck, type ProductMap, type SiteModelLike, type SiteOrderItem,
 } from './mappers';
-import type {ProdutoSaxDetalhe, WebhookPayload} from './types';
+import type {OsConsulta, OsResposta, ProdutoSaxDetalhe, WebhookPayload} from './types';
+import {setProductionStatus} from '../order-events';
+import {expectedPrintFiles} from '@/lib/order-rules';
+import {productionStatusFrom, PRODUCTION_LABELS, statusFromOs} from '@/lib/production-status';
 import {
   blankCount, CAPA_REGRAS, defaultCapaRegra, defaultSlots, mergeSlots, normalizeSlots, saxTipo,
   type CapaRegra, type ProductLike, type SaxSlot, type SaxTipo,
@@ -100,13 +103,22 @@ async function loadProfile(userId: string): Promise<CustomerProfile | null> {
   return result.rows[0] ?? null;
 }
 
+/** O cliente tem algum pedido pago por inteiro (situação paga ou além e recebimentos que cobrem o total)? */
+async function hasPaidOrder(userId: string) {
+  const result = await getDatabase().query(`SELECT 1 FROM zangraf_orders o WHERE o.user_id=$1 AND o.status IN ('paid','production','shipped') AND o.total_cents IS NOT NULL
+    AND (SELECT COALESCE(SUM(r.amount_cents),0) FROM zangraf_receipts r WHERE r.order_id=o.id) >= o.total_cents LIMIT 1`, [userId]);
+  return result.rowCount > 0;
+}
+
 /**
  * Envia o cliente certificado ao SAX (POST /cliente) e guarda o código em sax_client_id.
  * Antes de cadastrar, procura o CPF/CNPJ no SAX (GET /clientes) para não duplicar o cadastro.
+ * Os dados pessoais só saem do site depois de um pedido pago (sendOrder já conferiu: afterPayment).
  */
-export async function sendCustomer(userId: string): Promise<{saxClientId: number; nome: string; existente: boolean}> {
+export async function sendCustomer(userId: string, {afterPayment = false}: {afterPayment?: boolean} = {}): Promise<{saxClientId: number; nome: string; existente: boolean}> {
   const profile = await loadProfile(userId);
   if (!profile) throw new SyncError('Este cliente ainda não preencheu o cadastro completo.', 409);
+  if (!afterPayment && !await hasPaidOrder(userId)) throw new SyncError('O cadastro só é enviado à produção depois que o cliente tiver um pedido pago por inteiro.', 409);
   if (!getProducaoConfig()) throw new SyncError('Produção não conectada.', 503);
   const db = getDatabase();
   try {
@@ -322,13 +334,75 @@ export async function checkProductMap(siteProductId: string): Promise<ProductMap
 }
 
 // ---------------- Pedido → OS ----------------
-export type OrderSaxInfo = {id: string; sax_os: number | null; sax_pedido_id: number | null; sax_status: string | null; sax_synced_at: string | null; sax_error: string | null};
+export type OrderSaxInfo = {
+  id: string; sax_os: number | null; sax_pedido_id: number | null; sax_status: string | null; sax_synced_at: string | null; sax_error: string | null;
+  production_status: string | null; production_status_at: string | null; sax_localizador: string | null;
+};
 
 export async function ordersSaxInfo(limit = 100): Promise<Record<string, OrderSaxInfo>> {
   try {
-    const result = await getDatabase().query('SELECT id,sax_os,sax_pedido_id,sax_status,sax_synced_at,sax_error FROM zangraf_orders ORDER BY created_at DESC LIMIT $1', [limit]);
+    const result = await getDatabase().query('SELECT id,sax_os,sax_pedido_id,sax_status,sax_synced_at,sax_error,production_status,production_status_at,sax_localizador FROM zangraf_orders ORDER BY created_at DESC LIMIT $1', [limit]);
     return Object.fromEntries(result.rows.map(row => [row.id, row as OrderSaxInfo]));
   } catch { return {}; }
+}
+
+export type ReadinessCheck = {key: string; label: string; ok: boolean; detail: string};
+
+/**
+ * Conferência antes de mandar o pedido à produção: tudo o que o POST /cliente e o POST /os pedem
+ * precisa estar no banco do site. Não chama a API (só a conexão é verificada pela configuração).
+ */
+export async function orderReadiness(orderId: string): Promise<ReadinessCheck[]> {
+  const db = getDatabase();
+  const found = await db.query('SELECT id,status,items,shipping_address,user_id,total_cents,sax_os FROM zangraf_orders WHERE id=$1', [orderId]);
+  if (!found.rowCount) throw new SyncError('Pedido não encontrado.', 404);
+  const order = found.rows[0];
+  const checks: ReadinessCheck[] = [];
+  const add = (key: string, label: string, ok: boolean, detail: string) => checks.push({key, label, ok, detail});
+
+  const [received, files] = await Promise.all([
+    db.query('SELECT CAST(COALESCE(SUM(amount_cents),0) AS CHAR) AS total FROM zangraf_receipts WHERE order_id=$1', [orderId]),
+    db.query('SELECT count(*) AS total, COALESCE(SUM(verified),0) AS verified FROM zangraf_order_files WHERE order_id=$1', [orderId]),
+  ]);
+  const total = order.total_cents === null ? null : Number(order.total_cents);
+  const paidCents = Number(received.rows[0].total);
+  const paid = ['paid', 'production', 'shipped'].includes(order.status) && total !== null && paidCents >= total;
+  add('pagamento', 'Pagamento integral confirmado', paid,
+    paid ? 'Recebimentos cobrem o total do pedido.' : total === null ? 'O total do pedido ainda não foi definido.' : `Recebido ${(paidCents / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'})} de ${(total / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'})}.`);
+
+  const fileTotal = Number(files.rows[0].total), fileOk = Number(files.rows[0].verified);
+  let expected: number | null = 0;
+  try {
+    for (const item of Array.isArray(order.items) ? order.items : []) expected += expectedPrintFiles(item.product, item.configuration, item.productionModel).length;
+  } catch { expected = null; }
+  add('arquivos', 'Arquivos de impressão recebidos', expected !== null && order.status !== 'draft' && fileTotal === expected && fileOk === fileTotal,
+    expected === null ? 'Não foi possível calcular os arquivos esperados (medidas do produto ausentes). Confira o álbum.'
+      : expected ? `${fileOk} de ${expected} arquivos conferidos.` : 'Este pedido não tem arquivos de impressão.');
+
+  const profile = await loadProfile(order.user_id);
+  const fallback = Number(process.env.PRODUCAO_CLIENTE_PADRAO) > 0;
+  let clienteOk = false, clienteDetail: string;
+  if (profile?.sax_client_id) { clienteOk = true; clienteDetail = `Cliente #${profile.sax_client_id} no SAX.`; }
+  else if (profile) {
+    try { profileToClienteBody(profile); clienteOk = true; clienteDetail = 'Cadastro certificado e completo: será enviado ao gerar a OS.'; }
+    catch (error) { clienteDetail = (error as Error).message; }
+  } else clienteDetail = 'O cliente ainda não preencheu o cadastro completo (CPF/CNPJ e endereço).';
+  if (!clienteOk && fallback) { clienteOk = true; clienteDetail += ' Será usado o cliente padrão da produção.'; }
+  add('cliente', 'Cadastro do cliente para a produção', clienteOk, clienteDetail);
+
+  try {
+    const body = orderToOsBody({id: order.id, items: (Array.isArray(order.items) ? order.items : []) as SiteOrderItem[], notes: null}, await listProductMaps(), 1);
+    add('codigos', 'Códigos SAX dos produtos', true, `${body.produtos.length} código(s) prontos para a OS.`);
+  } catch (error) { add('codigos', 'Códigos SAX dos produtos', false, (error as Error).message); }
+
+  const address = (order.shipping_address?.address ?? null) as Record<string, string> | null;
+  const missing = address ? ([['name', 'nome'], ['cep', 'CEP'], ['address', 'rua'], ['number', 'número'], ['district', 'bairro'], ['city', 'cidade'], ['state', 'UF']] as const)
+    .filter(([key]) => !String(address[key] ?? '').trim()).map(([, label]) => label) : ['endereço'];
+  add('entrega', 'Endereço de entrega completo', !missing.length, missing.length ? 'Falta: ' + missing.join(', ') + '.' : 'Nome, CEP, rua, número, bairro, cidade e UF.');
+
+  add('conexao', 'Produção conectada', Boolean(getProducaoConfig()), getProducaoConfig() ? 'Credencial configurada.' : 'Configure a URL e a credencial da API.');
+  if (order.sax_os) add('os', 'OS gerada', true, `OS ${order.sax_os}.`);
+  return checks;
 }
 
 /**
@@ -337,22 +411,23 @@ export async function ordersSaxInfo(limit = 100): Promise<Record<string, OrderSa
  * Cliente do SAX: o informado pela administração, senão o do cadastro certificado do cliente,
  * senão PRODUCAO_CLIENTE_PADRAO (útil com token zgf_, que é ligado a um único cliente).
  */
-export async function sendOrder(orderId: string, saxClientId?: number | null) {
+export async function sendOrder(orderId: string, saxClientId?: number | null, userId?: string | null) {
   if (!/^[0-9a-f-]{36}$/i.test(orderId)) throw new SyncError('Pedido inválido.');
-  if (!getProducaoConfig()) throw new SyncError('Produção não conectada.', 503);
   const db = getDatabase();
-  const found = await db.query('SELECT id,status,items,shipping_address,user_id FROM zangraf_orders WHERE id=$1', [orderId]);
+  const found = await db.query('SELECT id,status,items,shipping_address,user_id,total_cents,sax_os FROM zangraf_orders WHERE id=$1', [orderId]);
   if (!found.rowCount) throw new SyncError('Pedido não encontrado.', 404);
   const order = found.rows[0];
   if (order.status === 'cancelled') throw new SyncError('Pedido cancelado não gera OS.', 409);
-  if (order.status === 'draft') throw new SyncError('Este pedido ainda está sendo enviado pelo cliente (arquivos pendentes).', 409);
+  // Os dados só vão para a produção depois do pagamento integral confirmado.
+  await assertPaid(orderId, order.status, order.total_cents);
+  if (!getProducaoConfig()) throw new SyncError('Produção não conectada.', 503);
   try {
     return await withLog('os.criar', orderId, async () => {
       let cliente = saxClientId ?? null;
       if (!cliente) {
         const profile = await loadProfile(order.user_id);
         if (profile?.sax_client_id) cliente = Number(profile.sax_client_id);
-        else if (profile?.certified_at) cliente = (await sendCustomer(order.user_id)).saxClientId;
+        else if (profile?.certified_at) cliente = (await sendCustomer(order.user_id, {afterPayment: true})).saxClientId;
       }
       if (!cliente) {
         const fallback = Number(process.env.PRODUCAO_CLIENTE_PADRAO);
@@ -363,6 +438,10 @@ export async function sendOrder(orderId: string, saxClientId?: number | null) {
       const body = orderToOsBody({id: order.id, items: (Array.isArray(order.items) ? order.items : []) as SiteOrderItem[], notes: order.shipping_address?.notes ?? null}, maps, cliente);
       const {status, data} = await producao.criarOs(body);
       await db.query("UPDATE zangraf_orders SET sax_os=$2,sax_pedido_id=$3,sax_status=COALESCE(sax_status,'OS gerada'),sax_synced_at=now(),sax_error=NULL WHERE id=$1", [orderId, data.os, data.pedido_id ?? null]);
+      await saveOs(orderId, body.chave_integracao ?? orderId, body.observacoes ?? null, data);
+      await setProductionStatus(db, orderId, 'OS_GERADA', {source: userId ? 'admin' : 'sistema', userId, detail: `OS ${data.os} gerada na produção${data.repetida ? ' (já existia)' : ''}`});
+      // Só na primeira vez que a OS entra no pedido: depois disso os avisos já chegam direto nele.
+      if (!order.sax_os) await applyStoredWebhooks(orderId, data.os, safeId(data.pedido_id));
       return {...data, httpStatus: status};
     }, r => `OS ${r.os}${r.repetida ? ' (já existia)' : ''} · total ${r.total_geral}`);
   } catch (error) {
@@ -371,16 +450,122 @@ export async function sendOrder(orderId: string, saxClientId?: number | null) {
   }
 }
 
+/** Número inteiro que cabe na coluna INT; senão null (o corpo original fica guardado de qualquer jeito). */
+const safeId = (value: unknown) => {
+  const n = Math.trunc(Number(value));
+  return Number.isSafeInteger(n) && n > 0 && n <= 2_147_483_647 ? n : null;
+};
+
+/**
+ * Avisos que chegaram antes de a OS estar gravada no pedido (a produção pode avisar enquanto o POST /os
+ * ainda responde) ficaram sem pedido correspondente: aplica agora, na ordem em que chegaram.
+ */
+async function applyStoredWebhooks(orderId: string, os: number, pedidoId: number | null) {
+  const db = getDatabase();
+  const hooks = await db.query('SELECT situacao,localizador FROM zangraf_sax_webhooks WHERE os=$1 OR ($2 IS NOT NULL AND pedido_id=$2) ORDER BY id', [String(os), pedidoId]);
+  for (const hook of hooks.rows) {
+    const status = productionStatusFrom(hook.situacao);
+    if (status) await setProductionStatus(db, orderId, status, {source: 'producao', detail: `Aviso da produção: ${hook.situacao}`, localizador: hook.localizador});
+  }
+}
+
+/** Data do SAX para DATE: aceita AAAA-MM-DD (também no começo de um ISO) e DD/MM/AAAA. */
+const saxDate = (value: unknown): string | null => {
+  if (typeof value !== 'string') return null;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(value), br = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(value);
+  const [y, m, d] = iso ? [iso[1], iso[2], iso[3]] : br ? [br[3], br[2], br[1]] : [];
+  return y && Number(m) >= 1 && Number(m) <= 12 && Number(d) >= 1 && Number(d) <= 31 ? `${y}-${m}-${d}` : null;
+};
+
+/** Pedido pago por inteiro: situação paga (ou além) e recebimentos que cobrem o total. */
+async function assertPaid(orderId: string, status: string, totalCents: unknown) {
+  if (!['paid', 'production', 'shipped'].includes(status) || totalCents === null || totalCents === undefined)
+    throw new SyncError('O pedido só vai para a produção depois do pagamento confirmado. Registre o recebimento integral primeiro.', 409);
+  const received = await getDatabase().query('SELECT CAST(COALESCE(SUM(amount_cents),0) AS CHAR) AS total FROM zangraf_receipts WHERE order_id=$1', [orderId]);
+  if (Number(received.rows[0].total) < Number(totalCents))
+    throw new SyncError('Ainda há saldo a receber neste pedido. A OS só é gerada com o pagamento integral.', 409);
+}
+
+/** Guarda a OS e os produtos devolvidos pelo POST /os ou pelo GET /os/<codigo>. */
+async function saveOs(orderId: string | null, chave: string | null, observacoes: string | null, data: OsResposta | OsConsulta) {
+  const db = getDatabase();
+  const consulta = 'status' in data ? data as OsConsulta : null;
+  try {
+    await db.query(`INSERT INTO zangraf_sax_os(os,pedido_id,order_id,chave_integracao,cliente_codigo,cliente_nome,contrato,observacoes,status,status_descricao,situacao,data_cadastro,previsao_entrega,total_geral,repetida)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) AS novo
+      ON DUPLICATE KEY UPDATE pedido_id=COALESCE(novo.pedido_id,zangraf_sax_os.pedido_id),order_id=COALESCE(novo.order_id,zangraf_sax_os.order_id),
+        chave_integracao=COALESCE(novo.chave_integracao,zangraf_sax_os.chave_integracao),cliente_codigo=novo.cliente_codigo,cliente_nome=novo.cliente_nome,
+        contrato=COALESCE(novo.contrato,zangraf_sax_os.contrato),observacoes=COALESCE(novo.observacoes,zangraf_sax_os.observacoes),
+        status=COALESCE(novo.status,zangraf_sax_os.status),status_descricao=COALESCE(novo.status_descricao,zangraf_sax_os.status_descricao),
+        situacao=COALESCE(novo.situacao,zangraf_sax_os.situacao),data_cadastro=COALESCE(novo.data_cadastro,zangraf_sax_os.data_cadastro),
+        previsao_entrega=COALESCE(novo.previsao_entrega,zangraf_sax_os.previsao_entrega),total_geral=COALESCE(novo.total_geral,zangraf_sax_os.total_geral),
+        repetida=zangraf_sax_os.repetida OR novo.repetida,atualizado_em=now(3)`, [
+      data.os, data.pedido_id ?? null, orderId, chave, data.cliente.codigo, data.cliente.nome ?? null, data.contrato ?? null,
+      consulta?.observacoes ?? observacoes, consulta?.status ?? null, consulta?.status_descricao?.slice(0, 120) ?? null, consulta?.situacao?.slice(0, 10) ?? null,
+      saxDate(consulta?.data_cadastro), saxDate(consulta?.previsao_entrega), data.total_geral ?? null, 'repetida' in data ? Boolean(data.repetida) : false,
+    ]);
+    // Os produtos são sempre a lista completa da OS: substitui os anteriores, guardando a OP quando vier.
+    await db.query('DELETE FROM zangraf_sax_os_produtos WHERE os=$1', [data.os]);
+    for (const produto of data.produtos ?? []) {
+      const p = produto as {codigo: number; descricao?: string; quantidade: number; unitario?: number; total?: number; op?: unknown};
+      await db.query('INSERT INTO zangraf_sax_os_produtos(os,codigo,descricao,quantidade,unitario,total,op) VALUES($1,$2,$3,$4,$5,$6,$7)', [
+        data.os, p.codigo, p.descricao ?? null, p.quantidade, p.unitario ?? null, p.total ?? null,
+        p.op === null || p.op === undefined || p.op === '' ? null : String(p.op).slice(0, 30),
+      ]);
+    }
+  } catch (error) {
+    await logSax('os.guardar', `OS ${data.os}`, false, null, (error as Error).message);
+  }
+}
+
+/**
+ * "Atualizar situação": consulta a OS (GET /os/<codigo>), guarda o retorno e avança a situação
+ * do pedido (OS gerada → em produção quando já existe OP). Faturado e Enviado chegam pelo webhook
+ * ou pela equipe.
+ */
+export async function refreshOrderFromSax(orderId: string, userId?: string | null) {
+  if (!getProducaoConfig()) throw new SyncError('Produção não conectada.', 503);
+  const db = getDatabase();
+  const found = await db.query('SELECT sax_os FROM zangraf_orders WHERE id=$1', [orderId]);
+  if (!found.rowCount) throw new SyncError('Pedido não encontrado.', 404);
+  const os = Number(found.rows[0].sax_os);
+  if (!os) throw new SyncError('Este pedido ainda não tem OS na produção.', 409);
+  return withLog('os.atualizar', orderId, async () => {
+    const data = await producao.consultarOs(os);
+    await saveOs(orderId, null, null, data);
+    await db.query('UPDATE zangraf_orders SET sax_status=$2,sax_synced_at=now(),sax_error=NULL WHERE id=$1', [orderId, (data.status_descricao || data.situacao || null)?.slice(0, 80) ?? null]);
+    const next = statusFromOs(data);
+    const changed = await setProductionStatus(db, orderId, next, {source: userId ? 'admin' : 'sistema', userId, detail: `${PRODUCTION_LABELS[next]} (consulta da OS ${os})`});
+    return {os, status: data.status, status_descricao: data.status_descricao, situacao: data.situacao, previsao_entrega: data.previsao_entrega, producao: next, mudou: changed};
+  }, r => `OS ${r.os}: ${r.status_descricao ?? r.situacao ?? r.status}`);
+}
+
 // ---------------- Webhook ----------------
+/**
+ * Aviso da produção. Guarda o corpo como chegou (ela não reenvia), atualiza a situação dos pedidos
+ * do site com a mesma OS ou o mesmo pedido_id e o código de rastreio.
+ */
 export async function recordWebhook(raw: unknown, payload: WebhookPayload | null) {
   const db = getDatabase();
-  await db.query('INSERT INTO zangraf_sax_webhooks(payload) VALUES($1)', [JSON.stringify(raw ?? null)]);
+  const pedido = payload ? safeId(payload.pedido_id) : null;
+  await db.query('INSERT INTO zangraf_sax_webhooks(pedido_id,os,situacao,localizador,payload) VALUES($1,$2,$3,$4,$5)', [
+    pedido, payload?.os === null || payload?.os === undefined ? null : String(payload.os).slice(0, 30),
+    payload?.situacao ?? null, payload?.localizador ?? null, JSON.stringify(raw ?? null),
+  ]);
   if (!payload) return 0;
   const os = osNumber(payload.os);
-  const result = await db.query(
-    'UPDATE zangraf_orders SET sax_status=$3,sax_pedido_id=COALESCE(sax_pedido_id,$2),sax_synced_at=now() WHERE ($1 IS NOT NULL AND sax_os=$1) OR sax_pedido_id=$2',
-    [os, Math.trunc(payload.pedido_id), payload.situacao],
-  );
-  await logSax('webhook', os ? `OS ${os}` : `pedido ${payload.pedido_id}`, true, 200, `${payload.situacao}${result.rowCount ? '' : ' (nenhum pedido do site correspondente)'}`);
-  return result.rowCount ?? 0;
+  const matches = await db.query('SELECT id FROM zangraf_orders WHERE ($1 IS NOT NULL AND sax_os=$1) OR ($2 IS NOT NULL AND sax_pedido_id=$2)', [os, pedido]);
+  const status = productionStatusFrom(payload.situacao);
+  // Cada pedido à parte: uma falha não impede os outros nem a resposta 200 (a produção não reenvia).
+  for (const {id} of matches.rows) {
+    try {
+      await db.query('UPDATE zangraf_orders SET sax_status=$2,sax_pedido_id=COALESCE(sax_pedido_id,$3),sax_synced_at=now() WHERE id=$1', [id, payload.situacao, pedido]);
+      if (status) await setProductionStatus(db, String(id), status, {source: 'producao', detail: `Aviso da produção: ${payload.situacao}`, localizador: payload.localizador});
+    } catch (error) {
+      await logSax('webhook.pedido', String(id), false, null, (error as Error).message);
+    }
+  }
+  const note = matches.rowCount ? (status ? '' : ' (situação desconhecida: só o texto foi guardado)') : ' (nenhum pedido do site correspondente)';
+  await logSax('webhook', os ? `OS ${os}` : `pedido ${payload.pedido_id}`, true, 200, `${payload.situacao}${note}`);
+  return matches.rowCount ?? 0;
 }

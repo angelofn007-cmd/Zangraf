@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const body = await readAdminBody(request);
     if (typeof body.orderId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.orderId)) throw new AdminError('Pedido inválido.', 400);
     const saxClientId = body.saxClientId === undefined || body.saxClientId === null || body.saxClientId === '' ? null : positiveInt(body.saxClientId, 'Cliente do SAX');
-    const result = await sendOrder(body.orderId, saxClientId);
+    const result = await sendOrder(body.orderId, saxClientId, session.user.id);
     await auditAdmin(session.user.id, 'sax-order-os', body.orderId);
     return adminResponse(result);
   } catch (error) { return producaoRouteError(error); }

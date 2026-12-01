@@ -313,3 +313,27 @@ html[data-theme=dark] .admin-workspace.ax{
 .admin-workspace.ax .ax-sax-status.ok{color:#1f7a3d}
 .admin-workspace.ax .ax-sax-status.error{color:#b42318}
 @media (max-width:560px){.admin-workspace.ax .ax-sax-row{grid-template-columns:1fr}}
+
+/* Acompanhamento do pedido (admin-producao.tsx → OrderTracking) */
+.admin-workspace.ax .ax-order-sax>.aw-button.ax-small{margin-top:12px}
+.admin-workspace.ax .ax-tracking{margin-top:14px;padding-top:12px;border-top:1px dashed var(--ax-border);display:flex;flex-direction:column;gap:10px}
+.admin-workspace.ax .ax-tracking .ax-eyebrow{margin-top:6px}
+.admin-workspace.ax .ax-tracking>.aw-button{align-self:flex-start}
+.admin-workspace.ax .ax-checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.admin-workspace.ax .ax-checklist li{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--ax-raised)}
+.admin-workspace.ax .ax-checklist li.ok svg{color:var(--ax-ok);flex:none;margin-top:2px}
+.admin-workspace.ax .ax-checklist li.missing{background:var(--ax-warn-soft)}
+.admin-workspace.ax .ax-checklist li.missing svg{color:var(--ax-warn);flex:none;margin-top:2px}
+.admin-workspace.ax .ax-checklist strong{display:block;font-size:12.5px}
+.admin-workspace.ax .ax-checklist small{display:block;color:var(--ax-muted);font-size:11.5px;line-height:1.4}
+.admin-workspace.ax .ax-hint{margin:0;color:var(--ax-muted);font-size:12px}
+.admin-workspace.ax .ax-os-line{margin:0;font-size:12.5px}
+.admin-workspace.ax .ax-os-items{margin:0;padding-left:18px;font-size:12px}
+.admin-workspace.ax .ax-os-items small{color:var(--ax-muted)}
+.admin-workspace.ax .ax-timeline{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--ax-border);display:grid;gap:10px}
+.admin-workspace.ax .ax-timeline li{position:relative;display:grid;grid-template-columns:minmax(92px,auto) 1fr;gap:10px;font-size:12px}
+.admin-workspace.ax .ax-timeline li::before{content:"";position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--ax-surface);border:2px solid var(--ax-blue)}
+.admin-workspace.ax .ax-timeline li[data-kind=producao]::before{border-color:var(--ax-ok)}
+.admin-workspace.ax .ax-timeline time{color:var(--ax-muted);font-variant-numeric:tabular-nums}
+.admin-workspace.ax .ax-timeline strong{display:block}
+.admin-workspace.ax .ax-timeline small{color:var(--ax-muted)}

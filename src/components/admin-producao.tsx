@@ -1,7 +1,8 @@
 'use client';
 import {useCallback, useEffect, useState} from 'react';
 import {AlertTriangle, CheckCircle2, ClipboardList, ExternalLink, FileSearch, Plug, RefreshCw, Ruler, Search, ShieldAlert, Type, X} from 'lucide-react';
-import {adminApi, Card, Chips, dateTime, PaperFeed, Pill, PrinterLoader} from './admin-ui';
+import {adminApi, Card, Chips, dateTime, money, PaperFeed, Pill, PrinterLoader} from './admin-ui';
+import {isProductionStatus, PRODUCTION_LABELS, PRODUCTION_STATUSES, type ProductionStatus} from '@/lib/production-status';
 
 // ---------- Tipos das respostas ----------
 export type ProducaoStatus = {
@@ -325,7 +326,10 @@ export function AdminProducao({status, statusLoading, onRefreshStatus, notify}: 
 }
 
 // ---------- OS no pedido ----------
-export type OrderSax = {sax_os: number | null; sax_pedido_id: number | null; sax_status: string | null; sax_synced_at: string | null; sax_error: string | null};
+export type OrderSax = {
+  sax_os: number | null; sax_pedido_id: number | null; sax_status: string | null; sax_synced_at: string | null; sax_error: string | null;
+  production_status?: string | null; production_status_at?: string | null; sax_localizador?: string | null;
+};
 type SaxClient = {codigo: number; nome: string; cpf_cnpj?: string | null; cidade?: string | null; estado?: string | null; bloqueado?: boolean};
 
 /** Bloco do pedido: OS no SAX, status vindo do webhook e o botão "Gerar OS". */
@@ -352,15 +356,19 @@ export function OrderSaxPanel({orderId, status, info, connected, notify, onUpdat
     event.preventDefault();
     try { setClients((await adminApi<{clientes: SaxClient[]}>(`producao/sax-clientes?busca=${encodeURIComponent(busca.trim())}`)).clientes); } catch (e) { notify.onError((e as Error).message); }
   }
-  const blocked = ['draft', 'cancelled'].includes(status);
+  // A OS só sai com o pagamento confirmado (o servidor também confere se os recebimentos cobrem o total).
+  const blocked = !['paid', 'production', 'shipped'].includes(status);
+  const production = isProductionStatus(info?.production_status) ? info.production_status : null;
   return <div className="ax-order-sax">
     <div className="ax-order-sax-head">
       <span className="ax-eyebrow">PRODUÇÃO (SAX)</span>
       {info?.sax_os ? <Pill tone="ok">OS #{info.sax_os}</Pill> : <Pill>Sem OS</Pill>}
-      {info?.sax_status && <Pill tone="info">{info.sax_status}</Pill>}
+      {production && <Pill tone={production === 'CANCELADO' ? 'error' : production === 'ENVIADO' ? 'ok' : 'info'} title={info?.sax_status ?? undefined}>{PRODUCTION_LABELS[production]}</Pill>}
+      {!production && info?.sax_status && <Pill tone="info">{info.sax_status}</Pill>}
+      {info?.sax_localizador && <Pill tone="muted" title="Código de rastreio">Rastreio {info.sax_localizador}</Pill>}
       {info?.sax_error && <Pill tone="error" title={info.sax_error}>Erro no último envio</Pill>}
       <span className="ax-spacer"/>
-      <button type="button" className="aw-button ax-small" disabled={!connected || busy || blocked} title={!connected ? 'Produção não conectada' : blocked ? 'Pedido em rascunho ou cancelado' : undefined} onClick={() => generate()}>{busy ? 'Enviando…' : info?.sax_os ? 'Reenviar OS' : 'Gerar OS'}</button>
+      <button type="button" className="aw-button ax-small" disabled={!connected || busy || blocked} title={!connected ? 'Produção não conectada' : blocked ? 'Aguardando o pagamento integral' : undefined} onClick={() => generate()}>{busy ? 'Enviando…' : info?.sax_os ? 'Reenviar OS' : 'Gerar OS'}</button>
     </div>
     {busy && <PaperFeed label="Gerando OS"/>}
     {info?.sax_error && <p className="ax-inline-error">{info.sax_error}</p>}
@@ -369,5 +377,86 @@ export function OrderSaxPanel({orderId, status, info, connected, notify, onUpdat
       <button className="aw-button aw-secondary ax-small">Buscar</button>
       {clients && <ul className="ax-results">{clients.length ? clients.map(c => <li key={c.codigo}><div><strong>#{c.codigo} · {c.nome}</strong><small>{c.cpf_cnpj ?? ''} {c.cidade ? '· ' + c.cidade + '/' + (c.estado ?? '') : ''}{c.bloqueado ? ' · bloqueado' : ''}</small></div><button type="button" className="aw-button ax-small" disabled={busy || c.bloqueado} onClick={() => generate(c.codigo)}>Gerar OS para este cliente</button></li>) : <li>Nenhum cliente encontrado.</li>}</ul>}
     </form>}
+    <OrderTracking orderId={orderId} info={info} connected={connected} notify={notify} onUpdated={onUpdated}/>
+  </div>;
+}
+
+// ---------- Acompanhamento do pedido ----------
+type Readiness = {key: string; label: string; ok: boolean; detail: string};
+type TimelineEvent = {id: string; kind: 'pedido' | 'producao'; status: string; detail: string | null; localizador: string | null; source: string; created_at: string; user_name?: string | null};
+type Tracking = {
+  readiness: Readiness[]; timeline: TimelineEvent[];
+  os: null | {os: number; pedido_id: number | null; cliente_codigo: number; cliente_nome: string | null; contrato: string | null; status: number | null; status_descricao: string | null; situacao: string | null; data_cadastro: string | null; previsao_entrega: string | null; total_geral: string | null};
+  produtos: {codigo: number; descricao: string | null; quantidade: number; unitario: string | null; total: string | null; op: string | null}[];
+};
+const SOURCE_NAMES: Record<string, string> = {cliente: 'Cliente', pagamento: 'Pagamento', admin: 'Equipe', producao: 'Produção', sistema: 'Sistema'};
+const SITE_STATUS_NAMES: Record<string, string> = {draft: 'Pedido criado', awaiting_payment: 'Aguardando pagamento', receipt: 'Recebimento', paid: 'Pagamento confirmado', production: 'Aprovado para produção', shipped: 'Enviado', cancelled: 'Cancelado'};
+const eventTitle = (event: TimelineEvent) => event.kind === 'producao' && isProductionStatus(event.status) ? PRODUCTION_LABELS[event.status] : SITE_STATUS_NAMES[event.status] ?? event.status;
+
+/**
+ * Conferência dos dados para a produção, OS guardada, linha do tempo e a situação do pedido na produção,
+ * que a equipe pode alterar (com código de rastreio e observação). Carrega só quando aberto.
+ */
+function OrderTracking({orderId, info, connected, notify, onUpdated}: {orderId: string; info: OrderSax | undefined; connected: boolean; notify: Notify; onUpdated: () => void}) {
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<Tracking | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const current = isProductionStatus(info?.production_status) ? info.production_status : '';
+  const [form, setForm] = useState<{status: ProductionStatus | ''; localizador: string; note: string}>({status: current, localizador: info?.sax_localizador ?? '', note: ''});
+  const load = useCallback(async () => {
+    setError('');
+    try { setData(await adminApi<Tracking>(`producao/pedidos/${orderId}`)); } catch (e) { setError((e as Error).message); }
+  }, [orderId]);
+  // Abre: carrega. Depois de "Gerar OS" ou de um aviso da produção (o bloco do pedido muda), recarrega.
+  const version = `${info?.sax_os ?? ''}|${info?.production_status ?? ''}|${info?.sax_synced_at ?? ''}|${info?.sax_localizador ?? ''}`;
+  useEffect(() => { if (open) void load(); }, [open, version, load]);
+  useEffect(() => { setForm(f => ({...f, status: current, localizador: info?.sax_localizador ?? f.localizador})); }, [current, info?.sax_localizador]);
+  async function patch(body: Record<string, unknown>, message: string) {
+    setBusy(true);
+    try {
+      await adminApi(`producao/pedidos/${orderId}`, {method: 'PATCH', body: JSON.stringify(body)});
+      notify.onNotice(message);
+      if (body.action === 'situacao') setForm(f => ({...f, note: ''}));
+      await load(); onUpdated();
+    } catch (e) { notify.onError((e as Error).message); }
+    finally { setBusy(false); }
+  }
+  if (!open) return <button type="button" className="aw-button aw-secondary ax-small" onClick={() => setOpen(true)}>Ver acompanhamento</button>;
+  if (error && !data) return <div className="ax-tracking"><p className="ax-inline-error">{error}</p><button type="button" className="aw-button aw-secondary ax-small" onClick={() => void load()}>Tentar de novo</button></div>;
+  if (!data) return <PrinterLoader compact label="Carregando o acompanhamento…"/>;
+  const missing = data.readiness.filter(r => !r.ok);
+  return <div className="ax-tracking">
+    <span className="ax-eyebrow">DADOS PARA A PRODUÇÃO</span>
+    <ul className="ax-checklist">{data.readiness.map(r => <li key={r.key} className={r.ok ? 'ok' : 'missing'}>
+      {r.ok ? <CheckCircle2 size={15} aria-hidden="true"/> : <AlertTriangle size={15} aria-hidden="true"/>}
+      <div><strong>{r.label}</strong><small>{r.detail}</small></div>
+    </li>)}</ul>
+    {missing.length > 0 && <p className="ax-hint">{missing.length === 1 ? 'Falta 1 item' : `Faltam ${missing.length} itens`} antes de mandar o pedido à produção.</p>}
+
+    {data.os && <>
+      <span className="ax-eyebrow">ORDEM DE SERVIÇO</span>
+      <p className="ax-os-line"><strong>OS {data.os.os}</strong>{data.os.pedido_id ? ` · pedido ${data.os.pedido_id}` : ''} · cliente #{data.os.cliente_codigo}{data.os.cliente_nome ? ' ' + data.os.cliente_nome : ''}{data.os.status_descricao ? ' · ' + data.os.status_descricao : ''}{data.os.previsao_entrega ? ' · previsão ' + new Date(data.os.previsao_entrega).toLocaleDateString('pt-BR', {timeZone: 'UTC'}) : ''}{data.os.total_geral ? ' · ' + money(Math.round(Number(data.os.total_geral) * 100)) : ''}</p>
+      {data.produtos.length > 0 && <ul className="ax-os-items">{data.produtos.map((p, i) => <li key={i}>{p.quantidade}× {p.descricao ?? `código ${p.codigo}`} <small>#{p.codigo}{p.op ? ` · OP ${p.op}` : ''}</small></li>)}</ul>}
+      <button type="button" className="aw-button aw-secondary ax-small" disabled={busy || !connected} title={connected ? undefined : 'Produção não conectada'} onClick={() => patch({action: 'atualizar'}, 'Situação da OS atualizada.')}><RefreshCw size={13}/> Atualizar pela OS</button>
+    </>}
+
+    <span className="ax-eyebrow">SITUAÇÃO NA PRODUÇÃO</span>
+    {error && <p className="ax-inline-error">{error}</p>}
+    <form className="ax-inline-form" onSubmit={e => { e.preventDefault(); if (!form.status) return; void patch({action: 'situacao', status: form.status, localizador: form.localizador.trim(), note: form.note}, 'Situação do pedido salva.'); }}>
+      <label>Situação<select value={form.status} required onChange={e => setForm(f => ({...f, status: e.target.value as ProductionStatus}))}>
+        <option value="" disabled>Escolha…</option>
+        {PRODUCTION_STATUSES.map(s => <option key={s} value={s}>{PRODUCTION_LABELS[s]}</option>)}
+      </select></label>
+      <label>Código de rastreio<input value={form.localizador} maxLength={80} placeholder="AA123456789BR" title="Deixe em branco para apagar o código salvo" onChange={e => setForm(f => ({...f, localizador: e.target.value}))}/></label>
+      <label className="grow">Observação (aparece na linha do tempo)<input value={form.note} maxLength={300} onChange={e => setForm(f => ({...f, note: e.target.value}))}/></label>
+      <button className="aw-button ax-small" disabled={busy || !form.status}>{busy ? 'Salvando…' : 'Salvar situação'}</button>
+    </form>
+
+    <span className="ax-eyebrow">LINHA DO TEMPO</span>
+    {data.timeline.length ? <ol className="ax-timeline">{data.timeline.map(event => <li key={event.id} data-kind={event.kind}>
+      <time>{dateTime(event.created_at)}</time>
+      <div><strong>{eventTitle(event)}</strong><small>{[event.detail, event.localizador ? 'Rastreio ' + event.localizador : '', SOURCE_NAMES[event.source] + (event.user_name ? ` (${event.user_name})` : '')].filter(Boolean).join(' · ')}</small></div>
+    </li>)}</ol> : <p className="ax-hint">Nenhum passo registrado ainda.</p>}
   </div>;
 }

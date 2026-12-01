@@ -2,6 +2,9 @@ import {getDatabase} from '@/lib/server/db';
 import {AdminError, adminError, adminResponse, readAdminBody, requireAdmin} from '@/lib/server/admin-access';
 import type {LayoutProject} from '@/lib/layout-projects';
 import {expectedPrintFiles} from '@/lib/order-rules';
+import {recordOrderEvent} from '@/lib/server/order-events';
+
+const EVENT_DETAIL: Record<string, string> = {production: 'Aprovado para produção pela equipe', shipped: 'Marcado como enviado pela equipe', cancelled: 'Cancelado pela equipe'};
 import type {Configuration,Product} from '@/lib/products';
 export async function PATCH(request: Request) {
   try {
@@ -28,6 +31,7 @@ export async function PATCH(request: Request) {
         if (receipts.rowCount) throw new AdminError('Há recebimentos vinculados. O estorno precisa ser tratado antes de cancelar.',409);
       }
       await client.query('UPDATE zangraf_orders SET status=$1,updated_at=now() WHERE id=$2',[body.status,body.id]);
+      await recordOrderEvent(client,{orderId:body.id,kind:'pedido',status:body.status,source:'admin',userId:session.user.id,detail:EVENT_DETAIL[body.status]});
       await client.query('INSERT INTO zangraf_admin_audit(user_id,action,target_id) VALUES($1,$2,$3)',[session.user.id,'order-'+body.status,body.id]);
       await client.query('COMMIT');
     } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
