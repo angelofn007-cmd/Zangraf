@@ -9,7 +9,7 @@ export async function GET(request:Request,context:{params:Promise<{id:string}>})
   if(!/^[a-f0-9-]{36}$/i.test(id))throw new AdminError('Arquivo não encontrado.',404);
   const preview=new URL(request.url).searchParams.get('previa')==='1';
   const result=await getDatabase().query(`SELECT f.pathname,f.filename,o.status,o.total_cents,
-   COALESCE((SELECT SUM(amount_cents) FROM zangraf_receipts WHERE order_id=o.id),0)::text AS received
+   CAST(COALESCE((SELECT SUM(amount_cents) FROM zangraf_receipts WHERE order_id=o.id),0) AS CHAR) AS received
    FROM zangraf_order_files f JOIN zangraf_orders o ON o.id=f.order_id WHERE f.id=$1 AND f.verified`,[id]);
   const file=result.rows[0];
   if(!file)throw new AdminError('Arquivo não encontrado.',404);

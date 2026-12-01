@@ -11,9 +11,9 @@ const USER_BUDGET_BYTES = 450 * 1024 * 1024;
  * dos últimos 60 dias. Arquivos conferidos contam pelo tamanho real; os não conferidos só contam
  * enquanto o envio pode acontecer (já chegou ou a reserva ainda vale).
  */
-const USED_SQL = `SELECT COALESCE(sum(CASE WHEN f.verified THEN f.size_bytes ELSE f.max_bytes END),0)::text AS bytes
+const USED_SQL = `SELECT COALESCE(sum(CASE WHEN f.verified THEN f.size_bytes ELSE f.max_bytes END),0) AS bytes
   FROM zangraf_order_files f JOIN zangraf_orders o ON o.id=f.order_id
-  WHERE o.status IN ('draft','awaiting_payment','paid','production') AND o.created_at > now() - interval '60 days'
+  WHERE o.status IN ('draft','awaiting_payment','paid','production') AND o.created_at > now() - INTERVAL 60 DAY
   AND (f.verified OR f.uploaded OR f.token_expires_at > now()) AND f.id <> $1`;
 
 export async function POST(request: Request) {
@@ -31,8 +31,8 @@ export async function POST(request: Request) {
         const client = await getDatabase().connect();
         try {
           await client.query('BEGIN');
-          await client.query("SELECT pg_advisory_xact_lock(hashtext('zangraf-file-budget'))");
-          const found = await client.query('SELECT f.*,o.status FROM zangraf_order_files f JOIN zangraf_orders o ON o.id=f.order_id WHERE f.id::text=$1 AND o.user_id=$2 FOR UPDATE OF f,o', [payload.fileId, session.user.id]);
+          await client.query("SELECT GET_LOCK('zangraf-file-budget',10)");
+          const found = await client.query('SELECT f.*,o.status FROM zangraf_order_files f JOIN zangraf_orders o ON o.id=f.order_id WHERE f.id=$1 AND o.user_id=$2 FOR UPDATE OF f,o', [payload.fileId, session.user.id]);
           const file = found.rows[0];
           if (!file || file.pathname !== pathname) throw new RequestError('Arquivo não autorizado.', 404);
           if (file.status !== 'draft' || file.verified) throw new RequestError('Este arquivo já foi enviado ou o pedido está fechado.', 409);
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       // The SDK authenticates this callback before invoking it.
       onUploadCompleted: async ({blob, tokenPayload}) => {
         if (!tokenPayload) return;
-        await getDatabase().query('UPDATE zangraf_order_files SET uploaded=true WHERE id::text=$1 AND pathname=$2', [tokenPayload, blob.pathname]);
+        await getDatabase().query('UPDATE zangraf_order_files SET uploaded=true WHERE id=$1 AND pathname=$2', [tokenPayload, blob.pathname]);
       },
     });
     return jsonPrivate(result);

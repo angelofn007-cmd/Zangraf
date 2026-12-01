@@ -37,7 +37,7 @@ async function withLog<T>(action: string, target: string | null, run: () => Prom
 }
 
 export async function recentLog(limit = 60) {
-  const result = await getDatabase().query('SELECT id::text,at,action,target,ok,status,message FROM zangraf_sax_log ORDER BY at DESC LIMIT $1', [Math.min(Math.max(limit, 1), 200)]);
+  const result = await getDatabase().query('SELECT CAST(id AS CHAR) AS id,at,action,target,ok,status,message FROM zangraf_sax_log ORDER BY at DESC LIMIT $1', [Math.min(Math.max(limit, 1), 200)]);
   return result.rows;
 }
 
@@ -49,8 +49,8 @@ export type SiteCustomer = {
 };
 
 async function profilesTableExists() {
-  const result = await getDatabase().query("SELECT to_regclass('public.zangraf_customer_profiles') IS NOT NULL AS ok");
-  return result.rows[0]?.ok === true;
+  const result = await getDatabase().query("SELECT count(*) AS n FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='zangraf_customer_profiles'");
+  return Number(result.rows[0]?.n) > 0;
 }
 
 /**
@@ -66,19 +66,19 @@ export async function listSiteCustomers({tier = 'todos', search = '', limit = 50
   const hasProfiles = await profilesTableExists();
   if (!hasProfiles) {
     if (tier === 'certificado') return {customers: [], total: 0, profiles: false};
-    const where = `($1 = '' OR strpos(lower(u.name),lower($1)) > 0 OR strpos(lower(u.email),lower($1)) > 0)`;
+    const where = `($1 = '' OR INSTR(u.name,$1) > 0 OR INSTR(u.email,$1) > 0)`;
     const [rows, count] = await Promise.all([
-      db.query(`SELECT u.id,u.name,u.email,u."createdAt" AS created_at FROM "user" u WHERE ${where} ORDER BY u."createdAt" DESC LIMIT $2 OFFSET $3`, [q, limit, offset]),
-      db.query(`SELECT count(*)::int AS total FROM "user" u WHERE ${where}`, [q]),
+      db.query(`SELECT u.id,u.name,u.email,u.createdAt AS created_at FROM \`user\` u WHERE ${where} ORDER BY u.createdAt DESC LIMIT $2 OFFSET $3`, [q, limit, offset]),
+      db.query(`SELECT count(*) AS total FROM \`user\` u WHERE ${where}`, [q]),
     ]);
     return {customers: rows.rows.map(row => ({...row, kind: null, document_masked: '', city: null, state: null, certified: false, sax_client_id: null, sax_synced_at: null, sax_error: null})) as SiteCustomer[], total: count.rows[0].total as number, profiles: false};
   }
   const where = `($1 = 'todos' OR ($1 = 'certificado' AND p.certified_at IS NOT NULL) OR ($1 = 'primario' AND p.certified_at IS NULL))
-    AND ($2 = '' OR strpos(lower(u.name),lower($2)) > 0 OR strpos(lower(u.email),lower($2)) > 0 OR ($3 <> '' AND strpos(coalesce(p.document,''),$3) > 0))`;
+    AND ($2 = '' OR INSTR(u.name,$2) > 0 OR INSTR(u.email,$2) > 0 OR ($3 <> '' AND INSTR(coalesce(p.document,''),$3) > 0))`;
   const [rows, count] = await Promise.all([
-    db.query(`SELECT u.id,u.name,u.email,u."createdAt" AS created_at,p.kind,p.document,p.city,p.state,p.certified_at,p.sax_client_id,p.sax_synced_at,p.sax_error
-      FROM "user" u LEFT JOIN zangraf_customer_profiles p ON p.user_id=u.id WHERE ${where} ORDER BY u."createdAt" DESC LIMIT $4 OFFSET $5`, [tier, q, digits.length >= 3 ? digits : '', limit, offset]),
-    db.query(`SELECT count(*)::int AS total FROM "user" u LEFT JOIN zangraf_customer_profiles p ON p.user_id=u.id WHERE ${where}`, [tier, q, digits.length >= 3 ? digits : '']),
+    db.query(`SELECT u.id,u.name,u.email,u.createdAt AS created_at,p.kind,p.document,p.city,p.state,p.certified_at,p.sax_client_id,p.sax_synced_at,p.sax_error
+      FROM \`user\` u LEFT JOIN zangraf_customer_profiles p ON p.user_id=u.id WHERE ${where} ORDER BY u.createdAt DESC LIMIT $4 OFFSET $5`, [tier, q, digits.length >= 3 ? digits : '', limit, offset]),
+    db.query(`SELECT count(*) AS total FROM \`user\` u LEFT JOIN zangraf_customer_profiles p ON p.user_id=u.id WHERE ${where}`, [tier, q, digits.length >= 3 ? digits : '']),
   ]);
   return {
     customers: rows.rows.map(row => ({
@@ -92,7 +92,7 @@ export async function listSiteCustomers({tier = 'todos', search = '', limit = 50
 
 async function loadProfile(userId: string): Promise<CustomerProfile | null> {
   if (!await profilesTableExists()) return null;
-  const result = await getDatabase().query('SELECT * FROM zangraf_customer_profiles WHERE user_id=$1', [userId]);
+  const result = await getDatabase().query<CustomerProfile>('SELECT * FROM zangraf_customer_profiles WHERE user_id=$1', [userId]);
   return result.rows[0] ?? null;
 }
 
@@ -161,14 +161,16 @@ export async function saveProductMap(input: Record<string, unknown>): Promise<Pr
   const capa = code(input.capaCodigo, 'a capa', false);
   const estojo = code(input.estojoCodigo, 'o estojo', false);
   const modo = input.laminaQuantidade === 'por_album' ? 'por_album' : 'por_lamina';
-  const result = await getDatabase().query(`INSERT INTO zangraf_sax_product_map(site_product_id,lamina_codigo,capa_codigo,estojo_codigo,lamina_quantidade,snapshot,checked_at,updated_at)
-    VALUES($1,$2,$3,$4,$5,NULL,NULL,now())
-    ON CONFLICT(site_product_id) DO UPDATE SET lamina_codigo=EXCLUDED.lamina_codigo,capa_codigo=EXCLUDED.capa_codigo,estojo_codigo=EXCLUDED.estojo_codigo,
-      lamina_quantidade=EXCLUDED.lamina_quantidade,
-      snapshot=CASE WHEN zangraf_sax_product_map.lamina_codigo=EXCLUDED.lamina_codigo AND zangraf_sax_product_map.capa_codigo IS NOT DISTINCT FROM EXCLUDED.capa_codigo AND zangraf_sax_product_map.estojo_codigo IS NOT DISTINCT FROM EXCLUDED.estojo_codigo THEN zangraf_sax_product_map.snapshot END,
-      checked_at=CASE WHEN zangraf_sax_product_map.lamina_codigo=EXCLUDED.lamina_codigo AND zangraf_sax_product_map.capa_codigo IS NOT DISTINCT FROM EXCLUDED.capa_codigo AND zangraf_sax_product_map.estojo_codigo IS NOT DISTINCT FROM EXCLUDED.estojo_codigo THEN zangraf_sax_product_map.checked_at END,
-      updated_at=now()
-    RETURNING *`, [id, lamina, capa, estojo, modo]);
+  const db = getDatabase();
+  // snapshot/checked_at primeiro: no MySQL cada SET já enxerga os valores atualizados antes dele.
+  await db.query(`INSERT INTO zangraf_sax_product_map(site_product_id,lamina_codigo,capa_codigo,estojo_codigo,lamina_quantidade,snapshot,checked_at,updated_at)
+    VALUES($1,$2,$3,$4,$5,NULL,NULL,now(3)) AS novo
+    ON DUPLICATE KEY UPDATE
+      snapshot=CASE WHEN zangraf_sax_product_map.lamina_codigo=novo.lamina_codigo AND zangraf_sax_product_map.capa_codigo <=> novo.capa_codigo AND zangraf_sax_product_map.estojo_codigo <=> novo.estojo_codigo THEN zangraf_sax_product_map.snapshot END,
+      checked_at=CASE WHEN zangraf_sax_product_map.lamina_codigo=novo.lamina_codigo AND zangraf_sax_product_map.capa_codigo <=> novo.capa_codigo AND zangraf_sax_product_map.estojo_codigo <=> novo.estojo_codigo THEN zangraf_sax_product_map.checked_at END,
+      lamina_codigo=novo.lamina_codigo,capa_codigo=novo.capa_codigo,estojo_codigo=novo.estojo_codigo,
+      lamina_quantidade=novo.lamina_quantidade,updated_at=now(3)`, [id, lamina, capa, estojo, modo]);
+  const result = await db.query('SELECT * FROM zangraf_sax_product_map WHERE site_product_id=$1', [id]);
   await logSax('mapa.salvar', id, true, null, `Lâmina ${lamina}${capa ? ', capa ' + capa : ''}${estojo ? ', estojo ' + estojo : ''}`);
   return rowToMap(result.rows[0]);
 }
@@ -205,7 +207,8 @@ export async function checkProductMap(siteProductId: string): Promise<ProductMap
       capaCombina: capa && lamina?.encadernacoes ? lamina.encadernacoes.some(e => e.codigo === capa.codigo) : null,
     };
   }, s => [s.checks?.lamina?.ok === false ? 'Lâmina ⚠' : 'Lâmina ✓', s.checks?.capa ? (s.checks.capa.ok ? 'Capa ✓' : 'Capa ⚠') : ''].filter(Boolean).join(' · '));
-  const result = await db.query('UPDATE zangraf_sax_product_map SET snapshot=$2,checked_at=now() WHERE site_product_id=$1 RETURNING *', [siteProductId, JSON.stringify(snapshot)]);
+  await db.query('UPDATE zangraf_sax_product_map SET snapshot=$2,checked_at=now(3) WHERE site_product_id=$1', [siteProductId, JSON.stringify(snapshot)]);
+  const result = await db.query('SELECT * FROM zangraf_sax_product_map WHERE site_product_id=$1', [siteProductId]);
   return rowToMap(result.rows[0]);
 }
 
@@ -266,7 +269,7 @@ export async function recordWebhook(raw: unknown, payload: WebhookPayload | null
   if (!payload) return 0;
   const os = osNumber(payload.os);
   const result = await db.query(
-    'UPDATE zangraf_orders SET sax_status=$3,sax_pedido_id=COALESCE(sax_pedido_id,$2),sax_synced_at=now() WHERE ($1::int IS NOT NULL AND sax_os=$1) OR sax_pedido_id=$2',
+    'UPDATE zangraf_orders SET sax_status=$3,sax_pedido_id=COALESCE(sax_pedido_id,$2),sax_synced_at=now() WHERE ($1 IS NOT NULL AND sax_os=$1) OR sax_pedido_id=$2',
     [os, Math.trunc(payload.pedido_id), payload.situacao],
   );
   await logSax('webhook', os ? `OS ${os}` : `pedido ${payload.pedido_id}`, true, 200, `${payload.situacao}${result.rowCount ? '' : ' (nenhum pedido do site correspondente)'}`);

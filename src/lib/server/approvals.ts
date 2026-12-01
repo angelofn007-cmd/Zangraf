@@ -16,7 +16,7 @@ const blobPaths=(pages:StoredPage[])=>pages.map(p=>p.pathname).filter((p):p is s
 /** Prévias publicadas e as da versão pendente. */
 const allBlobPaths=(row:Pick<ShareRow,'pages'|'pending'>)=>[...blobPaths(row.pages||[]),...blobPaths(row.pending?.pages||[])];
 /** Bytes guardados (publicados + pendentes) de links ainda válidos. */
-const USED_BYTES_SQL="COALESCE(sum(bytes+COALESCE((pending->>'bytes')::bigint,0)),0)::text AS bytes FROM zangraf_album_shares WHERE expires_at>now()";
+const USED_BYTES_SQL="COALESCE(sum(bytes+COALESCE(CAST(pending->>'$.bytes' AS SIGNED),0)),0) AS bytes FROM zangraf_album_shares WHERE expires_at>now()";
 async function removeBlobs(paths:string[]){if(paths.length)await del(paths).catch(()=>undefined);}
 
 function toPublic(row:ShareRow,comments:ApprovalComment[]):PublicApproval{
@@ -30,7 +30,11 @@ async function commentsOf(shareId:string):Promise<ApprovalComment[]>{
 
 /** Apaga links vencidos e as prévias deles. Chamado de vez em quando, ao criar versões. */
 export async function purgeExpiredApprovals(){
- const expired=await getDatabase().query<ShareRow>('DELETE FROM zangraf_album_shares WHERE id IN (SELECT id FROM zangraf_album_shares WHERE expires_at<now() LIMIT 20) RETURNING pages,pending');
+ const db=getDatabase();
+ const expired=await db.query<ShareRow>('SELECT id,pages,pending FROM zangraf_album_shares WHERE expires_at<now() LIMIT 20');
+ if(!expired.rowCount)return;
+ const ids=expired.rows.map(r=>r.id);
+ await db.query(`DELETE FROM zangraf_album_shares WHERE id IN (${ids.map((_,i)=>'$'+(i+1)).join(',')}) AND expires_at<now()`,ids);
  await removeBlobs(expired.rows.flatMap(allBlobPaths));
 }
 
@@ -61,12 +65,15 @@ export async function startApprovalVersion(userId:string,body:Record<string,unkn
    if(current.status==='uploading')old.push(...blobPaths(current.pages));
    version=current.status==='uploading'?current.version:current.version+1;
    const pending:PendingVersion={version,albumName,pages:stored,bytes:0};
-   row=(await client.query<ShareRow>(`UPDATE zangraf_album_shares SET pending=$2,${current.status==='uploading'?"pages='[]',bytes=0,":''}expires_at=$3,updated_at=now() WHERE id=$1 RETURNING *`,[current.id,JSON.stringify(pending),expiresAt()])).rows[0];
+   await client.query(`UPDATE zangraf_album_shares SET pending=$2,${current.status==='uploading'?"pages='[]',bytes=0,":''}expires_at=$3,updated_at=now() WHERE id=$1`,[current.id,JSON.stringify(pending),expiresAt()]);
+   row=(await client.query<ShareRow>('SELECT * FROM zangraf_album_shares WHERE id=$1',[current.id])).rows[0];
   }else{
    if(current){old=allBlobPaths(current);await client.query('DELETE FROM zangraf_album_shares WHERE id=$1',[current.id]);}
    version=1;
    const pending:PendingVersion={version,albumName,pages:stored,bytes:0};
-   row=(await client.query<ShareRow>("INSERT INTO zangraf_album_shares(id,token,user_id,project_id,album_name,pages,pending,expires_at) VALUES($1,$2,$3,$4,$5,'[]',$6,$7) RETURNING *",[randomUUID(),randomBytes(24).toString('base64url'),userId,projectId,albumName,JSON.stringify(pending),expiresAt()])).rows[0];
+   const id=randomUUID();
+   await client.query("INSERT INTO zangraf_album_shares(id,token,user_id,project_id,album_name,pages,pending,expires_at) VALUES($1,$2,$3,$4,$5,'[]',$6,$7)",[id,randomBytes(24).toString('base64url'),userId,projectId,albumName,JSON.stringify(pending),expiresAt()]);
+   row=(await client.query<ShareRow>('SELECT * FROM zangraf_album_shares WHERE id=$1',[id])).rows[0];
   }
   await client.query('COMMIT');
  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
@@ -82,8 +89,8 @@ export async function uploadApprovalPage(userId:string,shareId:string,position:n
  const client=await getDatabase().connect();let replaced:string|null=null;let pathname='';
  try{
   await client.query('BEGIN');
-  await client.query("SELECT pg_advisory_xact_lock(hashtext('zangraf-approval-budget'))");
-  const found=await client.query<ShareRow>("SELECT * FROM zangraf_album_shares WHERE id::text=$1 AND user_id=$2 AND pending IS NOT NULL AND expires_at>now() FOR UPDATE",[shareId,userId]);
+  await client.query("SELECT GET_LOCK('zangraf-approval-budget',10)");
+  const found=await client.query<ShareRow>("SELECT * FROM zangraf_album_shares WHERE id=$1 AND user_id=$2 AND pending IS NOT NULL AND expires_at>now() FOR UPDATE",[shareId,userId]);
   const row=found.rows[0];const pending=row?.pending;
   if(!row||!pending||!Number.isInteger(position)||position<0||position>=pending.pages.length)throw new AdminError('Envio de prévia não autorizado.',404);
   const previous=pending.pages[position].size;
@@ -106,7 +113,7 @@ export async function publishApproval(userId:string,shareId:string){
  const client=await getDatabase().connect();let old:string[]=[];
  try{
   await client.query('BEGIN');
-  const found=await client.query<ShareRow>("SELECT * FROM zangraf_album_shares WHERE id::text=$1 AND user_id=$2 FOR UPDATE",[shareId,userId]);
+  const found=await client.query<ShareRow>("SELECT * FROM zangraf_album_shares WHERE id=$1 AND user_id=$2 FOR UPDATE",[shareId,userId]);
   const row=found.rows[0];if(!row)throw new AdminError('Aprovação não encontrada.',404);
   const pending=row.pending;
   if(!pending){
@@ -165,7 +172,7 @@ export async function clientAction(token:string,body:Record<string,unknown>):Pro
    const photos=row.pages.find(p=>p.index===body.page)?.photos?.length||0;
    const photo=Number.isInteger(body.photo)&&Number(body.photo)>=1&&Number(body.photo)<=photos?encodePhoto(body.photo):'';
    const text=like?('@like '+note).trim():(photo||encodePin(body.pin))+note;
-   const count=await client.query('SELECT count(*)::int AS n FROM zangraf_album_comments WHERE share_id=$1',[row.id]);
+   const count=await client.query('SELECT count(*) AS n FROM zangraf_album_comments WHERE share_id=$1',[row.id]);
    if(count.rows[0].n>=MAX_COMMENTS)throw new AdminError('Este álbum já recebeu o máximo de comentários. Fale direto com o fotógrafo.',429);
    await client.query('INSERT INTO zangraf_album_comments(id,share_id,version,page,author,body) VALUES($1,$2,$3,$4,$5,$6)',[randomUUID(),row.id,row.version,body.page,author,text]);
    const next=like?row.status:statusAfterComment(row.status);
@@ -178,6 +185,9 @@ export async function clientAction(token:string,body:Record<string,unknown>):Pro
 
 /** O fotógrafo encerra o link antes do prazo. */
 export async function deleteApproval(userId:string,shareId:string){
- const removed=await getDatabase().query<ShareRow>('DELETE FROM zangraf_album_shares WHERE id::text=$1 AND user_id=$2 RETURNING pages,pending',[shareId,userId]);
+ const db=getDatabase();
+ const removed=await db.query<ShareRow>('SELECT pages,pending FROM zangraf_album_shares WHERE id=$1 AND user_id=$2',[shareId,userId]);
+ if(!removed.rowCount)return;
+ await db.query('DELETE FROM zangraf_album_shares WHERE id=$1 AND user_id=$2',[shareId,userId]);
  await removeBlobs(removed.rows.flatMap(allBlobPaths));
 }

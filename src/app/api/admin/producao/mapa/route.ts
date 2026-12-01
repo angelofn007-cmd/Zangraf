@@ -9,7 +9,7 @@ export async function GET() {
   try {
     await requireAdmin();
     const [products, maps, models] = await Promise.all([
-      getDatabase().query("SELECT id,data->>'name' AS name,data->>'kind' AS kind,data->'printSizes'->0->>'label' AS size,active FROM zangraf_products ORDER BY data->>'name'"),
+      getDatabase().query("SELECT id,data->>'$.name' AS name,data->>'$.kind' AS kind,data->>'$.printSizes[0].label' AS size,active FROM zangraf_products ORDER BY data->>'$.name'"),
       listProductMaps().catch(() => []),
       getPrintModels().catch(() => []),
     ]);

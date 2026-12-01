@@ -1,50 +1,60 @@
 import {readdir, readFile} from 'node:fs/promises';
 
 /**
- * Aplica as migrações de database/*.sql uma única vez cada, em ordem, registrando em zangraf_migrations.
- * Cada arquivo roda numa transação junto com o seu registro: se falhar, nada dele fica aplicado.
+ * Aplica as migrações de database/mysql/*.sql uma única vez cada, em ordem, registrando em zangraf_migrations.
  *
- * Bancos que já existiam antes desta tabela (produção) tiveram 001–015 executados pelas publicações
- * anteriores: na primeira execução, se as tabelas principais já existem, esses arquivos são só marcados.
+ * No MySQL, CREATE/ALTER confirmam a transação sozinhos: um arquivo não volta atrás pela metade.
+ * Por isso cada arquivo precisa poder rodar de novo sem estragar nada (CREATE TABLE IF NOT EXISTS,
+ * INSERT ... ON DUPLICATE KEY UPDATE). Só é registrado depois que todas as instruções dele passam.
  */
-export const BASELINE_LAST = 15;
-const DIRECTORY = new URL('../database/', import.meta.url);
-
-/** BEGIN;/COMMIT; soltos nos arquivos antigos: a transação agora é aberta aqui. */
-export function stripTransaction(sql) {
-  return sql.replace(/^\s*(BEGIN|COMMIT)\s*;\s*$/gim, '');
-}
+const DIRECTORY = new URL('../database/mysql/', import.meta.url);
 
 export async function migrationFiles() {
   return (await readdir(DIRECTORY)).filter(name => /^\d+.*\.sql$/.test(name)).sort();
 }
 
-/** `client`: conexão pg única (não um pool). `log`: função para mensagens de progresso. */
-export async function applyMigrations(client, log = console.log) {
-  await client.query('CREATE TABLE IF NOT EXISTS zangraf_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
-  const files = await migrationFiles();
-  const applied = new Set((await client.query('SELECT name FROM zangraf_migrations')).rows.map(row => row.name));
-  if (!applied.size) {
-    const existing = await client.query("SELECT to_regclass('public.zangraf_products') IS NOT NULL AS ready");
-    if (existing.rows[0].ready) {
-      const baseline = files.filter(name => Number.parseInt(name, 10) <= BASELINE_LAST);
-      for (const name of baseline) await client.query('INSERT INTO zangraf_migrations(name) VALUES($1) ON CONFLICT DO NOTHING', [name]);
-      baseline.forEach(name => applied.add(name));
-      log(`Banco existente: ${baseline.length} migrações anteriores marcadas como aplicadas.`);
+/** Separa o arquivo em instruções pelo ";" fora de aspas e de comentários "--". */
+export function splitStatements(sql) {
+  const statements = [];
+  let current = '';
+  let quote = null;
+  for (let i = 0; i < sql.length; i++) {
+    const ch = sql[i];
+    if (quote) {
+      current += ch;
+      if (ch === '\\' && quote !== '`') { current += sql[++i] ?? ''; continue; }
+      if (ch === quote) {
+        if (sql[i + 1] === quote) { current += sql[++i]; continue; }
+        quote = null;
+      }
+      continue;
     }
+    if (ch === '-' && sql[i + 1] === '-') {
+      const end = sql.indexOf('\n', i);
+      i = end === -1 ? sql.length : end;
+      current += '\n';
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === '`') { quote = ch; current += ch; continue; }
+    if (ch === ';') {
+      if (current.trim()) statements.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += ch;
   }
-  for (const name of files) {
+  if (current.trim()) statements.push(current.trim());
+  return statements;
+}
+
+/** `client`: conexão única com query(sql, params). `log`: função para mensagens de progresso. */
+export async function applyMigrations(client, log = console.log) {
+  await client.query('CREATE TABLE IF NOT EXISTS zangraf_migrations (name VARCHAR(200) PRIMARY KEY, applied_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) ENGINE=InnoDB');
+  const applied = new Set((await client.query('SELECT name FROM zangraf_migrations')).rows.map(row => row.name));
+  for (const name of await migrationFiles()) {
     if (applied.has(name)) continue;
-    const sql = stripTransaction(await readFile(new URL(name, DIRECTORY), 'utf8'));
-    await client.query('BEGIN');
-    try {
-      await client.query(sql);
-      await client.query('INSERT INTO zangraf_migrations(name) VALUES($1)', [name]);
-      await client.query('COMMIT');
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    }
+    for (const statement of splitStatements(await readFile(new URL(name, DIRECTORY), 'utf8'))) await client.query(statement);
+    await client.query('INSERT INTO zangraf_migrations(name) VALUES($1)', [name]);
     log('Migração aplicada: ' + name);
   }
 }

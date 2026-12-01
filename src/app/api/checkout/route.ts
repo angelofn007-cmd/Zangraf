@@ -47,10 +47,10 @@ export async function POST(request:Request){
   const fingerprint=createHash('sha256').update(JSON.stringify({items:body.items,phone:body.phone,notes:body.notes,...(delivery?{delivery}:{}),...(paymentMethod?{paymentMethod}:{})})).digest('hex');
   const client=await getDatabase().connect();
   try{
-   await client.query('BEGIN');await client.query('SELECT pg_advisory_xact_lock(hashtext($1))',[session.user.id]);
+   await client.query('BEGIN');await client.query("SELECT GET_LOCK(CONCAT('zangraf-order:',$1),10)",[session.user.id]);
    const existing=await client.query('SELECT id,status,shipping_address FROM zangraf_orders WHERE user_id=$1 AND request_key=$2',[session.user.id,body.requestKey]);
    if(existing.rowCount){if(existing.rows[0].shipping_address?.requestFingerprint!==fingerprint)throw new RequestError('Este pedido foi alterado. Volte à revisão para iniciar um novo envio.',409);const files=await client.query('SELECT id,item_key,filename,pathname,verified,width_px,height_px,dpi FROM zangraf_order_files WHERE order_id=$1 ORDER BY item_key,filename',[existing.rows[0].id]);await client.query('COMMIT');return jsonPrivate({orderId:existing.rows[0].id,status:existing.rows[0].status,files:files.rows});}
-   const recent=await client.query("SELECT count(*)::int AS count FROM zangraf_orders WHERE user_id=$1 AND created_at>now()-interval '1 hour'",[session.user.id]);
+   const recent=await client.query("SELECT count(*) AS count FROM zangraf_orders WHERE user_id=$1 AND created_at>now()-INTERVAL 1 HOUR",[session.user.id]);
    if(recent.rows[0].count>=6)throw new RequestError('Você já enviou vários pedidos. Aguarde um pouco para enviar outro.',429);
    const items=[];const files=[];let subtotal=0;const itemKeys=new Set();
    for(const raw of body.items){
@@ -69,13 +69,13 @@ export async function POST(request:Request){
     if(album&&item.printModel){
      const ref=item.printModel as Record<string,unknown>;
      if(typeof ref.id!=='string'||!/^[-a-zA-Z0-9]{1,80}$/.test(ref.id)||typeof ref.variantId!=='string'||typeof ref.version!=='string')throw new RequestError('Modelo de impressão inválido.',400);
-     const saved=await client.query('SELECT data FROM zangraf_settings WHERE key=$1',['diagrammer-model:'+ref.id]);
+     const saved=await client.query('SELECT data FROM zangraf_settings WHERE `key`=$1',['diagrammer-model:'+ref.id]);
      if(!saved.rowCount)throw new RequestError('O modelo de impressão foi removido. Configure novamente o álbum no produto para usar as medidas atuais.',409);
      const model=parsePrintModel(saved.rows[0].data),variant=model.variants.find(v=>v.id===ref.variantId);
      if(!variant||model.productId!==product.id||model.sizeLabel!==configuration.size||model.version!==ref.version||variant.sheets!==Number.parseInt(configuration.sheets,10)||(configuration.stock&&variant.stock!==configuration.stock))throw new RequestError('As medidas oficiais mudaram. Reaplique o modelo no diagramador e revise a arte.',409);
      productionModel=snapshotModel(model,variant);
     }
-    if(album&&!productionModel){const official=await client.query("SELECT key FROM zangraf_settings WHERE key LIKE 'diagrammer-model:%' AND data->>'productId'=$1 AND data->>'sizeLabel'=$2 LIMIT 1",[product.id,configuration.size]);if(official.rowCount||configuration.stock)throw new RequestError('Escolha a gramatura e a quantidade na página do produto antes de diagramar e enviar.',400);}
+    if(album&&!productionModel){const official=await client.query("SELECT `key` FROM zangraf_settings WHERE `key` LIKE 'diagrammer-model:%' AND data->>'$.productId'=$1 AND data->>'$.sizeLabel'=$2 LIMIT 1",[product.id,configuration.size]);if(official.rowCount||configuration.stock)throw new RequestError('Escolha a gramatura e a quantidade na página do produto antes de diagramar e enviar.',400);}
     let expected;try{expected=expectedPrintFiles(product,configuration,productionModel);}catch(error){throw new RequestError((error as Error).message,400);}
     files.push(...expected.map(f=>({...f,itemKey:item.id as string})));subtotal+=unitPrice*Number(item.quantity);
     items.push({id:item.id,productId:product.id,product,configuration,quantity:item.quantity,amountCents:unitPrice,...(album?{layoutProjectId:item.layoutProjectId,layoutUpdatedAt:item.layoutUpdatedAt,productionModel}:{})});

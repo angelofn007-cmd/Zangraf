@@ -49,24 +49,27 @@ export async function saveProfile(userId: string, raw: unknown): Promise<Custome
     : input;
   const nullable = (value: string) => value || null;
   try {
-    const result = await getDatabase().query(
+    const db = getDatabase();
+    // As colunas sax_* vêm primeiro: no MySQL cada SET já enxerga os valores atualizados antes dele.
+    await db.query(
       `INSERT INTO zangraf_customer_profiles(user_id,kind,document,name,email,phone,cep,street,number,complement,district,city,state,certified_at)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now())
-       ON CONFLICT(user_id) DO UPDATE SET kind=EXCLUDED.kind,document=EXCLUDED.document,name=EXCLUDED.name,email=EXCLUDED.email,phone=EXCLUDED.phone,
-        cep=EXCLUDED.cep,street=EXCLUDED.street,number=EXCLUDED.number,complement=EXCLUDED.complement,district=EXCLUDED.district,city=EXCLUDED.city,state=EXCLUDED.state,
-        certified_at=COALESCE(zangraf_customer_profiles.certified_at,now()),
-        sax_client_id=CASE WHEN zangraf_customer_profiles.kind=EXCLUDED.kind AND zangraf_customer_profiles.document=EXCLUDED.document THEN zangraf_customer_profiles.sax_client_id END,
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now(3)) AS novo
+       ON DUPLICATE KEY UPDATE
+        sax_client_id=CASE WHEN zangraf_customer_profiles.kind=novo.kind AND zangraf_customer_profiles.document=novo.document THEN zangraf_customer_profiles.sax_client_id END,
         sax_synced_at=CASE WHEN (zangraf_customer_profiles.kind,zangraf_customer_profiles.document,zangraf_customer_profiles.name,zangraf_customer_profiles.email,zangraf_customer_profiles.phone,zangraf_customer_profiles.cep,zangraf_customer_profiles.street,zangraf_customer_profiles.number,zangraf_customer_profiles.complement,zangraf_customer_profiles.district,zangraf_customer_profiles.city,zangraf_customer_profiles.state)
-          IS NOT DISTINCT FROM (EXCLUDED.kind,EXCLUDED.document,EXCLUDED.name,EXCLUDED.email,EXCLUDED.phone,EXCLUDED.cep,EXCLUDED.street,EXCLUDED.number,EXCLUDED.complement,EXCLUDED.district,EXCLUDED.city,EXCLUDED.state)
+          <=> (novo.kind,novo.document,novo.name,novo.email,novo.phone,novo.cep,novo.street,novo.number,novo.complement,novo.district,novo.city,novo.state)
           THEN zangraf_customer_profiles.sax_synced_at END,
-        sax_error=NULL,updated_at=now()
-       RETURNING *`,
+        sax_error=NULL,
+        kind=novo.kind,document=novo.document,name=novo.name,email=novo.email,phone=novo.phone,
+        cep=novo.cep,street=novo.street,number=novo.number,complement=novo.complement,district=novo.district,city=novo.city,state=novo.state,
+        certified_at=COALESCE(zangraf_customer_profiles.certified_at,novo.certified_at),updated_at=now(3)`,
       [userId, p.kind, p.document, nullable(p.name), nullable(p.email), nullable(p.phone), nullable(p.cep), nullable(p.street), nullable(p.number),
         nullable(p.complement), nullable(p.district), nullable(p.city), nullable(p.state)],
     );
+    const result = await db.query('SELECT * FROM zangraf_customer_profiles WHERE user_id=$1', [userId]);
     return fromRow(result.rows[0]);
   } catch (error) {
-    if ((error as {code?: string}).code === '23505') throw new ProfileValidationError({document: p.kind === 'F' ? 'Este CPF já está cadastrado em outra conta.' : 'Este CNPJ já está cadastrado em outra conta.'}, 'Este documento já está em outra conta. Fale com a Zangraf se precisar de ajuda.');
+    if ((error as {code?: string}).code === 'ER_DUP_ENTRY') throw new ProfileValidationError({document: p.kind === 'F' ? 'Este CPF já está cadastrado em outra conta.' : 'Este CNPJ já está cadastrado em outra conta.'}, 'Este documento já está em outra conta. Fale com a Zangraf se precisar de ajuda.');
     throw error;
   }
 }
@@ -93,17 +96,17 @@ export async function listProfiles({tier = 'todos', search = '', limit = 50, off
     params.push('%' + term.replace(/[\\%_]/g, c => '\\' + c) + '%');
     const digits = term.replace(/\D/g, '');
     const documentClause = digits.length >= 3 ? ` OR p.document LIKE $${params.push('%' + digits + '%')}` : '';
-    where.push(`(u.name ILIKE $1 OR u.email ILIKE $1${documentClause})`);
+    where.push(`(u.name LIKE $1 OR u.email LIKE $1${documentClause})`);
   }
   const filter = where.length ? 'WHERE ' + where.join(' AND ') : '';
   const safeLimit = Math.min(200, Math.max(1, Math.trunc(limit) || 50));
   const safeOffset = Math.max(0, Math.trunc(offset) || 0);
   const db = getDatabase();
   const [rows, count] = await Promise.all([
-    db.query(`SELECT u.id,u.name,u.email,u."createdAt" AS created_at,p.kind,p.document,p.city,p.state,p.certified_at,p.sax_client_id,p.sax_error
-      FROM "user" u LEFT JOIN zangraf_customer_profiles p ON p.user_id=u.id ${filter}
-      ORDER BY u."createdAt" DESC LIMIT ${safeLimit} OFFSET ${safeOffset}`, params),
-    db.query(`SELECT count(*)::int AS total FROM "user" u LEFT JOIN zangraf_customer_profiles p ON p.user_id=u.id ${filter}`, params),
+    db.query(`SELECT u.id,u.name,u.email,u.createdAt AS created_at,p.kind,p.document,p.city,p.state,p.certified_at,p.sax_client_id,p.sax_error
+      FROM \`user\` u LEFT JOIN zangraf_customer_profiles p ON p.user_id=u.id ${filter}
+      ORDER BY u.createdAt DESC LIMIT ${safeLimit} OFFSET ${safeOffset}`, params),
+    db.query(`SELECT count(*) AS total FROM \`user\` u LEFT JOIN zangraf_customer_profiles p ON p.user_id=u.id ${filter}`, params),
   ]);
   const entries: CustomerListEntry[] = rows.rows.map(row => ({
     userId: String(row.id), name: String(row.name ?? ''), email: String(row.email ?? ''), createdAt: iso(row.created_at) ?? '',

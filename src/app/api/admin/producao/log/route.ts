@@ -9,7 +9,7 @@ export async function GET() {
     await requireAdmin();
     const [log, webhooks] = await Promise.all([
       recentLog(60).catch(() => []),
-      getDatabase().query('SELECT id::text,received_at,payload FROM zangraf_sax_webhooks ORDER BY received_at DESC LIMIT 20').then(r => r.rows).catch(() => []),
+      getDatabase().query('SELECT CAST(id AS CHAR) AS id,received_at,payload FROM zangraf_sax_webhooks ORDER BY received_at DESC LIMIT 20').then(r => r.rows).catch(() => []),
     ]);
     return adminResponse({log, webhooks});
   } catch (error) { return producaoRouteError(error); }

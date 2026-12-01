@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     const client = await getDatabase().connect();
     try {
       await client.query('BEGIN');
-      await client.query('INSERT INTO zangraf_products(id,data,active,demonstrative) VALUES($1,$2::jsonb,$3,$4) ON CONFLICT(id) DO UPDATE SET data=EXCLUDED.data,active=EXCLUDED.active,demonstrative=EXCLUDED.demonstrative,updated_at=now()', [product.id, JSON.stringify(product), body.active, product.isDemo === true]);
+      await client.query('INSERT INTO zangraf_products(id,data,active,demonstrative) VALUES($1,$2,$3,$4) AS novo ON DUPLICATE KEY UPDATE data=novo.data,active=novo.active,demonstrative=novo.demonstrative,updated_at=now(3)', [product.id, JSON.stringify(product), body.active, product.isDemo === true]);
       await client.query("INSERT INTO zangraf_admin_audit(user_id,action,target_id) VALUES($1,'save-product',$2)", [session.user.id, product.id]);
       await client.query('COMMIT');
     } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
@@ -39,7 +39,7 @@ export async function DELETE(request: Request) {
       await client.query('BEGIN');
       const product = await client.query('SELECT id FROM zangraf_products WHERE id=$1 FOR UPDATE', [id]);
       if (!product.rowCount) throw new AdminError('Produto não encontrado.', 404);
-      const references = await client.query('SELECT 1 FROM zangraf_projects WHERE product_id=$1 UNION ALL SELECT 1 FROM zangraf_orders WHERE items @> $2::jsonb OR items @> $3::jsonb LIMIT 1', [id, JSON.stringify([{productId:id}]), JSON.stringify([{product:{id}}])]);
+      const references = await client.query('SELECT 1 FROM zangraf_projects WHERE product_id=$1 UNION ALL SELECT 1 FROM zangraf_orders WHERE JSON_CONTAINS(items,$2) OR JSON_CONTAINS(items,$3) LIMIT 1', [id, JSON.stringify([{productId:id}]), JSON.stringify([{product:{id}}])]);
       if (references.rowCount) throw new AdminError('Este produto está vinculado a um projeto ou pedido. Desative-o para preservar o histórico.', 409);
       await client.query('DELETE FROM zangraf_products WHERE id=$1', [id]);
       await client.query("INSERT INTO zangraf_admin_audit(user_id,action,target_id) VALUES($1,'delete-product',$2)", [session.user.id, id]);

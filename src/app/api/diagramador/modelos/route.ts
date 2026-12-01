@@ -27,13 +27,13 @@ export async function PUT(request:Request){
   if(model.variants.some(v=>v.page.widthMm!==size.widthMm||v.page.heightMm!==size.heightMm))throw new AdminError('As páginas do miolo devem corresponder ao tamanho final do produto. A largura da lâmina aberta é o dobro da largura da página.',400);
   const client=await getDatabase().connect();
   try{
-   await client.query('BEGIN');await client.query("SELECT pg_advisory_xact_lock(hashtext('zangraf-diagrammer-models'))");
-   const rows=await client.query("SELECT data FROM zangraf_settings WHERE key LIKE 'diagrammer-model:%'");const existing=rows.rows.map(row=>parsePrintModel(row.data));
+   await client.query('BEGIN');await client.query("SELECT GET_LOCK('zangraf-diagrammer-models',10)");
+   const rows=await client.query("SELECT data FROM zangraf_settings WHERE `key` LIKE 'diagrammer-model:%'");const existing=rows.rows.map(row=>parsePrintModel(row.data));
    const previous=existing.find(m=>m.id===model.id);
    if((!previous&&model.version)||(previous&&previous.version!==model.version))throw new AdminError('Este modelo foi atualizado em outra aba. Reabra-o antes de salvar.',409);
    if(existing.some(m=>m.id!==model.id&&m.productId===model.productId&&m.sizeLabel===model.sizeLabel))throw new AdminError('Já existe um modelo para esse produto e formato. Edite o modelo existente.',409);
    model={...model,version:new Date().toISOString()};
-   await client.query("INSERT INTO zangraf_settings(key,data,updated_by) VALUES($1,$2::jsonb,$3) ON CONFLICT(key) DO UPDATE SET data=EXCLUDED.data,updated_by=EXCLUDED.updated_by,updated_at=now()",['diagrammer-model:'+model.id,JSON.stringify(model),session.user.id]);
+   await client.query("INSERT INTO zangraf_settings(`key`,data,updated_by) VALUES($1,$2,$3) AS novo ON DUPLICATE KEY UPDATE data=novo.data,updated_by=novo.updated_by,updated_at=now(3)",['diagrammer-model:'+model.id,JSON.stringify(model),session.user.id]);
    await client.query("INSERT INTO zangraf_admin_audit(user_id,action,target_id) VALUES($1,'diagrammer-model-save',$2)",[session.user.id,model.id]);
    await client.query('COMMIT');
   }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
@@ -41,5 +41,5 @@ export async function PUT(request:Request){
  }catch(error){return adminError(error);}
 }
 export async function DELETE(request:Request){
- try{await requireAdmin(request);const body=await readAdminBody(request);if(typeof body.id!=='string'||!/^[-a-zA-Z0-9]{1,80}$/.test(body.id))throw new AdminError('Modelo inválido.',400);if(typeof body.version!=='string')throw new AdminError('Atualize a lista de modelos antes de remover.',409);const result=await getDatabase().query("DELETE FROM zangraf_settings WHERE key=$1 AND data->>'version'=$2 RETURNING key",['diagrammer-model:'+body.id,body.version]);if(!result.rowCount)throw new AdminError('O modelo mudou ou já foi removido. Atualize a lista.',409);return adminResponse({ok:true});}catch(error){return adminError(error);}
+ try{await requireAdmin(request);const body=await readAdminBody(request);if(typeof body.id!=='string'||!/^[-a-zA-Z0-9]{1,80}$/.test(body.id))throw new AdminError('Modelo inválido.',400);if(typeof body.version!=='string')throw new AdminError('Atualize a lista de modelos antes de remover.',409);const result=await getDatabase().query("DELETE FROM zangraf_settings WHERE `key`=$1 AND data->>'$.version'=$2",['diagrammer-model:'+body.id,body.version]);if(!result.rowCount)throw new AdminError('O modelo mudou ou já foi removido. Atualize a lista.',409);return adminResponse({ok:true});}catch(error){return adminError(error);}
 }

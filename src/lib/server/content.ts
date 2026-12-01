@@ -4,7 +4,7 @@ import {databaseConfigured, getDatabase} from './db';
 
 async function readStoredContent() {
   if (!databaseConfigured()) return {};
-  const result = await getDatabase().query("SELECT data FROM zangraf_settings WHERE key='site'");
+  const result = await getDatabase().query("SELECT data FROM zangraf_settings WHERE `key`='site'");
   return result.rows[0]?.data ?? {};
 }
 export async function getSiteContent(): Promise<SiteContent> {

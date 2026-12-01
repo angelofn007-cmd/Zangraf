@@ -1,43 +1,43 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 
-/** Cliente pg simulado: guarda as consultas e responde ao que as migrações perguntam. */
-function fakeClient({applied=[],tablesExist=false}={}){
+/** Conexão simulada: guarda as consultas e responde ao que as migrações perguntam. */
+function fakeClient({applied=[]}={}){
  const names=new Set(applied);const log=[];
  return {log,names,async query(sql,params){
-  log.push(sql.trim().split('\n')[0].slice(0,60));
+  log.push(sql);
   if(/^SELECT name FROM zangraf_migrations/.test(sql))return {rows:[...names].map(name=>({name}))};
-  if(/to_regclass/.test(sql))return {rows:[{ready:tablesExist}]};
   if(/^INSERT INTO zangraf_migrations/.test(sql))names.add(params[0]);
   return {rows:[]};
  }};
 }
+const isFileStatement=sql=>!/zangraf_migrations/.test(sql);
 
-test('Tira BEGIN/COMMIT soltos sem mexer em ON COMMIT DROP',async()=>{
- const {stripTransaction}=await import('../scripts/migrations.mjs');
- const out=stripTransaction('BEGIN;\nCREATE TEMP TABLE x ON COMMIT DROP AS SELECT 1;\nCOMMIT;\n');
- assert.ok(!/^\s*BEGIN;/m.test(out));assert.ok(!/^\s*COMMIT;/m.test(out));assert.match(out,/ON COMMIT DROP/);
+test('Separa instruções sem cortar ; dentro de textos, nomes e comentários',async()=>{
+ const {splitStatements}=await import('../scripts/migrations.mjs');
+ const parts=splitStatements("-- comentário; com ponto e vírgula\nCREATE TABLE a (x INT COMMENT 'um; dois');\nINSERT INTO `b;c` VALUES('it''s; ok','barra \\\\; e \\' aspas');\n\n");
+ assert.deepEqual(parts,["CREATE TABLE a (x INT COMMENT 'um; dois')","INSERT INTO `b;c` VALUES('it''s; ok','barra \\\\; e \\' aspas')"]);
 });
 
-test('Banco existente marca 001–015 como aplicadas e roda só as novas',async()=>{
+test('Banco novo roda todas as migrações e registra cada uma',async()=>{
  const {applyMigrations,migrationFiles}=await import('../scripts/migrations.mjs');
- const client=fakeClient({tablesExist:true});
+ const client=fakeClient();
  await applyMigrations(client,()=>{});
- const files=await migrationFiles();
- assert.deepEqual([...client.names].sort(),files);
- const ran=client.log.filter(line=>line==='BEGIN').length;
- assert.equal(ran,files.filter(name=>Number.parseInt(name,10)>15).length);
+ assert.deepEqual([...client.names].sort(),await migrationFiles());
+ assert.ok(client.log.filter(isFileStatement).length>20);
 });
 
 test('Migração já registrada não roda de novo',async()=>{
  const {applyMigrations,migrationFiles}=await import('../scripts/migrations.mjs');
  const client=fakeClient({applied:await migrationFiles()});
  await applyMigrations(client,()=>{});
- assert.equal(client.log.filter(line=>line==='BEGIN').length,0);
+ assert.equal(client.log.filter(isFileStatement).length,0);
 });
 
-test('Banco novo roda todas as migrações',async()=>{
- const {applyMigrations,migrationFiles}=await import('../scripts/migrations.mjs');
- const client=fakeClient();
- await applyMigrations(client,()=>{});
- assert.equal(client.log.filter(line=>line==='BEGIN').length,(await migrationFiles()).length);
+test('Arquivos de database/mysql não usam sintaxe do PostgreSQL',async()=>{
+ const {migrationFiles}=await import('../scripts/migrations.mjs');
+ const fs=require('node:fs'),path=require('node:path');
+ for(const name of await migrationFiles()){
+  const sql=fs.readFileSync(path.join(__dirname,'../database/mysql',name),'utf8');
+  assert.doesNotMatch(sql,/ON CONFLICT|RETURNING|::jsonb|timestamptz|bigserial/i,name);
+ }
 });

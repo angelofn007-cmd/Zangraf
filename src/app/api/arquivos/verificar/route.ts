@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     const session = await requireCustomer(request);
     const body = await readBody(request);
     if (typeof body.fileId !== 'string') throw new RequestError('Arquivo inválido.', 400);
-    const found = await getDatabase().query('SELECT f.*,o.status FROM zangraf_order_files f JOIN zangraf_orders o ON o.id=f.order_id WHERE f.id::text=$1 AND o.user_id=$2', [body.fileId, session.user.id]);
+    const found = await getDatabase().query('SELECT f.*,o.status FROM zangraf_order_files f JOIN zangraf_orders o ON o.id=f.order_id WHERE f.id=$1 AND o.user_id=$2', [body.fileId, session.user.id]);
     const file = found.rows[0];
     if (!file) throw new RequestError('Arquivo não encontrado.', 404);
     if (file.verified) return jsonPrivate({verified: true});
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     try { metadata = await sharp(Buffer.concat(chunks), {limitInputPixels: 100_000_000}).metadata(); }
     catch { return await reject('Não foi possível ler este JPG. Exporte o álbum novamente.'); }
     if (metadata.format !== 'jpeg' || metadata.width !== file.width_px || metadata.height !== file.height_px || metadata.density !== file.dpi || (metadata.orientation && metadata.orientation !== 1)) await reject('As medidas ou a resolução do JPG não correspondem ao modelo contratado. Reabra o diagramador e confira o formato.');
-    const updated = await getDatabase().query("UPDATE zangraf_order_files f SET verified=true,uploaded=true,size_bytes=$1 FROM zangraf_orders o WHERE f.id=$2 AND o.id=f.order_id AND o.user_id=$3 AND o.status='draft' RETURNING f.id", [length, file.id, session.user.id]);
+    const updated = await getDatabase().query("UPDATE zangraf_order_files f JOIN zangraf_orders o ON o.id=f.order_id SET f.verified=true,f.uploaded=true,f.size_bytes=$1 WHERE f.id=$2 AND o.user_id=$3 AND o.status='draft'", [length, file.id, session.user.id]);
     if (!updated.rowCount) throw new RequestError('O pedido foi alterado durante o envio. Consulte seus pedidos.', 409);
     return jsonPrivate({verified: true});
   } catch (error) { return requestError(error); }

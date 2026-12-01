@@ -15,10 +15,10 @@ export async function PATCH(request: Request) {
       if (!result.rowCount) throw new AdminError('Pedido não encontrado.',404);
       const order = result.rows[0];
       if (body.status === 'production') {
-        const receipts = await client.query('SELECT COALESCE(SUM(amount_cents),0)::text AS total FROM zangraf_receipts WHERE order_id=$1',[body.id]);
+        const receipts = await client.query('SELECT CAST(COALESCE(SUM(amount_cents),0) AS CHAR) AS total FROM zangraf_receipts WHERE order_id=$1',[body.id]);
         if (order.status !== 'paid' || order.total_cents === null || Number(receipts.rows[0].total) < Number(order.total_cents)) throw new AdminError('A produção só pode ser aprovada após a confirmação do recebimento integral.',409);
         const expected=order.items.reduce((total:number,item:{product:Product;configuration:Configuration;productionModel?:LayoutProject['productionModel']})=>total+expectedPrintFiles(item.product,item.configuration,item.productionModel).length,0);
-        const files=await client.query('SELECT count(*)::int AS count, bool_and(verified) AS complete FROM zangraf_order_files WHERE order_id=$1',[body.id]);
+        const files=await client.query('SELECT count(*) AS count, MIN(verified) AS complete FROM zangraf_order_files WHERE order_id=$1',[body.id]);
         if(files.rows[0].count!==expected||(expected>0&&!files.rows[0].complete))throw new AdminError('Receba todos os arquivos do álbum antes de aprovar a produção.',409);
       }
       if (body.status === 'shipped' && order.status !== 'production') throw new AdminError('Somente pedidos em produção podem ser marcados como enviados.',409);
