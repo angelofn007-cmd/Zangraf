@@ -2,6 +2,7 @@ import {betterAuth} from 'better-auth';
 import {getMigrations} from 'better-auth/db/migration';
 import {createMysqlPool, wrapMysqlPool} from '../src/lib/mysql-query.mjs';
 import {applyMigrations} from './migrations.mjs';
+import {ensureBlankSaxCodes} from './sax-seed.mjs';
 
 // Executado somente pelo processo de implantação, nunca em uma rota pública.
 async function prepare() {
@@ -30,6 +31,7 @@ async function prepare() {
     // Cada arquivo de database/mysql/ roda uma única vez (registro em zangraf_migrations).
     // 002-catalogo.sql traz o catálogo e os modelos oficiais do diagramador.
     await applyMigrations(client);
+    await ensureBlankSaxCodes(client);
     console.log('Estrutura de autenticação e administração preparada.');
     const email = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
     const password = process.env.ADMIN_BOOTSTRAP_PASSWORD;

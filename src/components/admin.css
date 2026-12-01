@@ -296,3 +296,20 @@ html[data-theme=dark] .admin-workspace.ax{
   .admin-workspace.ax .ax-chips{border-radius:14px}
   .admin-workspace.ax .ax-previews{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Códigos SAX no editor de produto */
+.admin-workspace.ax .ax-sax-codes{display:grid;gap:8px;padding:14px 16px}
+.admin-workspace.ax .ax-sax-codes h4{margin:8px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ax-muted)}
+.admin-workspace.ax .ax-sax-codes .ax-note{margin:0}
+.admin-workspace.ax .ax-sax-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.admin-workspace.ax .ax-sax-row{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ax-border)}
+.admin-workspace.ax .ax-sax-row:last-of-type{border-bottom:0}
+.admin-workspace.ax .ax-sax-label{font-size:14px;color:var(--ax-ink)}
+.admin-workspace.ax .ax-sax-label small{color:var(--ax-muted)}
+.admin-workspace.ax .ax-sax-range{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:6px}
+.admin-workspace.ax :is(.ax-sax-row input,.ax-sax-options select){background:var(--ax-surface);color:var(--ax-ink);border:1px solid var(--ax-border);border-radius:9px;padding:8px 10px;min-width:0}
+.admin-workspace.ax .ax-sax-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.admin-workspace.ax .ax-sax-status{font-size:13px}
+.admin-workspace.ax .ax-sax-status.ok{color:#1f7a3d}
+.admin-workspace.ax .ax-sax-status.error{color:#b42318}
+@media (max-width:560px){.admin-workspace.ax .ax-sax-row{grid-template-columns:1fr}}

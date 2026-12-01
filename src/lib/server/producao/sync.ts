@@ -7,6 +7,10 @@ import {
   type CustomerProfile, type DimensionCheck, type ProductMap, type SiteModelLike, type SiteOrderItem,
 } from './mappers';
 import type {ProdutoSaxDetalhe, WebhookPayload} from './types';
+import {
+  blankCount, CAPA_REGRAS, defaultCapaRegra, defaultSlots, mergeSlots, normalizeSlots, saxTipo,
+  type CapaRegra, type ProductLike, type SaxSlot, type SaxTipo,
+} from '@/lib/sax-codes.mjs';
 
 /** Erro de negócio com status HTTP e mensagem pronta para a administração. */
 export class SyncError extends Error { constructor(message: string, public status = 400) { super(message); this.name = 'SyncError'; } }
@@ -133,15 +137,120 @@ export type MapSnapshot = {
 };
 
 const rowToMap = (row: Record<string, unknown>): ProductMapRow => ({
-  siteProductId: String(row.site_product_id), laminaCodigo: Number(row.lamina_codigo),
+  siteProductId: String(row.site_product_id), laminaCodigo: row.lamina_codigo === null || row.lamina_codigo === undefined ? null : Number(row.lamina_codigo),
+  tipo: (['album', 'estojo', 'acessorio', 'kit'] as const).find(t => t === row.tipo) ?? 'album',
   capaCodigo: row.capa_codigo === null ? null : Number(row.capa_codigo), estojoCodigo: row.estojo_codigo === null ? null : Number(row.estojo_codigo),
   laminaQuantidade: row.lamina_quantidade === 'por_album' ? 'por_album' : 'por_lamina',
   snapshot: (row.snapshot as MapSnapshot) ?? null, checkedAt: row.checked_at ? String(row.checked_at) : null, updatedAt: String(row.updated_at),
 });
 
+const rowToSlot = (row: Record<string, unknown>): SaxSlot => ({
+  parte: row.parte as SaxSlot['parte'], ordem: Number(row.ordem), rotulo: String(row.rotulo ?? ''),
+  laminasDe: row.laminas_de === null ? null : Number(row.laminas_de), laminasAte: row.laminas_ate === null ? null : Number(row.laminas_ate),
+  codigo: row.codigo === null ? null : Number(row.codigo),
+});
+
+/** Espaços de código salvos, por produto. */
+async function savedSlots(siteProductId?: string): Promise<Map<string, SaxSlot[]>> {
+  const result = siteProductId
+    ? await getDatabase().query('SELECT * FROM zangraf_sax_product_codes WHERE site_product_id=$1 ORDER BY parte,ordem', [siteProductId])
+    : await getDatabase().query('SELECT * FROM zangraf_sax_product_codes ORDER BY site_product_id,parte,ordem');
+  const byProduct = new Map<string, SaxSlot[]>();
+  for (const row of result.rows) {
+    const id = String(row.site_product_id);
+    byProduct.set(id, [...(byProduct.get(id) ?? []), rowToSlot(row)]);
+  }
+  return byProduct;
+}
+
 export async function listProductMaps(): Promise<ProductMapRow[]> {
-  const result = await getDatabase().query('SELECT * FROM zangraf_sax_product_map ORDER BY site_product_id');
-  return result.rows.map(rowToMap);
+  const [result, slots] = await Promise.all([
+    getDatabase().query('SELECT * FROM zangraf_sax_product_map ORDER BY site_product_id'),
+    savedSlots().catch(() => new Map<string, SaxSlot[]>()),
+  ]);
+  return result.rows.map(row => {
+    const map = rowToMap(row);
+    const own = slots.get(map.siteProductId);
+    return own?.length ? {...map, slots: own} : map;
+  });
+}
+
+// ---------------- Códigos SAX por produto (lâmina, capa por faixa, componentes) ----------------
+export type ProductCodes = {
+  siteProductId: string; name: string; tipo: SaxTipo; capaRegra: CapaRegra; laminaQuantidade: 'por_lamina' | 'por_album';
+  slots: SaxSlot[]; saved: boolean; blank: number;
+};
+
+async function loadSiteProduct(siteProductId: string): Promise<ProductLike & {name?: string}> {
+  if (!/^[-a-zA-Z0-9]{1,100}$/.test(siteProductId)) throw new SyncError('Produto do site inválido.');
+  const found = await getDatabase().query('SELECT data FROM zangraf_products WHERE id=$1', [siteProductId]);
+  if (!found.rowCount) throw new SyncError('Produto do site não encontrado.', 404);
+  return found.rows[0].data;
+}
+
+/** Códigos de um produto: os salvos junto com os espaços padrão da regra (em branco). */
+export async function getProductCodes(siteProductId: string): Promise<ProductCodes> {
+  const product = await loadSiteProduct(siteProductId);
+  const map = await getDatabase().query('SELECT * FROM zangraf_sax_product_map WHERE site_product_id=$1', [siteProductId]);
+  const row = map.rows[0];
+  const tipo = saxTipo(product);
+  const capaRegra: CapaRegra = CAPA_REGRAS.includes(row?.capa_regra) ? row.capa_regra : defaultCapaRegra(product);
+  const saved = (await savedSlots(siteProductId)).get(siteProductId) ?? [];
+  const slots = mergeSlots(product, capaRegra, saved);
+  return {
+    siteProductId, name: product.name ?? siteProductId, tipo, capaRegra,
+    laminaQuantidade: row?.lamina_quantidade === 'por_album' ? 'por_album' : 'por_lamina',
+    slots, saved: Boolean(row), blank: blankCount(slots),
+  };
+}
+
+/**
+ * Salva os códigos de um produto (todos podem ficar em branco). Substitui os espaços salvos
+ * e mantém as colunas lamina_codigo/capa_codigo/estojo_codigo para a conferência de medidas.
+ */
+export async function saveProductCodes(siteProductId: string, input: Record<string, unknown>): Promise<ProductCodes> {
+  const product = await loadSiteProduct(siteProductId);
+  const tipo = saxTipo(product);
+  const capaRegra: CapaRegra = CAPA_REGRAS.includes(input.capaRegra as CapaRegra) ? input.capaRegra as CapaRegra : defaultCapaRegra(product);
+  const modo = input.laminaQuantidade === 'por_album' ? 'por_album' : 'por_lamina';
+  let slots: SaxSlot[];
+  try { slots = normalizeSlots(input.slots, tipo); } catch (error) { throw new SyncError((error as Error).message); }
+  const lamina = slots.find(s => s.parte === 'lamina')?.codigo ?? null;
+  const capas = slots.filter(s => s.parte === 'capa');
+  const capa = capas.length === 1 ? capas[0].codigo : capas.find(s => s.codigo)?.codigo ?? null;
+  const componente = tipo === 'estojo' ? slots.find(s => s.parte === 'componente')?.codigo ?? null : null;
+  const laminaLegada = tipo === 'acessorio' ? slots.find(s => s.parte === 'componente')?.codigo ?? null : lamina;
+  const client = await getDatabase().connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`INSERT INTO zangraf_sax_product_map(site_product_id,tipo,capa_regra,lamina_quantidade,lamina_codigo,capa_codigo,estojo_codigo,updated_at)
+      VALUES($1,$2,$3,$4,$5,$6,$7,now(3)) AS novo
+      ON DUPLICATE KEY UPDATE
+        snapshot=CASE WHEN zangraf_sax_product_map.lamina_codigo <=> novo.lamina_codigo AND zangraf_sax_product_map.capa_codigo <=> novo.capa_codigo AND zangraf_sax_product_map.estojo_codigo <=> novo.estojo_codigo THEN zangraf_sax_product_map.snapshot END,
+        checked_at=CASE WHEN zangraf_sax_product_map.lamina_codigo <=> novo.lamina_codigo AND zangraf_sax_product_map.capa_codigo <=> novo.capa_codigo AND zangraf_sax_product_map.estojo_codigo <=> novo.estojo_codigo THEN zangraf_sax_product_map.checked_at END,
+        tipo=novo.tipo,capa_regra=novo.capa_regra,lamina_quantidade=novo.lamina_quantidade,
+        lamina_codigo=novo.lamina_codigo,capa_codigo=novo.capa_codigo,estojo_codigo=novo.estojo_codigo,updated_at=now(3)`,
+      [siteProductId, tipo, capaRegra, modo, laminaLegada, capa, componente]);
+    await client.query('DELETE FROM zangraf_sax_product_codes WHERE site_product_id=$1', [siteProductId]);
+    for (const slot of slots) {
+      await client.query('INSERT INTO zangraf_sax_product_codes(site_product_id,parte,ordem,rotulo,laminas_de,laminas_ate,codigo) VALUES($1,$2,$3,$4,$5,$6,$7)',
+        [siteProductId, slot.parte, slot.ordem, slot.rotulo, slot.laminasDe, slot.laminasAte, slot.codigo]);
+    }
+    await client.query('COMMIT');
+  } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
+  const filled = slots.length - blankCount(slots);
+  await logSax('codigos.salvar', siteProductId, true, null, `${filled} de ${slots.length} códigos preenchidos`);
+  return getProductCodes(siteProductId);
+}
+
+/** Cria os espaços em branco de todos os produtos que ainda não têm códigos. Devolve quantos foram criados. */
+export async function ensureBlankCodes(): Promise<number> {
+  const products = await getDatabase().query('SELECT p.id,p.data FROM zangraf_products p LEFT JOIN zangraf_sax_product_map m ON m.site_product_id=p.id WHERE m.site_product_id IS NULL');
+  for (const row of products.rows) {
+    const regra = defaultCapaRegra(row.data);
+    await saveProductCodes(String(row.id), {capaRegra: regra, slots: defaultSlots(row.data, regra)});
+  }
+  return products.rowCount;
 }
 
 const code = (value: unknown, label: string, required: boolean): number | null => {

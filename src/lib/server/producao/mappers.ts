@@ -3,6 +3,7 @@
  * Testadas em tests/producao.cjs.
  */
 import type {ClienteBody, Dimensoes, DiagramacaoBody, OsBody, WebhookPayload} from './types';
+import {capaSlotFor, type SaxSlot, type SaxTipo} from '../../sax-codes.mjs';
 
 export class MapperError extends Error {
   constructor(message: string, public missing: string[] = []) { super(message); this.name = 'MapperError'; }
@@ -65,7 +66,11 @@ export function profileToClienteBody(profile: CustomerProfile): ClienteBody {
  * `<id>@<gramatura>` (ex.: album-30x30-antirrisco@800 g) para usar outra lâmina naquela gramatura.
  * laminaQuantidade: 'por_lamina' = lâminas × álbuns (padrão); 'por_album' = 1 por álbum (a validar com a produção).
  */
-export type ProductMap = {siteProductId: string; laminaCodigo: number; capaCodigo: number | null; estojoCodigo: number | null; laminaQuantidade?: 'por_lamina' | 'por_album'};
+export type ProductMap = {
+  siteProductId: string; laminaCodigo: number | null; capaCodigo: number | null; estojoCodigo: number | null; laminaQuantidade?: 'por_lamina' | 'por_album';
+  /** Códigos por espaço (zangraf_sax_product_codes): lâmina, capa por faixa de lâminas, componentes de estojo/acessório. */
+  tipo?: SaxTipo; slots?: SaxSlot[];
+};
 
 export function resolveProductMap(maps: ProductMap[], productId: string, stock?: string | null): ProductMap | undefined {
   return (stock ? maps.find(m => m.siteProductId === `${productId}@${stock}`) : undefined) ?? maps.find(m => m.siteProductId === productId);
@@ -102,6 +107,7 @@ export function orderToOsBody(order: SiteOrder, maps: ProductMap[], saxClientId:
     totals.set(codigo, (totals.get(codigo) ?? 0) + quantidade);
   };
   const unmapped: string[] = [];
+  const blanks: string[] = [];
   const lines: string[] = [];
   for (const item of order.items) {
     const productId = item.productId ?? item.product?.id ?? '';
@@ -110,6 +116,27 @@ export function orderToOsBody(order: SiteOrder, maps: ProductMap[], saxClientId:
     const stock = item.configuration?.stock ?? item.productionModel?.stock ?? null;
     const map = resolveProductMap(maps, productId, stock);
     if (!map) { unmapped.push(name); continue; }
+    if (map.slots?.length) {
+      // Códigos por espaço: lâmina única, capa pela faixa de lâminas, componentes de estojo/acessório.
+      const missing = (label: string) => blanks.push(`${name} (${label})`);
+      if (map.tipo === 'estojo' || map.tipo === 'acessorio') {
+        for (const slot of map.slots.filter(s => s.parte === 'componente')) {
+          if (slot.codigo) add(slot.codigo, quantity); else missing(slot.rotulo);
+        }
+        lines.push(`${quantity}x ${name}`);
+        continue;
+      }
+      const sheets = itemSheets(item);
+      if (!sheets && map.laminaQuantidade !== 'por_album') throw new MapperError(`Não foi possível saber a quantidade de lâminas de “${name}”.`);
+      const lamina = map.slots.find(s => s.parte === 'lamina');
+      if (lamina?.codigo) add(lamina.codigo, map.laminaQuantidade === 'por_album' ? quantity : sheets * quantity); else missing('código da lâmina');
+      const capa = capaSlotFor(map.slots, sheets);
+      if (capa?.codigo) add(capa.codigo, quantity);
+      else if (map.slots.some(s => s.parte === 'capa')) missing(capa ? capa.rotulo : `capa para ${sheets} lâminas`);
+      lines.push(`${quantity}x ${name}${sheets ? ` (${sheets} lâminas)` : ''}${item.configuration?.cover ? ' · ' + item.configuration.cover : ''}${stock ? ' · ' + stock : ''}`);
+      continue;
+    }
+    if (!map.laminaCodigo) { unmapped.push(name); continue; }
     if (isAlbumKind(item.product?.kind)) {
       const sheets = itemSheets(item);
       if (!sheets && map.laminaQuantidade !== 'por_album') throw new MapperError(`Não foi possível saber a quantidade de lâminas de “${name}”.`);
@@ -124,6 +151,7 @@ export function orderToOsBody(order: SiteOrder, maps: ProductMap[], saxClientId:
     }
   }
   if (unmapped.length) throw new MapperError('Associe estes produtos aos códigos do SAX na aba Produção: ' + [...new Set(unmapped)].join(', ') + '.', unmapped);
+  if (blanks.length) throw new MapperError('Faltam códigos do SAX (preencha no produto, em Códigos SAX): ' + [...new Set(blanks)].join(', ') + '.', blanks);
   const notes = order.notes?.trim() ? ' | Obs. do cliente: ' + order.notes.trim().replace(/\s+/g, ' ') : '';
   return {
     cliente: saxClientId,
