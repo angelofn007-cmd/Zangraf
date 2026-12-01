@@ -20,6 +20,12 @@ export function loopbackAliases(baseURL: string): string[] {
     return ['127.0.0.1', 'localhost'].map(host => `${url.protocol}//${host}${url.port ? ':' + url.port : ''}`);
   } catch { return []; }
 }
+/** A origem do pedido é o próprio site? (no site local, 127.0.0.1 e localhost valem igual) */
+export function trustedOrigin(origin: string | null): boolean {
+  const base = process.env.BETTER_AUTH_URL;
+  if (!origin || !base) return false;
+  try { return origin === new URL(base).origin || loopbackAliases(base).includes(origin); } catch { return false; }
+}
 function createAuth() {
   if (!authenticationConfigured()) throw new Error('Autenticação não configurada');
   return betterAuth({

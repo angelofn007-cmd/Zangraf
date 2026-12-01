@@ -1,5 +1,5 @@
 import 'server-only';
-import {authenticationConfigured, getSession, isAdmin} from './auth';
+import {authenticationConfigured, getSession, isAdmin, trustedOrigin} from './auth';
 
 export class AdminError extends Error {
   constructor(message: string, public status: number) { super(message); }
@@ -9,7 +9,7 @@ export async function requireAdmin(request?: Request) {
   if (!authenticationConfigured()) throw new AdminError('Administração indisponível. A conexão segura ainda está sendo preparada.', 503);
   if (request && !['GET', 'HEAD'].includes(request.method)) {
     const origin = request.headers.get('origin');
-    if (!origin || origin !== new URL(process.env.BETTER_AUTH_URL!).origin) throw new AdminError('Origem não autorizada.', 403);
+    if (!trustedOrigin(origin)) throw new AdminError('Origem não autorizada.', 403);
   }
   const session = await getSession();
   if (!session) throw new AdminError('Entre na sua conta para continuar.', 401);
