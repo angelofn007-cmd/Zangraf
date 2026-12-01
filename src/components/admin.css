@@ -341,3 +341,5 @@ html[data-theme=dark] .admin-workspace.ax{
 .admin-workspace.ax .ax-timeline time{color:var(--ax-muted);font-variant-numeric:tabular-nums}
 .admin-workspace.ax .ax-timeline strong{display:block}
 .admin-workspace.ax .ax-timeline small{color:var(--ax-muted)}
+
+.admin-workspace.ax .ax-config-hint{display:block;margin-top:6px;font-size:.78rem;color:var(--ax-muted);overflow-wrap:anywhere}
