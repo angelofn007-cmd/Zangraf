@@ -1,12 +1,17 @@
 /* The appearance switch belongs to the site, never to an album's printable content. */
 .zg-header{position:sticky;top:0;background:color-mix(in srgb,var(--beige) 94%,transparent);backdrop-filter:blur(14px)}
-.zg-theme-toggle{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:0;border-radius:50%;background:transparent;color:var(--ink);padding:0}
+.zg-theme-toggle{position:relative;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:0;border-radius:50%;background:transparent;color:var(--ink);padding:0}
+.zg-theme-toggle{transition:background-color .35s ease}
 .zg-theme-toggle:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.zg-theme-toggle .zg-theme-icon{position:absolute;inset:0;margin:auto;transition:transform .9s cubic-bezier(.45,.05,.25,1),opacity .6s ease}
+.zg-theme-toggle .zg-theme-icon[data-on=false]{opacity:0;transform:rotate(-90deg) scale(.4)}
+.zg-theme-toggle .zg-theme-sun[data-on=false]{transform:rotate(90deg) scale(.4)}
+.zg-theme-toggle .zg-theme-icon[data-on=true]{opacity:1;transform:none;transition-delay:.12s}
 .zg-theme-toggle svg{pointer-events:none}
 html.zg-theme-changing::view-transition-old(root),html.zg-theme-changing::view-transition-new(root){animation:none;mix-blend-mode:normal}
 html.zg-theme-changing::view-transition-old(root){z-index:1}
 html.zg-theme-changing::view-transition-new(root){z-index:2}
-html.zg-theme-changing::view-transition-group(root){animation-duration:.72s}
+html.zg-theme-changing::view-transition-group(root){animation-duration:1.15s}
 :root[data-theme=dark]{color-scheme:dark;--beige:#191918;--ink:#f2eee6;--muted:#b4b0a7;--line:#3b3a34;--zg-surface:#242421;--zg-elevated:#2c2c27}
 html[data-theme=dark] body{background:var(--beige);color:var(--ink)}
 html[data-theme=dark] .zg-header{border-color:var(--line)}
@@ -46,7 +51,7 @@ html[data-theme=dark] .google-sign-in:hover:not(:disabled){background:var(--zg-e
 @media(max-width:1000px){.zg-header{gap:18px}.zg-navigation{gap:20px}.zg-header-actions{gap:16px}}
 @media(max-width:760px){.zg-header-actions{gap:12px}.zg-header .zg-theme-toggle{width:36px;height:40px}.zg-account-link span{display:none}}
 @media(max-width:370px){.zg-header-actions{gap:7px}.zg-header{gap:10px}}
-@media(prefers-reduced-motion:reduce){html::view-transition-group(*),html::view-transition-new(*),html::view-transition-old(*){animation:none!important}}
+@media(prefers-reduced-motion:reduce){.zg-theme-toggle .zg-theme-icon{transition:opacity .2s ease!important;transform:none!important}html::view-transition-group(*),html::view-transition-new(*),html::view-transition-old(*){animation:none!important}}
 /* Sem faixa clara abaixo do rodapé: o fundo da página termina escuro como o rodapé
    e a rolagem não "estica" além do fim (efeito elástico do navegador). */
 html{background:#10100f;overscroll-behavior-y:none}
