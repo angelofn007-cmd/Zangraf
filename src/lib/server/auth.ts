@@ -31,6 +31,9 @@ function createAuth() {
   return betterAuth({
     appName: 'Zangraf', database: getDatabase(), secret: process.env.BETTER_AUTH_SECRET, baseURL: process.env.BETTER_AUTH_URL,
     trustedOrigins: loopbackAliases(process.env.BETTER_AUTH_URL!),
+    // Um e-mail = uma conta: entrar pelo Google com o mesmo e-mail de uma conta criada com senha junta as duas
+    // (decisão da Zangraf). O Google confirma que o e-mail é da pessoa, e a conta passa a constar como confirmada.
+    account: {accountLinking: {enabled: true, trustedProviders: ['google'], requireLocalEmailVerified: false}},
     emailAndPassword: {
       enabled: true, minPasswordLength: 12, maxPasswordLength: 128,
       // "Esqueci minha senha" só funciona com e-mail configurado (RESEND_API_KEY + EMAIL_FROM).
