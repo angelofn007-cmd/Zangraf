@@ -335,3 +335,6 @@ html[data-theme=dark] .zg-pay-page :is(.zg-pay-approve){background:var(--zg-surf
 @keyframes ss-shine{0%,70%{left:-60%}100%{left:130%}}
 /* Topo da página inicial ocupa a largura toda da tela (sem faixas vazias nas laterais em telas grandes) */
 .zg-hero.zg-hero-modern{max-width:none;width:100%}
+/* Cartões: a primeira frase da descrição aparece inteira */
+.zg-product-info>p{-webkit-line-clamp:3}
+@media(max-width:760px){.zg-product-info>p{-webkit-line-clamp:6}}

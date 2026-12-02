@@ -20,11 +20,6 @@ type Field = {key: keyof Configuration; label: string; options: string[]};
 /** Espessura de cada lâmina, usada no desenho do álbum. */
 const SHEET_MM: Record<string, number> = {'500 g': .6, '800 g': 1};
 
-/** Nos álbuns, a primeira frase só repete o nome e as opções; mostra apenas o que é próprio do modelo. */
-function shortDescription(text: string) {
- return text.replace(/^Álbum [^.]*lâminas \([^)]*\)\.\s*/, '').replace(/ no diagramador Zangraf(?=\.)/g, '');
-}
-
 /** Link para pedir orçamento de um produto sem preço (WhatsApp ou e-mail da Zangraf, se cadastrados). */
 function quoteHref(contact: {whatsapp?: string; email?: string} | undefined, product: Product, values: Configuration) {
  const text = `Olá! Gostaria de um orçamento para ${product.name}${Object.values(values).filter(Boolean).length ? ' (' + Object.values(values).filter(Boolean).join(' · ') + ')' : ''}.`;
@@ -96,7 +91,6 @@ export function Configurator({product, models = [], contact}: {product: Product;
  }
  const unavailable = isAlbum && completeSelection && !canDiagram && !quoteOnly;
  const [title, ...subtitle] = product.name.replace(/(\d) × (\d+) cm/g, '$1\u00a0×\u00a0$2\u00a0cm').split(' · ');
- const description = isAlbum ? shortDescription(product.description) : product.description;
  const fixed = fields.filter(field => field.options.length === 1 && !product.name.includes(field.options[0]));
  const sheetOptions = fields.find(field => field.key === 'sheets')?.options ?? [];
  const sheetIndex = Math.max(0, sheetOptions.indexOf(values.sheets));
@@ -141,7 +135,7 @@ export function Configurator({product, models = [], contact}: {product: Product;
   <div className="zp-grid">
    <div className="zp-visual"><ProductGallery key={product.id} product={product}/>{!product.imageUrl && <p className="zp-note">Ilustração conceitual.</p>}</div>
    <div className="zp-panel" ref={panel}>
-    <header className="zp-head"><h1>{title}{subtitle.length > 0 && <em>{subtitle.join(' · ')}</em>}</h1>{description && <p>{description}</p>}
+    <header className="zp-head"><h1>{title}{subtitle.length > 0 && <em>{subtitle.join(' · ')}</em>}</h1>{product.description && <p>{product.description}</p>}
      {fixed.length > 0 && <ul className="zp-tags">{fixed.map(field => <li key={field.key}>{field.options[0]}</li>)}</ul>}
      {product.isDemo && <p className="zp-note">Modelo conceitual. Opções e disponibilidade serão confirmadas pela Zangraf.</p>}
     </header>

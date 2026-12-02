@@ -8,6 +8,9 @@ import {AlbumArt} from './album-art';
 
 const money = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
 
+/** No cartão cabe só a primeira frase (formato e capa); o texto completo fica na página do produto. */
+const firstSentence = (text: string) => text.split(/(?<=\.)\s+/)[0];
+
 export function ProductVisual({product}: {product: Product}) {
  const kind = product.kind ?? 'album';
  if (product.imageUrl) return <Image className="zg-product-photo" src={product.imageUrl} alt={product.name} fill sizes="(max-width:760px) 45vw, 30vw" unoptimized={!product.imageUrl.startsWith('/')} style={{objectFit:'cover'}}/>;
@@ -24,6 +27,6 @@ export function ProductCard({product, index = 0}: {product: Product; index?: num
  const price=minimumProductPrice(product);const hasPrice=price!==null;
  return <article className="zg-product-card" style={{'--i': Math.min(index, 12)} as CSSProperties}>
   <Link href={href} className="zg-product-picture" aria-label={'Conhecer ' + product.name}><ProductVisual product={product}/><span className="zg-product-arrow"><ArrowUpRight size={19}/></span></Link>
-  <div className="zg-product-info"><div className="zg-product-kicker"><span>{product.category}</span>{product.isDemo && <span>Modelo conceitual</span>}</div><h3><Link href={href}>{product.name}</Link></h3><p>{product.description}</p><div className="zg-product-bottom"><span>{hasPrice ? (product.albumPricing?.length?'A partir de ':'')+money.format(price! / 100) : 'Sob consulta'}</span><Link href={href}>Conhecer <ArrowUpRight size={15} strokeWidth={1.5}/></Link></div></div>
+  <div className="zg-product-info"><div className="zg-product-kicker"><span>{product.category}</span>{product.isDemo && <span>Modelo conceitual</span>}</div><h3><Link href={href}>{product.name}</Link></h3><p>{firstSentence(product.description)}</p><div className="zg-product-bottom"><span>{hasPrice ? (product.albumPricing?.length?'A partir de ':'')+money.format(price! / 100) : 'Sob consulta'}</span><Link href={href}>Conhecer <ArrowUpRight size={15} strokeWidth={1.5}/></Link></div></div>
  </article>;
 }
