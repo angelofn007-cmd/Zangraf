@@ -217,3 +217,8 @@
 .ca-history strong{display:block;font-weight:600}
 .ca-history small{color:var(--muted)}
 @media(max-width:560px){.ca-history li{grid-template-columns:1fr;gap:2px}}
+.ca-google-link{display:inline-flex;align-items:center;gap:8px}
+.ca-google-link svg{flex:none}
+.ca-google .ca-google-error,.ca-google .ca-google-ok{flex-basis:100%;font-size:14px}
+.ca-google .ca-google-error{color:#b42318}
+.ca-google .ca-google-ok{color:#1f7a3f}

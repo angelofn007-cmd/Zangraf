@@ -7,10 +7,30 @@ import Link from 'next/link';
 import {ArrowUpRight, Eye, EyeOff} from 'lucide-react';
 import {authClient} from '@/lib/auth-client';
 import './login.css';
-export function Login({register=false,enabled=true,googleEnabled=false,googleError=false,destination='/minha-conta'}:{register?:boolean;enabled?:boolean;googleEnabled?:boolean;googleError?:boolean;destination?:string}) {
+/**
+ * Já existe conta com este e-mail (criada com e-mail e senha, e-mail não confirmado): por segurança o login
+ * não junta as contas sozinho. A pessoa entra com a senha e conecta o Google em Minha conta → Meus dados.
+ */
+const GOOGLE_NOT_LINKED='Já existe uma conta com este e-mail. Entre com seu e-mail e senha e, em Minha conta → Meus dados, clique em “Conectar conta Google”. Depois disso, o botão do Google passa a funcionar.';
+
+/** Liga a conta Google à conta já conectada (prova que a pessoa é dona das duas). */
+export function GoogleLinkButton(){
+  const [pending,setPending]=useState(false);
+  const [error,setError]=useState('');
+  async function link(){
+    setPending(true);setError('');
+    try{
+      const result=await authClient.linkSocial({provider:'google',callbackURL:'/minha-conta/dados?google=conectado',errorCallbackURL:'/minha-conta/dados?google=erro'});
+      if(result.error)throw new Error();
+    }catch{setError('Não foi possível conectar ao Google. Tente novamente.');setPending(false);}
+  }
+  return <><button type="button" className="ca-button ca-google-link" disabled={pending} onClick={()=>void link()}><GoogleMark/>{pending?'Conectando ao Google…':'Conectar conta Google'}</button>{error&&<p role="alert" className="ca-google-error">{error}</p>}</>;
+}
+
+export function Login({register=false,enabled=true,googleEnabled=false,googleError=null,destination='/minha-conta'}:{register?:boolean;enabled?:boolean;googleEnabled?:boolean;googleError?:'google'|'account_not_linked'|null;destination?:string}) {
   const router=useRouter();
   const [pending,setPending]=useState(false);
-  const [error,setError]=useState(googleError?'Não foi possível entrar com o Google. Tente novamente ou entre com e-mail e senha.':'');
+  const [error,setError]=useState(googleError==='account_not_linked'?GOOGLE_NOT_LINKED:googleError?'Não foi possível entrar com o Google. Tente novamente ou entre com e-mail e senha.':'');
   const [googlePending,setGooglePending]=useState(false);
   const [showPassword,setShowPassword]=useState(false);
   const admin=destination==='/admin';
