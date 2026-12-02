@@ -4,29 +4,39 @@ import {cropRectangle,effectiveDpi,frameGeometry,projectSpec,resolutionLevel,spr
 
 /** Distância mínima entre o texto e a borda de corte (a mesma da guia de área segura). */
 export const SAFE_MARGIN_MM=5;
-/** Faixa em volta da dobra central em que um rosto fica "dentro" da dobra. */
+/** Faixa em volta do dorso da capa em que um rosto fica "dentro" da dobra. */
 export const FOLD_BAND_MM=12;
+/** Anti-Risco: 1,5 cm de debruagem de cada lado do dorso (a faixa clara do editor). */
+export const HINGE_MM=15;
+/** O rosto avisa quando entra mais que isto na margem, ou quando esta parte dele cai na dobra da capa. */
+const FACE_MARGIN_MM=2,FACE_FOLD_PART=.15;
+/** Parte do rosto que precisa aparecer no quadro para ele contar. */
+const FACE_VISIBLE_PART=.35;
 
-export type IssueKind='blank-cover'|'low-dpi'|'fold-face'|'text-edge'|'empty-frame'|'duplicate'|'limit-dpi'|'fold-photo'|'text-fold'|'empty-spread';
-export type AlbumIssue={kind:IssueKind;level:'error'|'warning';page:number;frame?:number;textId?:string;detail:string};
+export type IssueKind='blank-cover'|'empty-spread'|'empty-frame'|'low-dpi'|'face-margin'|'text-edge'|'duplicate'|'limit-dpi';
+export type AlbumIssue={kind:IssueKind;level:'error'|'warning';page:number;frame?:number;textId?:string;dpi?:number;detail:string};
+export type IssueGroup={kind:IssueKind;level:'error'|'warning';issues:AlbumIssue[]};
 
-/** Títulos, explicações e ordem de exibição de cada tipo de problema. */
+type Box={x:number;y:number;w:number;h:number};
+/** Um aviso por tipo de problema: título e o porquê. */
 export const ISSUE_INFO:Record<IssueKind,{title:string;hint:string}>={
- 'blank-cover':{title:'Sua capa está em branco',hint:'A capa será impressa em branco. Se não foi de propósito, coloque uma foto, um fundo ou um texto.'},
- 'low-dpi':{title:'Fotos que podem sair borradas',hint:'A foto está grande demais para a resolução dela. Diminua o zoom, use um quadro menor ou envie o arquivo original.'},
- 'fold-face':{title:'Rosto na dobra da capa',hint:'Um rosto ficou bem em cima do dorso da capa. Arraste a foto para o lado ou troque o layout.'},
- 'text-edge':{title:'Texto perto do corte',hint:`Textos a menos de ${SAFE_MARGIN_MM} mm da borda podem ser cortados no acabamento. Afaste-os da beirada.`},
- 'empty-frame':{title:'Quadros vazios',hint:'Esses quadros serão impressos sem foto. Coloque uma foto ou exclua o quadro.'},
- 'duplicate':{title:'Fotos repetidas',hint:'A mesma foto aparece mais de uma vez no álbum. Confira se foi de propósito.'},
- 'limit-dpi':{title:'Qualidade no limite',hint:'Vão imprimir, mas um pouco menos nítidas que o ideal.'},
- 'fold-photo':{title:'Fotos passando pela dobra',hint:'Estas fotos atravessam a dobra central. Confira se nenhum rosto ou detalhe importante ficou no meio.'},
- 'text-fold':{title:'Texto na dobra',hint:'Parte do texto cai na dobra central e pode ficar difícil de ler.'},
- 'empty-spread':{title:'Lâminas em branco',hint:'Lâminas sem fotos nem textos serão impressas em branco.'},
+ 'blank-cover':{title:'Sua capa está em branco',hint:'Ela será impressa assim. Coloque uma foto, um fundo ou um texto.'},
+ 'empty-spread':{title:'Há lâminas em branco',hint:'Sem foto nem texto, elas saem vazias na impressão.'},
+ 'empty-frame':{title:'Há quadros sem foto',hint:'Esses espaços ficarão vazios. Coloque uma foto ou apague o quadro.'},
+ 'low-dpi':{title:'Foto com qualidade muito baixa',hint:'Ela vai sair borrada ou quadriculada. Diminua o zoom, use um quadro menor ou envie a foto original (as do WhatsApp perdem qualidade).'},
+ 'face-margin':{title:'Rosto muito perto da margem',hint:'Na margem escura ou na faixa clara da dobra, o rosto pode ser cortado ou dobrado. Arraste a foto para dentro.'},
+ 'text-edge':{title:'Texto muito perto da borda',hint:'Ele pode ser cortado no acabamento. Afaste o texto da beirada.'},
+ 'duplicate':{title:'Há fotos repetidas',hint:'A mesma foto aparece mais de uma vez. Confira se foi de propósito.'},
+ 'limit-dpi':{title:'Foto um pouco menos nítida',hint:'Dá para imprimir, mas ela perde um pouco de nitidez neste tamanho.'},
 };
-export const ISSUE_ORDER:IssueKind[]=['blank-cover','low-dpi','fold-face','text-edge','empty-frame','duplicate','limit-dpi','fold-photo','text-fold','empty-spread'];
+export const ISSUE_ORDER:IssueKind[]=['low-dpi','blank-cover','empty-spread','empty-frame','face-margin','text-edge','duplicate','limit-dpi'];
+/** Junta os problemas por tipo, do mais importante para o menos. */
+export function issueGroups(issues:AlbumIssue[]):IssueGroup[]{
+ return ISSUE_ORDER.flatMap(kind=>{const list=issues.filter(issue=>issue.kind===kind);return list.length?[{kind,level:list[0].level,issues:list}]:[];});
+}
 
-/** Ponto importante da foto (0–1), por exemplo o centro de um rosto, quando conhecido. */
-export type FaceLookup=(photoId:string)=>{x:number;y:number}[]|undefined;
+/** Rostos de uma foto (0–1), quando conhecidos: centro e, se houver, a caixa e o tamanho. */
+export type FaceLookup=(photoId:string)=>{x:number;y:number;size?:number;box?:{x:number;y:number;w:number;h:number}}[]|undefined;
 
 export function pageLabel(project:LayoutProject,page:number){
  if(page>=0)return `Lâmina ${page+1}`;
@@ -65,7 +75,7 @@ export function textBox(text:AlbumText,widthMm:number,heightMm:number){
 
 /**
  * Tudo que pode dar problema na impressão, com a lâmina (e o quadro ou texto) onde está.
- * `faces` é opcional: sem ele, não dá para saber se há rosto no dorso da capa.
+ * `faces` é opcional: sem ele, não dá para saber se há rosto nas margens ou na dobra da capa.
  */
 export function checkAlbum(project:LayoutProject,faces?:FaceLookup):AlbumIssue[]{
  const issues:AlbumIssue[]=[];
@@ -75,44 +85,61 @@ export function checkAlbum(project:LayoutProject,faces?:FaceLookup):AlbumIssue[]
  const checkResolution=(slot:Slot,page:number,frame:number,w:number,h:number,target:number)=>{
   const photo=photos.get(slot.photoId||'');if(!photo)return;
   const dpi=effectiveDpi(photo,w,h,slot);const level=resolutionLevel(dpi,target);
-  if(level!=='ok'&&dpi!==undefined)issues.push({kind:level==='low'?'low-dpi':'limit-dpi',level:level==='low'?'error':'warning',page,frame,detail:`${photo.name} · ${Math.round(dpi)} DPI de ${target}`});
+  if(level!=='ok'&&dpi!==undefined)issues.push({kind:level==='low'?'low-dpi':'limit-dpi',level:level==='low'?'error':'warning',page,frame,dpi,detail:`${photo.name} · ${Math.round(dpi)} DPI de ${target}`});
  };
 
- // Rosto em cima da dobra do meio: só na capa inteira (o dorso). Nas lâminas, fotos na dobra são normais e não avisam.
- const checkFold=(slot:Slot,page:number,frame:number,trim:{x:number;w:number},image:{x:number;w:number;h:number},fold:number,bandMm:number)=>{
-  const photo=photos.get(slot.photoId||'');
-  if(!photo?.width||!photo.height)return;
-  // A foto atravessa a dobra com uma parte relevante dos dois lados?
-  if(Math.min(fold-trim.x,trim.x+trim.w-fold)<Math.min(15,trim.w*.1))return;
-  const known=faces?.(photo.id);if(!known)return;
+ // Rosto nas bordas que o corte leva (margem escura) ou na dobra da capa (faixa clara). A dobra do meio das lâminas não avisa.
+ const checkFaces=(slot:Slot,page:number,frame:number,trim:Box,image:Box,safe:Box,fold?:{x:number;band:number})=>{
+  const photo=photos.get(slot.photoId||'');const known=faces?.(slot.photoId||'');
+  if(!photo?.width||!photo.height||!known?.length)return;
   const crop=cropRectangle(photo.width,photo.height,image.w,image.h,slot);
-  const toPhotoX=(mm:number)=>{let u=(mm-image.x)/image.w;if(slot.flipX)u=1-u;return (crop.x+u*crop.width)/photo.width!;};
-  const band=[toPhotoX(fold-bandMm/2),toPhotoX(fold+bandMm/2)].sort((a,b)=>a-b);
-  const yTop=crop.y/photo.height,yBottom=(crop.y+crop.height)/photo.height;
-  if(known.some(face=>face.x>=band[0]&&face.x<=band[1]&&face.y>=yTop&&face.y<=yBottom))
-   issues.push({kind:'fold-face',level:'error',page,frame,detail:photo.name});
+  const largest=Math.max(...known.map(face=>face.size??0));
+  for(const face of known){
+   // Gente bem menor, ao fundo, não conta.
+   if(face.size!==undefined&&face.size<largest*.4)continue;
+   const box=face.box??{x:face.x-.0005,y:face.y-.0005,w:.001,h:.001};
+   let u=(box.x*photo.width-crop.x)/crop.width,v=(box.y*photo.height-crop.y)/crop.height;
+   const du=box.w*photo.width/crop.width,dv=box.h*photo.height/crop.height;
+   if(slot.flipX)u=1-u-du;
+   if(slot.flipY)v=1-v-dv;
+   const left=image.x+u*image.w,top=image.y+v*image.h,width=du*image.w,height=dv*image.h;
+   // Só interessa o pedaço do rosto que aparece no quadro.
+   const x1=Math.max(left,trim.x),x2=Math.min(left+width,trim.x+trim.w),y1=Math.max(top,trim.y),y2=Math.min(top+height,trim.y+trim.h);
+   if(x2<=x1||y2<=y1)continue;
+   const area=(x2-x1)*(y2-y1);
+   // Rosto quase todo fora do quadro não é um rosto da página: sobrou só uma pontinha.
+   if(area<width*height*FACE_VISIBLE_PART)continue;
+   // Quanto o rosto passa da área segura em cada lado onde a foto chega até a margem (cortado pela beirada também conta).
+   const right=safe.x+safe.w,bottom=safe.y+safe.h;
+   const deep=Math.max(trim.x<safe.x?safe.x-left:0,trim.x+trim.w>right?left+width-right:0,trim.y<safe.y?safe.y-top:0,trim.y+trim.h>bottom?top+height-bottom:0);
+   const folded=fold?Math.min(x2,fold.x+fold.band/2)-Math.max(x1,fold.x-fold.band/2):0;
+   if(deep<=Math.min(FACE_MARGIN_MM,(x2-x1)/2)&&folded<=(x2-x1)*FACE_FOLD_PART)continue;
+   issues.push({kind:'face-margin',level:'error',page,frame,detail:photo.name});return;
+  }
  };
 
  project.spreads.forEach((spread,page)=>{
-  const spec=projectSpec(project,page);const W=spec.widthMm*2,H=spec.heightMm,fold=spec.widthMm;
-  let photosHere=0;
+  const spec=projectSpec(project,page);const W=spec.widthMm*2,H=spec.heightMm;
+  const safe={x:SAFE_MARGIN_MM,y:SAFE_MARGIN_MM,w:W-SAFE_MARGIN_MM*2,h:H-SAFE_MARGIN_MM*2};
+  const filled=spread.slots.some(slot=>slot?.photoId&&photos.has(slot.photoId));
+  // Lâmina sem nada: um aviso só, em vez de um por quadro.
+  if(!filled&&!spread.backgroundPhotoId&&!spread.texts?.some(t=>t.text.trim())&&!spread.icons?.length){
+   issues.push({kind:'empty-spread',level:'error',page,detail:'Sem fotos nem textos'});return;
+  }
   spreadRectangles(spread).forEach((rect,frame)=>{
    const slot=spread.slots[frame];
    if(!slot?.photoId||!photos.has(slot.photoId)){issues.push({kind:'empty-frame',level:'error',page,frame,detail:`Quadro ${frame+1}`});return;}
-   photosHere++;usePhoto(slot,page,frame);
-   const {image}=frameGeometry(rect,spec,true,spread.spacing);
+   usePhoto(slot,page,frame);
+   const {trim,image}=frameGeometry(rect,spec,true,spread.spacing);
    checkResolution(slot,page,frame,image.w,image.h,spec.dpi);
+   checkFaces(slot,page,frame,trim,image,safe);
   });
   for(const text of spread.texts||[]){
    if(!text.text.trim()||text.rotation===90)continue;
    const box=textBox(text,W,H);const short=text.text.trim().slice(0,30)+(text.text.trim().length>30?'…':'');
    if(box.left<SAFE_MARGIN_MM||box.top<SAFE_MARGIN_MM||box.right>W-SAFE_MARGIN_MM||box.bottom>H-SAFE_MARGIN_MM)
     issues.push({kind:'text-edge',level:'error',page,textId:text.id,detail:`“${short}”`});
-   else if(box.left<fold-3&&box.right>fold+3)
-    issues.push({kind:'text-fold',level:'warning',page,textId:text.id,detail:`“${short}”`});
   }
-  if(!photosHere&&!spread.texts?.some(t=>t.text.trim())&&!spread.icons?.length)
-   issues.push({kind:'empty-spread',level:'warning',page,detail:'Sem fotos nem textos'});
  });
 
  if(isCoverBlank(project))issues.push({kind:'blank-cover',level:'warning',page:-1,detail:'Sem foto, fundo ou texto'});
@@ -123,7 +150,11 @@ export function checkAlbum(project:LayoutProject,faces?:FaceLookup):AlbumIssue[]
   const spec=projectSpec(project,page);
   // Só a capa inteira tem dobra no meio: o dorso (mais um pouco de cada lado).
   const wrap=project.productionModel?.coverMode==='wrap'&&page===-1;
-  const fold=spec.widthMm/2,band=coverSpineMm(project)+FOLD_BAND_MM;
+  const hinge=/anti-?risco/i.test(project.productionModel?.name||'');
+  const fold=wrap?{x:spec.widthMm/2,band:coverSpineMm(project)+(hinge?HINGE_MM*2:FOLD_BAND_MM)}:undefined;
+  const margins=project.productionModel?.coverMargins;
+  const edge=(mm=0)=>Math.max(SAFE_MARGIN_MM,mm-spec.bleedMm);
+  const safe={x:edge(margins?.leftMm),y:edge(margins?.topMm),w:spec.widthMm-edge(margins?.leftMm)-edge(margins?.rightMm),h:spec.heightMm-edge(margins?.topMm)-edge(margins?.bottomMm)};
   if(cover.composition){
    spreadRectangles(cover.composition).forEach((rect,frame)=>{
     const slot=cover.composition!.slots[frame];
@@ -132,13 +163,13 @@ export function checkAlbum(project:LayoutProject,faces?:FaceLookup):AlbumIssue[]
     usePhoto(slot,page,frame);
     const {trim,image}=frameGeometry(rect,{...spec,widthMm:spec.widthMm/2},false,cover.composition!.spacing);
     checkResolution(slot,page,frame,image.w,image.h,spec.dpi);
-    if(wrap&&!spine)checkFold(slot,page,frame,trim,image,fold,band);
+    if(!spine)checkFaces(slot,page,frame,trim,image,safe,fold);
    });
   }else if(cover.photo.photoId&&photos.has(cover.photo.photoId)){
    usePhoto(cover.photo,page,0);
-   const image={x:-spec.bleedMm,w:spec.widthMm+spec.bleedMm*2,h:spec.heightMm+spec.bleedMm*2};
+   const image={x:-spec.bleedMm,y:-spec.bleedMm,w:spec.widthMm+spec.bleedMm*2,h:spec.heightMm+spec.bleedMm*2};
    checkResolution(cover.photo,page,0,image.w,image.h,spec.dpi);
-   if(wrap)checkFold(cover.photo,page,0,{x:0,w:spec.widthMm},image,fold,band);
+   checkFaces(cover.photo,page,0,{x:0,y:0,w:spec.widthMm,h:spec.heightMm},image,safe,fold);
   }
  }
 

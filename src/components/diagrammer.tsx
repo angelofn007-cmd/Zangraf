@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import Link from 'next/link';
 import {coverSpineMm,coverRegions,photoLayouts,rankLayoutsForPhotos,fillsBothPages,DEFAULT_SPACING,type PhotoLayout} from '@/lib/album-layouts';
 import { Sparkles, Focus, ShoppingBag, ArrowRight, Plus, Save, ImagePlus, Undo2, Redo2, Copy, Trash2, WandSparkles, Eye, X, Check, RotateCcw, Upload, ChevronLeft, ChevronRight, ChevronUp, Send, Type, Palette, LayoutTemplate, Minus, Maximize, Search, Info, SunMoon, RotateCw, RefreshCw, Images, MousePointer2, Crop, AlignLeft, AlignCenter, AlignRight, Bold, Italic, FlipHorizontal2, FlipVertical2, Layers3, CircleCheck, CircleAlert, Ellipsis, ImageOff, CheckCheck, ZoomIn } from 'lucide-react';
-import {checkAlbum,ISSUE_INFO,ISSUE_ORDER,pageLabel,type AlbumIssue} from '@/lib/album-check';
+import {checkAlbum,HINGE_MM,ISSUE_INFO,issueGroups,pageLabel,type AlbumIssue} from '@/lib/album-check';
+import {AlbumReview,groupKey} from './diagrammer-review';
 import {ALBUM_FONTS,FONT_GROUPS,MAIN_FONT_COUNT,ensureFont,fontsInGroup,type AlbumFont} from '@/lib/album-fonts';
 import {ALBUM_ICONS,TEXTURES,SURFACES,SURFACE_GROUPS,surfaceUrl,type AlbumIcon,type TextureName,type SurfaceName} from '@/lib/album-decorations';
 import {ALBUM_THEMES,applyThemeBackground,applyThemeCover} from '@/lib/album-themes';
@@ -52,8 +53,6 @@ import './diagrammer.css';
 
 type SaveState = 'pending' | 'saving' | 'saved' | 'error';
 const PHOTO_LIMIT = MAX_PHOTO_BYTES;
-/** Anti-Risco: faixa de debruagem (dobradura) de cada lado do dorso, em mm. */
-const HINGE_MM = 15;
 /** Amostra de uma fonte no seletor: o arquivo da fonte só é baixado quando a amostra aparece na tela. */
 function FontSample({family,children}:{family:string;children:React.ReactNode}){
  const ref=useRef<HTMLSpanElement>(null);
@@ -342,25 +341,30 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   if(subjects.current.has(photo.id))return subjects.current.get(photo.id)!;
   // Rostos de verdade (detector); sem rosto, o que tem mais detalhe e cor. Cor de pele só conta
   // quando não há detector, porque aí ela é a única pista de pessoa na foto.
-  const faces=(fresh?undefined:faceMap.get(photo.id))??await findFaces(photo.preview||photo.blob);
+  const faces=(fresh?undefined:faceCache.current.get(photo.id))??await findFaces(photo.preview||photo.blob);
+  if(faces)faceCache.current.set(photo.id,faces);
   const fromFaces=faces?.length?subjectFromFaces(faces):undefined;
   const subject=fromFaces??await photoInterest(photo.thumbnail||photo.preview||photo.blob,{skin:faces===undefined}).then(map=>map?{map}:null)??null;
   subjects.current.set(photo.id,subject);return subject;
  }
- useEffect(()=>{
-  const current=projectRef.current;
-  if(!printOpen||!current)return;
-  const used=new Set(current.spreads.flatMap(s=>s.slots.map(slot=>slot.photoId)).filter((id):id is string=>!!id));
-  const pending=current.photos.filter(p=>used.has(p.id)&&!faceMap.has(p.id));
-  if(!pending.length)return;
-  let active=true;
-  void (async()=>{
-   const found=new Map(faceMap);
-   for(const photo of pending){if(!active)return;const faces=await findFaces(photo.preview||photo.blob);if(!faces)return;found.set(photo.id,faces);}
-   if(active)setFaceMap(found);
-  })();
-  return()=>{active=false;};
- },[printOpen,faceMap]);
+ /** Rostos já procurados nesta sessão (o enquadramento automático também guarda aqui). */
+ const faceCache=useRef(new Map<string,DetectedFace[]>());
+ const [checking,setChecking]=useState(false);
+ const [dismissed,setDismissed]=useState<ReadonlySet<string>>(()=>new Set());
+ const checkRun=useRef(0);
+ /** Procura os rostos das fotos usadas (até 20 s) para a revisão; sem detector, segue sem essa checagem. */
+ async function findUsedFaces(current:LayoutProject,run:number){
+  const used=new Set([...current.spreads.flatMap(s=>s.slots),...[current.cover,current.backCover].flatMap(c=>c?[c.photo,...(c.composition?.slots||[])]:[])].map(slot=>slot.photoId).filter(Boolean));
+  const deadline=Date.now()+20_000;
+  for(const photo of current.photos){
+   if(!used.has(photo.id)||faceCache.current.has(photo.id))continue;
+   if(checkRun.current!==run||Date.now()>deadline)break;
+   const faces=await Promise.race([findFaces(photo.preview||photo.blob).catch(()=>undefined),new Promise<undefined>(resolve=>window.setTimeout(resolve,Math.max(0,deadline-Date.now())))]);
+   if(!faces)break;
+   faceCache.current.set(photo.id,faces);
+  }
+  return new Map(faceCache.current);
+ }
  // Enquadramento automático: toda foto que a pessoa não posicionou à mão fica com o rosto
  // (ou o que importa) no centro do quadro, e é reenquadrada quando o quadro muda de formato.
  useEffect(()=>{
@@ -875,11 +879,20 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   const t:AlbumText={...newAlbumText(),text:'Nossa história',rotation:90,fontSize:size,align:'center',width:currentSpec.heightMm*.8/currentSpec.widthMm*100,x:50-lineMm/currentSpec.widthMm*50,y:10};
   updateTexts([...texts,t]);setTextId(t.id);setFreshTextId(t.id);setPanel('text');setPanelOpen(true);
  }
- /** Finalizar: com algo impedindo a impressão ou a capa em branco abre a revisão; senão, a entrega animada e a prévia (3D/4D) com enviar para aprovar e finalizar compra. */
- function finishAlbum(){
-  if(printOpen){setPrintOpen(false);return;}
-  if(issueErrors||issues.some(i=>i.kind==='blank-cover')||projectPrintError||formatError){setPrintOpen(true);return;}
-  preloadSounds();setPreviewPage(-1);setShareOpen(false);setShowPreview(true);
+ /** Finalizar: confere o álbum; com avisos abre a revisão, sem avisos vai direto para a entrega animada e a prévia. */
+ async function finishAlbum(){
+  const current=projectRef.current;if(!current||checking)return;
+  const run=++checkRun.current;
+  setChecking(true);setPrintOpen(true);
+  const [faces]=await Promise.all([findUsedFaces(current,run).catch(()=>new Map(faceCache.current)),new Promise(resolve=>window.setTimeout(resolve,700))]);
+  if(checkRun.current!==run)return;
+  setFaceMap(faces);setChecking(false);
+  const open=issueGroups(checkAlbum(projectRef.current??current,id=>faces.get(id))).some(group=>!dismissed.has(groupKey(group)));
+  if(!open&&!projectPrintError&&!formatError)showFinale();
+ }
+ function closeReview(){checkRun.current++;setChecking(false);setPrintOpen(false);}
+ function showFinale(){
+  closeReview();preloadSounds();setPreviewPage(-1);setShareOpen(false);setShowPreview(true);
  }
  async function continueOrder(){
   if(!project!.cartItemId){setNotice('Este projeto não está vinculado ao carrinho. Configure seu álbum na loja para fazer o pedido.');return;}
@@ -1122,20 +1135,19 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
  const tabs=[{id:'photos',label:'Fotos',icon:ImagePlus},{id:'layouts',label:'Layouts',icon:LayoutTemplate},{id:'background',label:'Fundo',icon:Palette},{id:'text',label:'Texto',icon:Type},{id:'icons',label:'Ícones',icon:Sparkles},{id:'tone',label:'Tonalidade',icon:SunMoon}] as const;
  const title=activePage===-1?(wrapMode?'Capa inteira':'Capa frente'):backMode?'Capa verso':`Lâmina ${activePage+1}`;
  const textProps={selectedText:textId,onTextSelect:(id:string)=>{setIconId(undefined);setTextId(id);setPanel('text');setPanelOpen(true)},onTextChange:updateText,selectedIcon:iconId,onIconSelect:(id:string)=>{setIconId(id);setTextId(undefined);setPanel('icons');setPanelOpen(true)},onIconChange:updateIcon};
- // Rosto no dorso da capa inteira só é checado quando o navegador detecta rostos.
+ // Rosto na margem só é checado quando o navegador detecta rostos.
  const issues=checkAlbum(project,faceMap.size?id=>faceMap.get(id):undefined);
- const issueErrors=issues.filter(i=>i.level==='error').length,issueWarnings=issues.length-issueErrors;
- // Pontinho nas miniaturas: vermelho para corrigir, amarelo para conferir (fotos na dobra são comuns e não marcam).
+ // Pontinho nas miniaturas: vermelho para corrigir, amarelo para conferir.
  const pageFlags=new Map<number,'error'|'warning'>();
- for(const issue of issues){if(issue.level==='error')pageFlags.set(issue.page,'error');else if(issue.kind!=='fold-photo'&&!pageFlags.has(issue.page))pageFlags.set(issue.page,'warning');}
+ for(const issue of issues){if(issue.level==='error')pageFlags.set(issue.page,'error');else if(!pageFlags.has(issue.page))pageFlags.set(issue.page,'warning');}
  function goToIssue(issue:AlbumIssue){
-  selectPage(issue.page);setPrintOpen(false);
+  selectPage(issue.page);closeReview();
   if(issue.textId){setTextId(issue.textId);setIconId(undefined);setPanel('text');setPanelOpen(true);}
   else if(issue.frame!==undefined)setSlotIndex(issue.frame);
   setNotice(`${ISSUE_INFO[issue.kind].title} · ${pageLabel(project!,issue.page)}: ${ISSUE_INFO[issue.kind].hint}`);
  }
  return <div className="zg-studio dm-studio">
-  <header className="dm-topbar"><a href="/" className="dm-brand" aria-label="Voltar ao site Zangraf" onClick={async e=>{e.preventDefault();if(await persist())window.location.assign('/')}}><img className="zg-logo-day" src="/brand/zangraf-660.png" alt="Zangraf" width={112} height={60}/><span>ESTÚDIO</span></a><div className="dm-top-divider"/><div className="dm-name"><input aria-label="Nome do álbum" value={project.name} maxLength={100} disabled={busy} onChange={e=>field(e.currentTarget,()=>edit({...project,name:e.target.value}))}/><span className={'dm-save '+saveState} title={`O álbum fica salvo neste navegador por ${PROJECT_LIFETIME_DAYS} dias depois da última alteração.`}><span/>{saveState==='saved'?'Salvo neste navegador · '+expiryText(projectDaysLeft(project)):saveState==='saving'?'Salvando…':saveState==='error'?'Falha ao salvar':'Salvamento automático'}</span></div><div className="dm-top-actions"><div className="dm-top-tools"><button className="dm-icon" title="Salvar e voltar ao carrinho" aria-label="Salvar e voltar ao carrinho" onClick={async()=>{if(await persist())window.location.assign('/carrinho')}}><ShoppingBag size={18}/></button><button className="dm-icon" aria-label="Desfazer" title="Desfazer · Ctrl/⌘ Z" disabled={!past.length||busy} onClick={undo}><Undo2 size={19}/></button><button className="dm-icon" aria-label="Refazer" title="Refazer · Ctrl/⌘ Shift Z" disabled={!future.length||busy} onClick={redo}><Redo2 size={19}/></button></div><button className="dm-button dm-save-button" onClick={()=>void saveAlbum()} disabled={busy}><Save size={16}/><span>Salvar</span></button><button className="dm-button primary" disabled={busy} onClick={finishAlbum}><ArrowRight size={17}/><span>Finalizar álbum</span></button></div></header>
+  <header className="dm-topbar"><a href="/" className="dm-brand" aria-label="Voltar ao site Zangraf" onClick={async e=>{e.preventDefault();if(await persist())window.location.assign('/')}}><img className="zg-logo-day" src="/brand/zangraf-660.png" alt="Zangraf" width={112} height={60}/><span>ESTÚDIO</span></a><div className="dm-top-divider"/><div className="dm-name"><input aria-label="Nome do álbum" value={project.name} maxLength={100} disabled={busy} onChange={e=>field(e.currentTarget,()=>edit({...project,name:e.target.value}))}/><span className={'dm-save '+saveState} title={`O álbum fica salvo neste navegador por ${PROJECT_LIFETIME_DAYS} dias depois da última alteração.`}><span/>{saveState==='saved'?'Salvo neste navegador · '+expiryText(projectDaysLeft(project)):saveState==='saving'?'Salvando…':saveState==='error'?'Falha ao salvar':'Salvamento automático'}</span></div><div className="dm-top-actions"><div className="dm-top-tools"><button className="dm-icon" title="Salvar e voltar ao carrinho" aria-label="Salvar e voltar ao carrinho" onClick={async()=>{if(await persist())window.location.assign('/carrinho')}}><ShoppingBag size={18}/></button><button className="dm-icon" aria-label="Desfazer" title="Desfazer · Ctrl/⌘ Z" disabled={!past.length||busy} onClick={undo}><Undo2 size={19}/></button><button className="dm-icon" aria-label="Refazer" title="Refazer · Ctrl/⌘ Shift Z" disabled={!future.length||busy} onClick={redo}><Redo2 size={19}/></button></div><button className="dm-button dm-save-button" onClick={()=>void saveAlbum()} disabled={busy}><Save size={16}/><span>Salvar</span></button><button className="dm-button primary" aria-label="Finalizar álbum" disabled={busy} onClick={()=>void finishAlbum()}><ArrowRight size={17}/><span>Finalizar álbum</span></button></div></header>
   {saveError&&<div className="dm-error" role="alert">{saveError}<button onClick={()=>void persist()}>Tentar novamente</button></div>}
   <div className={`dm-body ${panelOpen?'':'panel-collapsed'}`}>
    <nav className="dm-rail" aria-label="Ferramentas do diagramador">{tabs.map(tab=><button key={tab.id} data-tab={tab.id} aria-pressed={panel===tab.id&&panelOpen} className={panel===tab.id&&panelOpen?'active':''} onClick={()=>{setPanelOpen(panel===tab.id?!panelOpen:true);setPanel(tab.id)}}><tab.icon size={23}/><span>{tab.label}</span></button>)}</nav>
@@ -1346,15 +1358,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" aria-label="Importar fotos" onChange={e=>void addPhotos(e.target.files)}/>
   <div className="sr-only" role="status" aria-live="polite">{notice}</div>
   {notice&&project&&<div className={'dm-toast'+(toastLeaving?' is-leaving':'')} aria-hidden="true" key={notice}><Info size={16} aria-hidden="true"/><p>{notice}</p><button type="button" tabIndex={-1} className="dm-icon" aria-label="Fechar aviso" onClick={closeToast}><X size={14}/></button><span className="dm-toast-timer" style={{['--toast-time' as string]:`${Math.min(12000,Math.max(4500,notice.length*65))/1000}s`}} onAnimationEnd={e=>{if(e.animationName==='dm-notice-countdown')closeToast()}}/></div>}
-  {printOpen&&<section className="dm-export-popover" aria-label="Revisar álbum"><div className="dm-panel-title dm-review-title"><h2>Revisar</h2><button className="dm-icon" aria-label="Fechar revisão" onClick={()=>setPrintOpen(false)}><X size={20}/></button></div>{projectPrintError&&<p className="dm-error">{projectPrintError}</p>}<div className="dm-check" aria-label="Checagem antes da impressão">
-   <div className={`dm-check-summary ${issueErrors?'error':issueWarnings?'warning':'ok'}`}>{issueErrors||issueWarnings?<CircleAlert size={20} aria-hidden="true"/>:<CircleCheck size={20} aria-hidden="true"/>}<div><strong>{issueErrors?`${issueErrors} ${issueErrors===1?'ponto para corrigir':'pontos para corrigir'}`:issueWarnings?'Nada grave, só alguns pontos para conferir':'Tudo certo para imprimir'}</strong><span>{issueErrors&&issueWarnings?`e ${issueWarnings} para conferir · `:''}{issues.length?'Clique num item para ir direto até ele.':'Conferimos resolução, dobra, margens, quadros e repetições.'}</span></div></div>
-   {ISSUE_ORDER.map(kind=>{const list=issues.filter(i=>i.kind===kind);if(!list.length)return null;
-    return <details key={kind} className={`dm-check-group ${list[0].level}`} open={list[0].level==='error'}>
-     <summary><i aria-hidden="true"/>{ISSUE_INFO[kind].title}<em>{list.length}</em></summary>
-     <ul>{list.slice(0,40).map((issue,i)=><li key={i}><button type="button" onClick={()=>goToIssue(issue)}><strong>{pageLabel(project,issue.page)}</strong><span>{issue.detail}</span><ArrowRight size={13} aria-hidden="true"/></button></li>)}</ul>
-     {list.length>40&&<p>E mais {list.length-40}.</p>}
-    </details>;})}
-  </div><button className="dm-button primary full" disabled={busy||!!projectPrintError||!!formatError||!project.cartItemId} onClick={async()=>{if(await persist())window.location.assign('/carrinho')}}>Ir para o carrinho <ArrowRight size={16}/></button><button className="dm-link dm-preview-link" onClick={()=>{setPreviewPage(-1);setShowPreview(true);setPrintOpen(false)}}><Eye size={16}/>Ver prévia completa do álbum</button><ApprovalPanel project={project} busy={busy} onGoToPage={index=>{selectPage(index);setPrintOpen(false);}} onEditPage={index=>{selectPage(index);setPrintOpen(false);}}/></section>}
+  {printOpen&&<AlbumReview project={project} issues={issues} checking={checking} blocked={projectPrintError||formatError} dismissed={dismissed} onDismiss={key=>setDismissed(old=>new Set(old).add(key))} onGo={goToIssue} onClose={closeReview} onFinish={showFinale}/>}
   <dialog ref={previewDialog} className={'dm-preview-dialog dm-pv'+(shareOpen?' is-sharing':'')} onCancel={()=>setShowPreview(false)} onClose={()=>{setShowPreview(false);setShareOpen(false)}} aria-label="Pré-view do álbum">
    <header className="dm-pv-head">
     <h2 className="dm-pv-title" aria-label="Pré-view">

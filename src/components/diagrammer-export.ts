@@ -1,7 +1,7 @@
 import {ensureProjectFonts} from '@/lib/album-fonts';
 import {drawIcons,drawTexture,surfaceFit,surfaceUrl} from '@/lib/album-decorations';
 import {coverPageIndices} from '@/lib/cover-production';
-import {isCoverBlank} from '@/lib/album-check';
+import {ISSUE_INFO,checkAlbum,issueGroups} from '@/lib/album-check';
 import { cropRectangle, defaultCover, defaultBackCover, spreadRectangles, projectSpec, frameGeometry, printDimensions, validateProjectForPrint, type LayoutProject, type Slot, loadProject } from '@/lib/layout-projects';
 import {drawCoverText,drawAlbumTexts} from './diagrammer-text';
 import {applyPhotoAdjust,isNeutralAdjust,photoWarmthLayer} from '@/lib/photo-adjust';
@@ -139,21 +139,8 @@ export async function renderPrintJpeg(project:LayoutProject,kind:PrintFileKind,i
  const blob=await canvasJpeg(canvas,spec.dpi);canvas.width=1;canvas.height=1;return blob;
 }
 
+/** Avisos importantes que o cliente confirma no pagamento (os mesmos da revisão; qualidade só abaixo de 150 DPI). */
 export function printWarnings(project:LayoutProject):string[]{
- const spec=project.printSpec;if(!spec)return ['O tamanho do álbum ainda não foi escolhido.'];
- const warnings:string[]=[];let lowResolution=0,emptyFrames=0;
- const check=(slot:Slot,widthMm:number,heightMm:number)=>{
-  const photo=project.photos.find(item=>item.id===slot.photoId);if(!photo){emptyFrames++;return;}
-  if(!photo.width||!photo.height){lowResolution++;return;}
-  const crop=cropRectangle(photo.width,photo.height,widthMm,heightMm,slot);
-  if(Math.min(crop.width/(widthMm/25.4),crop.height/(heightMm/25.4))<spec.dpi)lowResolution++;
- };
- for(const spread of project.spreads)spreadRectangles(spread).forEach((rect,index)=>{const {image}=frameGeometry(rect,spec,true,spread.spacing);check(spread.slots[index],image.w,image.h)});
- if(coverPageIndices(project.productionModel?.coverMode).includes(-1)&&project.cover?.photo.photoId){const s=projectSpec(project,-1);check(project.cover.photo,s.widthMm+s.bleedMm*2,s.heightMm+s.bleedMm*2);}
- for(const [cover,index] of [[project.cover,-1],[project.backCover,-2]] as const){if(!coverPageIndices(project.productionModel?.coverMode).includes(index))continue;if(cover?.composition){const s=projectSpec(project,index);for(const [i,r] of spreadRectangles(cover.composition).entries()){if(!cover.composition.slots[i]?.photoId&&Math.abs(r.x+r.w/2-.5)<.001&&r.w<.15)continue;const {image}=frameGeometry(r,{...s,widthMm:s.widthMm/2},false,cover.composition.spacing);check(cover.composition.slots[i],image.w,image.h);}}}
- if(project.backCover?.photo.photoId&&coverPageIndices(project.productionModel?.coverMode).includes(-2)){const s=projectSpec(project,-2);check(project.backCover.photo,s.widthMm+s.bleedMm*2,s.heightMm+s.bleedMm*2);}
- if(isCoverBlank(project))warnings.push('Sua capa está em branco e será impressa assim. Se não foi de propósito, volte ao diagramador e coloque uma foto, um fundo ou um texto.');
- if(emptyFrames)warnings.push(`${emptyFrames} quadro(s) vazio(s) serão exportados sem fotografia.`);
- if(lowResolution)warnings.push(`${lowResolution} aplicação(ões) de foto têm resolução inferior a ${spec.dpi} DPI ou dimensões ainda desconhecidas. A ampliação não acrescenta detalhes à imagem.`);
- return warnings;
+ if(!project.printSpec)return ['O tamanho do álbum ainda não foi escolhido.'];
+ return issueGroups(checkAlbum(project)).filter(group=>group.kind!=='limit-dpi'&&group.kind!=='duplicate').map(group=>`${ISSUE_INFO[group.kind].title}. ${ISSUE_INFO[group.kind].hint}`);
 }
