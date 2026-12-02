@@ -5,6 +5,8 @@ import {flushSync} from 'react-dom';
 import {Moon, Sun} from 'lucide-react';
 
 const storageKey = 'zangraf-theme';
+/** Duração da troca de tema (ms): lenta o bastante para ser vista, sem atrasar o uso. */
+const THEME_DURATION = 1150;
 const ThemeContext = createContext({night: false, toggle: (_button: HTMLElement) => {}});
 
 export function ThemeProvider({children}: {children: ReactNode}) {
@@ -43,9 +45,14 @@ export function ThemeProvider({children}: {children: ReactNode}) {
     const transition = document.startViewTransition(update);
     try {
       await transition.ready;
-      await root.animate({clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`]}, {
-        duration: 720, easing: 'cubic-bezier(.22,.68,0,1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)',
-      }).finished;
+      // Círculo que nasce do tamanho do botão (sem "estalo" no começo) e se abre devagar,
+      // com aceleração e frenagem suaves; o tema antigo esmaece de leve por baixo.
+      const start = Math.max(rect.width, rect.height) / 2;
+      const reveal = root.animate({clipPath: [`circle(${start}px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`]}, {
+        duration: THEME_DURATION, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)',
+      });
+      root.animate({opacity: [1, .85]}, {duration: THEME_DURATION, easing: 'ease-in-out', fill: 'forwards', pseudoElement: '::view-transition-old(root)'});
+      await reveal.finished;
     } catch {
       // An interrupted transition must still leave the requested theme applied.
       update();
@@ -63,6 +70,8 @@ export function ThemeToggle({className = ''}: {className?: string}) {
   const {night, toggle} = useTheme();
   const label = night ? 'Ativar modo claro' : 'Ativar modo noturno';
   return <button type="button" className={`zg-theme-toggle ${className}`} aria-label={label} title={label} aria-pressed={night} onClick={event => void toggle(event.currentTarget)}>
-    {night ? <Sun size={20} strokeWidth={1.7}/> : <Moon size={20} strokeWidth={1.7}/>}
+    {/* Os dois ícones ficam sobrepostos: um gira e some enquanto o outro gira e aparece. */}
+    <Moon className="zg-theme-icon zg-theme-moon" data-on={!night} size={20} strokeWidth={1.7} aria-hidden="true"/>
+    <Sun className="zg-theme-icon zg-theme-sun" data-on={night} size={20} strokeWidth={1.7} aria-hidden="true"/>
   </button>;
 }
