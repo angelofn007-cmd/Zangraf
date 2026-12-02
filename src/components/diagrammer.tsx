@@ -1,4 +1,5 @@
 'use client';
+import {signalAlbumReady} from './album-loading';
 import {MAX_PHOTO_BYTES,checkAlbumCapacity} from '@/lib/album-capacity';
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -702,7 +703,12 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
  }
 
 
- if (!project) return <section className="dm-start"><span className="zg-eyebrow">ESTÚDIO ZANGRAF</span><h1>{notice?'Não foi possível abrir este álbum.':'Preparando sua personalização.'}</h1><p role="status">{notice || 'Carregando o produto e as medidas escolhidas…'}</p>{notice&&<Link className="button" href="/carrinho">Voltar ao carrinho <ArrowRight size={16}/></Link>}{notice&&<Link className="zg-quiet-link" href="/albuns">Escolher um produto</Link>}</section>;
+ // Álbum na tela (ou erro ao abrir): a animação de abertura sai na hora.
+ const albumReady=Boolean(project)||Boolean(notice);
+ useEffect(()=>{if(albumReady)signalAlbumReady();},[albumReady]);
+ // Enquanto carrega, quem aparece é a animação de abertura do álbum (AlbumLoadingOverlay).
+ if (!project&&!notice) return null;
+ if (!project) return <section className="dm-start"><span className="zg-eyebrow">ESTÚDIO ZANGRAF</span><h1>Não foi possível abrir este álbum.</h1><p role="status">{notice}</p>{notice&&<Link className="button" href="/carrinho">Voltar ao carrinho <ArrowRight size={16}/></Link>}{notice&&<Link className="zg-quiet-link" href="/albuns">Escolher um produto</Link>}</section>;
  const pageIndices=projectPageIndices(project);
  const wrapMode=project.productionModel?.coverMode==='wrap';
  // Modelos Anti-Risco têm 1,5 cm de debruagem depois do dorso (o nome do modelo é normalizado para "Anti-Risco").

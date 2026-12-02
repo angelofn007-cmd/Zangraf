@@ -1,1 +1,3 @@
-export default function Loading(){return <section className="section" role="status">Preparando sua próxima história…</section>}
+import {AlbumLoadingInline} from '@/components/album-loading';
+
+export default function Loading(){return <AlbumLoadingInline/>;}

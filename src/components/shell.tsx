@@ -39,7 +39,7 @@ export function Header({adminAuthorized = false, signedIn = false}: {adminAuthor
   }, [pathname]);
   return <header className="zg-header" ref={headerRef}>
     <Link href="/" className="zg-logo" aria-label="Zangraf, página inicial" onClick={() => setMenuOpen(false)}>
-      <Image className="zg-logo-day" src="/brand/zangraf.png" alt="Zangraf" width={140} height={76} loading="eager"/><Image className="zg-logo-night" src="/brand/zangraf-noturno.png" alt="Zangraf" width={140} height={76} loading="eager"/>
+      <Image className="zg-logo-day" src="/brand/zangraf.png" alt="Zangraf" width={140} height={76} style={{height:'auto'}} loading="eager"/><Image className="zg-logo-night" src="/brand/zangraf-noturno.png" alt="Zangraf" width={140} height={76} style={{height:'auto'}} loading="eager"/>
     </Link>
     <nav id="zg-navigation" className={menuOpen ? 'zg-navigation is-open' : 'zg-navigation'} aria-label="Menu principal">
       {navigation.map(item => <Link key={item.href} href={item.href} aria-current={pathname.startsWith(item.href) ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{item.label}</Link>)}
@@ -62,7 +62,7 @@ export function Footer({content}: {content: SiteContent}) {
     <div className="zg-foot-inner">
       <div className="zg-foot-hero">
         <div>
-          <Link href="/" className="zg-logo zg-foot-logo" aria-label="Zangraf, página inicial"><Image src="/brand/zangraf-noturno.png" alt="Zangraf" width={150} height={81}/></Link>
+          <Link href="/" className="zg-logo zg-foot-logo" aria-label="Zangraf, página inicial"><Image src="/brand/zangraf-noturno.png" alt="Zangraf" width={150} height={81} style={{height:'auto'}}/></Link>
           <p className="zg-foot-tagline">Histórias para sentir,<br/><em>folhear e guardar.</em></p>
         </div>
         <Link href="/diagramador" className="zg-foot-cta"><Sparkles size={18} strokeWidth={1.8} aria-hidden="true"/>Criar meu álbum<ArrowUpRight size={18} aria-hidden="true"/></Link>
