@@ -30,7 +30,7 @@ export function parseSiteContent(value: unknown): SiteContent {
     if (typeof field !== 'string' || field.length > max) throw new Error('Confira o campo ' + key + '.');
     result[key] = field.trim();
   }
-  if (!result.heroTitle || !result.heroDescription || !result.aboutTitle || !result.aboutDescription) throw new Error('Preencha os títulos e os textos da página.');
+  if (!result.heroTitle || !result.heroDescription) throw new Error('Preencha os títulos e os textos da página.');
   if (result.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result.contactEmail)) throw new Error('E-mail inválido.');
   if (result.whatsapp && !/^\d{10,15}$/.test(result.whatsapp)) throw new Error('WhatsApp deve conter somente números, com código do país e DDD.');
   if (result.instagramUrl) {
