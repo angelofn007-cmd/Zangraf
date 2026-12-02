@@ -39,14 +39,5 @@ export default async function Home() {
       <div className="zg-section-heading"><div><span className="zg-eyebrow">O SEU OLHAR, EM CADA ESCOLHA</span><h2>Encontre o seu<br/><em>próximo álbum.</em></h2></div><div className="zg-section-aside"><p>Encontre a combinação que traduz suas fotografias. Explore os modelos e conheça cada detalhe.</p></div></div>
       {albums.length ? <div className="zg-product-grid">{albums.map((product, index) => <ProductCard key={product.id} product={product} index={index}/>)}</div> : <div className="zg-empty-collection"><BookOpen size={28}/><h3>Novas histórias estão chegando.</h3><p>Em breve, conheça a coleção de álbuns Zangraf.</p></div>}
     </Reveal>
-
-    <section className="zg-section zg-about" id="sobre" aria-labelledby="sobre-title">
-      <div className="zg-about-label"><span className="zg-eyebrow">SOBRE A ZANGRAF</span><span className="zg-about-symbol" aria-hidden="true">Z</span></div>
-      <div>
-        <h2 id="sobre-title">{content.aboutTitle}</h2>
-        <p>{content.aboutDescription}</p>
-        <Link className="text-link" href="/albuns">Conhecer os álbuns <ArrowUpRight size={14}/></Link>
-      </div>
-    </section>
   </div>;
 }
