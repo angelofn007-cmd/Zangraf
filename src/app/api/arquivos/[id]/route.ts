@@ -1,4 +1,4 @@
-import {get} from '@vercel/blob';
+import {getObject} from '@/lib/server/storage';
 import sharp from 'sharp';
 import {getDatabase} from '@/lib/server/db';
 import {requireAdmin,AdminError,adminError} from '@/lib/server/admin-access';
@@ -15,8 +15,8 @@ export async function GET(request:Request,context:{params:Promise<{id:string}>})
   if(!file)throw new AdminError('Arquivo não encontrado.',404);
   if(file.blob_deleted_at)throw new AdminError(`Este JPG já foi entregue à produção e a cópia temporária foi apagada. Ele está no FTP da produção em ${file.ftp_path}.`,410);
   if(!preview&&(!['production','shipped'].includes(file.status)||file.total_cents===null||Number(file.received)<Number(file.total_cents)))throw new AdminError('O JPG de produção é liberado após pagamento integral e aprovação administrativa. Use a prévia para conferir.',409);
-  const object=await get(file.pathname,{access:'private'});
-  if(!object||object.statusCode!==200)throw new AdminError('Arquivo indisponível.',404);
+  const object=await getObject(file.pathname);
+  if(!object)throw new AdminError('Arquivo indisponível.',404);
   const headers={'Content-Type':'image/jpeg','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
   if(preview){
    const bytes=await new Response(object.stream).arrayBuffer();

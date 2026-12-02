@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Rede de segurança do envio automático: tenta de novo os pedidos pagos cuja entrega à produção
- * falhou, ficou pela metade ou nunca começou. Chamado pelo agendamento da Vercel (vercel.json),
+ * falhou, ficou pela metade ou nunca começou. Chamado todo dia pelo cron do servidor (docs/R2-E-CRON.md),
  * que manda "Authorization: Bearer <CRON_SECRET>". Sem CRON_SECRET a rota fica desligada.
  */
 function authorized(request: Request) {

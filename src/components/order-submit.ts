@@ -1,6 +1,5 @@
 'use client';
 import {usesAlbumLayout, products} from '@/lib/products';
-import {upload} from '@vercel/blob/client';
 import {readCart, writeCart, type CartItem} from '@/lib/cart';
 import {productPrice} from '@/lib/pricing';
 import {loadProject, type LayoutProject} from '@/lib/layout-projects';
@@ -18,6 +17,18 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.message || 'Não foi possível concluir o envio. Tente novamente.');
   return result;
+}
+
+/** Pede um link temporário ao site e envia o JPG direto ao armazenamento (3 tentativas). */
+async function sendFile(fileId: string, blob: Blob) {
+  const {url, headers} = await post<{url: string; headers: Record<string, string>}>('/api/arquivos/upload', {fileId, size: blob.size});
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url, {method: 'PUT', headers, body: blob}).catch(() => null);
+    // 412: o arquivo já chegou numa tentativa anterior; a conferência decide se ele vale.
+    if (response?.ok || response?.status === 412) return;
+    if (attempt === 3 || (response && response.status < 500 && response.status !== 429)) throw new Error('Não foi possível enviar o arquivo. Tente novamente.');
+    await new Promise(resolve => setTimeout(resolve, attempt * 1500));
+  }
 }
 
 export type SubmitResult = {status: 'warnings'; warnings: string[]} | {status: 'sent'; orderId: string};
@@ -80,7 +91,7 @@ export async function submitOrder({items, phone, notes, delivery, paymentMethod,
       const kind = ['capa-inteira.jpg', 'capa-frente.jpg'].includes(filename) ? 'cover-front' : filename === 'capa-verso.jpg' ? 'cover-back' : page?.[1] === 'lamina' || numbered?.[1] === 'Lâminas' ? 'spread' : 'page';
       const blob = await renderPrintJpeg(project, kind, page ? Number(page[2]) - 1 : numbered ? Number(numbered[2]) - 1 : 0);
       if (blob.size > 12 * 1024 * 1024) throw new Error(`${file.filename} ultrapassa 12 MB. Seu projeto está salvo. Fale com a equipe para combinar o envio deste álbum.`);
-      try { await upload(file.pathname, blob, {access: 'private', handleUploadUrl: '/api/arquivos/upload', contentType: 'image/jpeg', clientPayload: JSON.stringify({fileId: file.id, size: blob.size})}); }
+      try { await sendFile(file.id, blob); }
       catch { await post('/api/arquivos/verificar', {fileId: file.id}); continue; }
       await post('/api/arquivos/verificar', {fileId: file.id});
     }

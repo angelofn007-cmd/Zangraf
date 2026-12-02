@@ -1,3 +1,4 @@
+import {storageConfigured} from '@/lib/server/storage';
 import {usesAlbumLayout} from '@/lib/products';
 import {productPrice} from '@/lib/pricing';
 import {parsePrintModel,snapshotModel} from '@/lib/diagrammer-models';
@@ -83,7 +84,7 @@ export async function POST(request:Request){
    }
    if(!Number.isSafeInteger(subtotal))throw new RequestError('O valor do pedido excede o limite.',400);
    if(files.length>150)throw new RequestError('Envie os álbuns em pedidos separados. Limite de 150 arquivos por pedido.',400);
-   if(files.length&&!process.env.BLOB_READ_WRITE_TOKEN&&!process.env.BLOB_STORE_ID)throw new RequestError('O recebimento de arquivos está sendo preparado. Seu álbum continua salvo no navegador.',503);
+   if(files.length&&!storageConfigured())throw new RequestError('O recebimento de arquivos está sendo preparado. Seu álbum continua salvo no navegador.',503);
    const id=randomUUID();await client.query("INSERT INTO zangraf_orders(id,user_id,request_key,status,items,shipping_address,subtotal_cents,total_cents) VALUES($1,$2,$3,'draft',$4,$5,$6,$6)",[id,session.user.id,body.requestKey,JSON.stringify(items),JSON.stringify({phone:body.phone,notes:body.notes,requestFingerprint:fingerprint,delivery:deliveryText(delivery,paymentMethod),...(delivery?{address:delivery}:{}),...(paymentMethod?{paymentMethod}:{})}),subtotal]);
    await recordOrderEvent(client,{orderId:id,kind:'pedido',status:'draft',source:'cliente',userId:session.user.id,detail:'Pedido criado; enviando os arquivos'});
    for(const file of files){const fileId=randomUUID();await client.query('INSERT INTO zangraf_order_files(id,order_id,item_key,filename,pathname,width_px,height_px,dpi) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[fileId,id,file.itemKey,file.filename,`orders/${id}/${fileId}.jpg`,file.width,file.height,file.dpi]);}

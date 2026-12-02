@@ -1,4 +1,4 @@
-import {del, get} from '@vercel/blob';
+import {deleteObjects, getObject} from '@/lib/server/storage';
 import sharp from 'sharp';
 import {getDatabase} from '@/lib/server/db';
 import {requireCustomer, RequestError, requestError, jsonPrivate, readBody} from '@/lib/server/customer-access';
@@ -16,13 +16,13 @@ export async function POST(request: Request) {
     if (file.status !== 'draft') throw new RequestError('O pedido já foi fechado.', 409);
     // JPG recusado: apaga o arquivo para o cliente poder enviar de novo (o envio não sobrescreve arquivos).
     const reject = async (message: string): Promise<never> => {
-      await del(file.pathname).catch(() => undefined);
+      await deleteObjects(file.pathname).catch(() => undefined);
       await getDatabase().query('UPDATE zangraf_order_files SET uploaded=false WHERE id=$1 AND verified=false', [file.id]).catch(() => undefined);
       throw new RequestError(message, 400);
     };
-    const object = await get(file.pathname, {access: 'private', useCache: false});
-    if (!object || object.statusCode !== 200) throw new RequestError('O JPG ainda não chegou. Tente retomar o envio.', 409);
-    if (object.blob.size > Number(file.max_bytes) || object.blob.size > 12 * 1024 * 1024 || object.blob.contentType !== 'image/jpeg') {
+    const object = await getObject(file.pathname);
+    if (!object) throw new RequestError('O JPG ainda não chegou. Tente retomar o envio.', 409);
+    if (object.size > Number(file.max_bytes) || object.size > 12 * 1024 * 1024 || object.contentType !== 'image/jpeg') {
       await object.stream.cancel();
       await reject('O arquivo não corresponde ao JPG autorizado. Envie de novo.');
     }

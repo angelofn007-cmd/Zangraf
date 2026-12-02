@@ -1,6 +1,6 @@
 import 'server-only';
 import {randomBytes, randomUUID} from 'node:crypto';
-import {del, get, put} from '@vercel/blob';
+import {deleteObjects, getObject, putObject} from './storage';
 import sharp from 'sharp';
 import {getDatabase} from './db';
 import {AdminError} from './admin-access';
@@ -17,7 +17,7 @@ const blobPaths=(pages:StoredPage[])=>pages.map(p=>p.pathname).filter((p):p is s
 const allBlobPaths=(row:Pick<ShareRow,'pages'|'pending'>)=>[...blobPaths(row.pages||[]),...blobPaths(row.pending?.pages||[])];
 /** Bytes guardados (publicados + pendentes) de links ainda válidos. */
 const USED_BYTES_SQL="COALESCE(sum(bytes+COALESCE(CAST(pending->>'$.bytes' AS SIGNED),0)),0) AS bytes FROM zangraf_album_shares WHERE expires_at>now()";
-async function removeBlobs(paths:string[]){if(paths.length)await del(paths).catch(()=>undefined);}
+async function removeBlobs(paths:string[]){if(paths.length)await deleteObjects(paths).catch(()=>undefined);}
 
 function toPublic(row:ShareRow,comments:ApprovalComment[]):PublicApproval{
  return {albumName:row.album_name,version:row.version,status:row.status,approvedBy:row.approved_by,approvedAt:row.approved_at?.toISOString()??null,expiresAt:row.expires_at.toISOString(),
@@ -99,7 +99,7 @@ export async function uploadApprovalPage(userId:string,shareId:string,position:n
   const mine=await client.query('SELECT '+USED_BYTES_SQL+' AND user_id=$1',[userId]);
   if(Number(mine.rows[0].bytes)-previous+bytes.length>APPROVAL_USER_BUDGET_BYTES)throw new AdminError('Você atingiu o limite de espaço para aprovações. Encerre links antigos e tente de novo.',507);
   pathname=`aprovacoes/${row.id}/v${pending.version}/${position}-${randomUUID().slice(0,8)}.jpg`;
-  await put(pathname,bytes,{access:'private',addRandomSuffix:false,contentType:'image/jpeg'});
+  await putObject(pathname,bytes,'image/jpeg');
   replaced=pending.pages[position].pathname;
   const next:PendingVersion={...pending,pages:pending.pages.map((p,i)=>i===position?{...p,pathname,width:meta.width!,height:meta.height!,size:bytes.length}:p),bytes:pending.bytes-previous+bytes.length};
   await client.query('UPDATE zangraf_album_shares SET pending=$2,updated_at=now() WHERE id=$1',[row.id,JSON.stringify(next)]);
@@ -145,8 +145,8 @@ export async function publicApproval(token:string):Promise<PublicApproval|null>{
 export async function publicApprovalImage(token:string,position:number){
  const row=await publicRow(token);
  if(!row||row.status==='uploading'||!Number.isInteger(position)||!row.pages[position]?.pathname)return null;
- const object=await get(row.pages[position].pathname!,{access:'private'});
- return object&&object.statusCode===200?{stream:object.stream,version:row.version}:null;
+ const object=await getObject(row.pages[position].pathname!);
+ return object?{stream:object.stream,version:row.version}:null;
 }
 
 /** Comentário ou aprovação do cliente final. */

@@ -1,6 +1,6 @@
 import 'server-only';
 import {createHash} from 'node:crypto';
-import {del, get} from '@vercel/blob';
+import {deleteObjects, getObject} from '../storage';
 import sharp from 'sharp';
 import {getDatabase} from '../db';
 import {recordOrderEvent} from '../order-events';
@@ -134,7 +134,7 @@ export async function deliverOrder(orderId: string, {userId = null, budgetMs = D
     if (deleteTemporaryEnabled(process.env)) {
       const pending = files.filter(file => !file.blob_deleted_at);
       if (pending.length) {
-        await del(pending.map(file => file.pathname));
+        await deleteObjects(pending.map(file => file.pathname));
         await db.query(`UPDATE zangraf_order_files SET blob_deleted_at=now(3) WHERE order_id=$1 AND delivered_at IS NOT NULL AND blob_deleted_at IS NULL`, [orderId]);
       }
     }
@@ -168,8 +168,8 @@ async function osItems(os: number): Promise<Map<number, number>> {
 
 /** Lê a cópia temporária e confere: JPG de verdade, mesmas medidas em pixels e mesmo tamanho recebido do cliente. */
 async function readTemporary(file: FileRow): Promise<{bytes: Buffer; sha256: string}> {
-  const object = await get(file.pathname, {access: 'private'}).catch(() => null);
-  if (!object || object.statusCode !== 200 || !object.stream) throw new SyncError(`A cópia temporária de ${file.filename} não foi encontrada.`, 409);
+  const object = await getObject(file.pathname).catch(() => null);
+  if (!object) throw new SyncError(`A cópia temporária de ${file.filename} não foi encontrada.`, 409);
   const bytes = Buffer.from(await new Response(object.stream).arrayBuffer());
   if (Number(file.size_bytes) > 0 && bytes.length !== Number(file.size_bytes)) throw new SyncError(`${file.filename} mudou de tamanho desde o recebimento (${bytes.length} de ${file.size_bytes} bytes).`, 409);
   const meta = await sharp(bytes, {limitInputPixels: 100_000_000}).metadata().catch(() => null);
