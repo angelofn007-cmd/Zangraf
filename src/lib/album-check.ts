@@ -7,11 +7,12 @@ export const SAFE_MARGIN_MM=5;
 /** Faixa em volta da dobra central em que um rosto fica "dentro" da dobra. */
 export const FOLD_BAND_MM=12;
 
-export type IssueKind='low-dpi'|'fold-face'|'text-edge'|'empty-frame'|'duplicate'|'limit-dpi'|'fold-photo'|'text-fold'|'empty-spread';
+export type IssueKind='blank-cover'|'low-dpi'|'fold-face'|'text-edge'|'empty-frame'|'duplicate'|'limit-dpi'|'fold-photo'|'text-fold'|'empty-spread';
 export type AlbumIssue={kind:IssueKind;level:'error'|'warning';page:number;frame?:number;textId?:string;detail:string};
 
 /** Títulos, explicações e ordem de exibição de cada tipo de problema. */
 export const ISSUE_INFO:Record<IssueKind,{title:string;hint:string}>={
+ 'blank-cover':{title:'Sua capa está em branco',hint:'A capa será impressa em branco. Se não foi de propósito, coloque uma foto, um fundo ou um texto.'},
  'low-dpi':{title:'Fotos que podem sair borradas',hint:'A foto está grande demais para a resolução dela. Diminua o zoom, use um quadro menor ou envie o arquivo original.'},
  'fold-face':{title:'Rosto na dobra da capa',hint:'Um rosto ficou bem em cima do dorso da capa. Arraste a foto para o lado ou troque o layout.'},
  'text-edge':{title:'Texto perto do corte',hint:`Textos a menos de ${SAFE_MARGIN_MM} mm da borda podem ser cortados no acabamento. Afaste-os da beirada.`},
@@ -22,7 +23,7 @@ export const ISSUE_INFO:Record<IssueKind,{title:string;hint:string}>={
  'text-fold':{title:'Texto na dobra',hint:'Parte do texto cai na dobra central e pode ficar difícil de ler.'},
  'empty-spread':{title:'Lâminas em branco',hint:'Lâminas sem fotos nem textos serão impressas em branco.'},
 };
-export const ISSUE_ORDER:IssueKind[]=['low-dpi','fold-face','text-edge','empty-frame','duplicate','limit-dpi','fold-photo','text-fold','empty-spread'];
+export const ISSUE_ORDER:IssueKind[]=['blank-cover','low-dpi','fold-face','text-edge','empty-frame','duplicate','limit-dpi','fold-photo','text-fold','empty-spread'];
 
 /** Ponto importante da foto (0–1), por exemplo o centro de um rosto, quando conhecido. */
 export type FaceLookup=(photoId:string)=>{x:number;y:number}[]|undefined;
@@ -31,6 +32,22 @@ export function pageLabel(project:LayoutProject,page:number){
  if(page>=0)return `Lâmina ${page+1}`;
  if(page===-1)return project.productionModel?.coverMode==='wrap'?'Capa':'Capa (frente)';
  return 'Capa (verso)';
+}
+
+/**
+ * Capa da frente personalizável sem nada: nem foto, fundo, texto ou ícone. Pode ser de propósito, então é só um aviso.
+ * Quadros vazios na capa já são apontados um a um.
+ */
+export function isCoverBlank(project:LayoutProject){
+ if(!coverPageIndices(project.productionModel?.coverMode).includes(-1))return false;
+ const cover=project.cover;
+ if(!cover)return true;
+ const part=cover.composition;
+ if(cover.photo.photoId||part?.slots.length)return false;
+ const white=(color?:string)=>!color||/^#f{3}(f{3})?$/i.test(color);
+ if(!white(cover.color)||!white(part?.background)||!white(part?.rightBackground))return false;
+ for(const layer of [cover,part])if(layer&&(layer.backgroundPhotoId||layer.surface||(layer.texture&&layer.texture!=='none')||layer.icons?.length||layer.texts?.some(t=>t.text.trim())))return false;
+ return !!cover.customText||!(cover.title.trim()||cover.subtitle.trim());
 }
 
 /** Caixa aproximada ocupada pelo texto, em mm. Estima a quebra de linha pelo tamanho médio das letras. */
@@ -98,6 +115,7 @@ export function checkAlbum(project:LayoutProject,faces?:FaceLookup):AlbumIssue[]
    issues.push({kind:'empty-spread',level:'warning',page,detail:'Sem fotos nem textos'});
  });
 
+ if(isCoverBlank(project))issues.push({kind:'blank-cover',level:'warning',page:-1,detail:'Sem foto, fundo ou texto'});
  // Capas: resolução, quadros vazios e repetições.
  const covers=coverPageIndices(project.productionModel?.coverMode);
  for(const [cover,page] of [[project.cover,-1],[project.backCover,-2]] as const){

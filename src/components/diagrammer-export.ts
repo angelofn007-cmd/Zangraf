@@ -1,6 +1,7 @@
 import {ensureProjectFonts} from '@/lib/album-fonts';
 import {drawIcons,drawTexture,surfaceFit,surfaceUrl} from '@/lib/album-decorations';
 import {coverPageIndices} from '@/lib/cover-production';
+import {isCoverBlank} from '@/lib/album-check';
 import { cropRectangle, defaultCover, defaultBackCover, spreadRectangles, projectSpec, frameGeometry, printDimensions, validateProjectForPrint, type LayoutProject, type Slot, loadProject } from '@/lib/layout-projects';
 import {drawCoverText,drawAlbumTexts} from './diagrammer-text';
 import {applyPhotoAdjust,isNeutralAdjust,photoWarmthLayer} from '@/lib/photo-adjust';
@@ -151,6 +152,7 @@ export function printWarnings(project:LayoutProject):string[]{
  if(coverPageIndices(project.productionModel?.coverMode).includes(-1)&&project.cover?.photo.photoId){const s=projectSpec(project,-1);check(project.cover.photo,s.widthMm+s.bleedMm*2,s.heightMm+s.bleedMm*2);}
  for(const [cover,index] of [[project.cover,-1],[project.backCover,-2]] as const){if(!coverPageIndices(project.productionModel?.coverMode).includes(index))continue;if(cover?.composition){const s=projectSpec(project,index);for(const [i,r] of spreadRectangles(cover.composition).entries()){if(!cover.composition.slots[i]?.photoId&&Math.abs(r.x+r.w/2-.5)<.001&&r.w<.15)continue;const {image}=frameGeometry(r,{...s,widthMm:s.widthMm/2},false,cover.composition.spacing);check(cover.composition.slots[i],image.w,image.h);}}}
  if(project.backCover?.photo.photoId&&coverPageIndices(project.productionModel?.coverMode).includes(-2)){const s=projectSpec(project,-2);check(project.backCover.photo,s.widthMm+s.bleedMm*2,s.heightMm+s.bleedMm*2);}
+ if(isCoverBlank(project))warnings.push('Sua capa está em branco e será impressa assim. Se não foi de propósito, volte ao diagramador e coloque uma foto, um fundo ou um texto.');
  if(emptyFrames)warnings.push(`${emptyFrames} quadro(s) vazio(s) serão exportados sem fotografia.`);
  if(lowResolution)warnings.push(`${lowResolution} aplicação(ões) de foto têm resolução inferior a ${spec.dpi} DPI ou dimensões ainda desconhecidas. A ampliação não acrescenta detalhes à imagem.`);
  return warnings;

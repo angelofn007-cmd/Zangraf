@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),load=require('./load-ts.cjs');
-const {checkAlbum,textBox}=load('src/lib/album-check.ts');
+const {checkAlbum,isCoverBlank,textBox}=load('src/lib/album-check.ts');
 const {createProject,createSpread,emptySlot}=load('src/lib/layout-projects.ts');
 
 const photo=(id,width=6000,height=4000,name=id+'.jpg')=>({id,name,blob:{size:width},width,height});
@@ -10,6 +10,7 @@ const kinds=issues=>issues.map(i=>i.kind).sort();
 function album(){
  const project=createProject();
  project.photos=[photo('a'),photo('b')];
+ project.cover.color='#123456';
  project.spreads=[{...createSpread('dupla'),slots:[slot('a'),slot('b')]}];
  return project;
 }
@@ -94,4 +95,15 @@ test('Caixa de texto mais alta centraliza o texto na vertical',()=>{
  const short=textBox(base,300,300),tall=textBox({...base,height:40},300,300);
  assert.ok(tall.top>short.top,'o texto desce para o meio da caixa');
  assert.ok(Math.abs((tall.top-30)-(30+120-tall.bottom))<1e-6,'mesma folga em cima e embaixo');
+});
+
+test('Capa em branco avisa sem impedir; qualquer conteúdo na capa ou capa sem personalização tira o aviso',()=>{
+ const project=album();project.cover.color='#ffffff';
+ const issue=checkAlbum(project).find(i=>i.kind==='blank-cover');
+ assert.equal(issue.level,'warning');assert.equal(issue.page,-1);
+ const text={text:'Ana e Léo',x:10,y:10,width:80,fontSize:20};
+ for(const change of [{photo:slot('a')},{color:'#000000'},{surface:'marmore'},{texture:'linen'},{backgroundPhotoId:'a'},{icons:[{}]},{texts:[text]}])
+  assert.equal(isCoverBlank({...project,cover:{...project.cover,...change}}),false,JSON.stringify(change));
+ for(const change of [{texture:'none'},{texts:[{...text,text:'  '}]}])assert.equal(isCoverBlank({...project,cover:{...project.cover,...change}}),true);
+ assert.equal(isCoverBlank({...project,productionModel:{coverMode:'none'}}),false);
 });

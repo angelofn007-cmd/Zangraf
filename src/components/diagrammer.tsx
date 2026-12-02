@@ -875,10 +875,10 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   const t:AlbumText={...newAlbumText(),text:'Nossa história',rotation:90,fontSize:size,align:'center',width:currentSpec.heightMm*.8/currentSpec.widthMm*100,x:50-lineMm/currentSpec.widthMm*50,y:10};
   updateTexts([...texts,t]);setTextId(t.id);setFreshTextId(t.id);setPanel('text');setPanelOpen(true);
  }
- /** Finalizar: com algo impedindo a impressão abre a revisão; senão, a entrega animada e a prévia (3D/4D) com enviar para aprovar e finalizar compra. */
+ /** Finalizar: com algo impedindo a impressão ou a capa em branco abre a revisão; senão, a entrega animada e a prévia (3D/4D) com enviar para aprovar e finalizar compra. */
  function finishAlbum(){
   if(printOpen){setPrintOpen(false);return;}
-  if(issueErrors||projectPrintError||formatError){setPrintOpen(true);return;}
+  if(issueErrors||issues.some(i=>i.kind==='blank-cover')||projectPrintError||formatError){setPrintOpen(true);return;}
   preloadSounds();setPreviewPage(-1);setShareOpen(false);setShowPreview(true);
  }
  async function continueOrder(){
