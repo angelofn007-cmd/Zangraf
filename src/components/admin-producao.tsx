@@ -1,6 +1,8 @@
 'use client';
 import {useCallback, useEffect, useState} from 'react';
 import {AlertTriangle, CheckCircle2, ClipboardList, ExternalLink, FileSearch, Plug, RefreshCw, Ruler, Search, ShieldAlert, Type, X} from 'lucide-react';
+import {ProductSaxCodes} from './admin-sax-codes';
+import type {ProductLike, SaxSlot} from '@/lib/sax-codes.mjs';
 import {adminApi, Card, Chips, dateTime, money, PaperFeed, Pill, PrinterLoader} from './admin-ui';
 import {isProductionStatus, PRODUCTION_LABELS, PRODUCTION_STATUSES, type ProductionStatus} from '@/lib/production-status';
 
@@ -17,9 +19,9 @@ type Check = {ok: boolean; issues: string[]; site: string; sax: string} | null;
 type MapRow = {
   siteProductId: string; laminaCodigo: number; capaCodigo: number | null; estojoCodigo: number | null; laminaQuantidade: 'por_lamina' | 'por_album';
   snapshot: {lamina?: {codigo: number; descricao: string; dimensoes: Dim} | null; capa?: {codigo: number; descricao: string; dimensoes: Dim} | null; estojo?: {codigo: number; descricao: string} | null; checks?: {lamina: Check; capa: Check}; capaCombina?: boolean | null} | null;
-  checkedAt: string | null;
+  checkedAt: string | null; slots?: SaxSlot[];
 };
-type SiteProduct = {id: string; name: string; kind: string; size: string | null; active: boolean; hasModel: boolean; stocks: string[]};
+type SiteProduct = {id: string; name: string; kind: string; size: string | null; active: boolean; hasModel: boolean; stocks: string[]; detail?: ProductLike};
 type SaxProduct = {codigo: number; descricao: string; tipo: string; ativo: boolean; dimensoes: Dim; disposicao?: string | null};
 type Os = {os: number; pedido_id: number | null; status: number; status_descricao: string; situacao: string; cliente: {codigo: number; nome: string}; contrato: string | null; observacoes: string | null; data_cadastro: string; previsao_entrega: string | null; total_geral: number; produtos: {codigo: number; descricao: string; quantidade: number; op: string | number | null}[]};
 type Diagramacao = {id: number; situacao: string; fotos_faltando: number; item: number; item_capa: number | null; aprovacao: string; laminas: string[]; mensagem: string | null; link?: string | null; link_validade?: string | null};
@@ -123,6 +125,19 @@ function MapEditor({product, stockKey, map, onSaved, onCancel, notify, connected
   </form>;
 }
 
+/** Resumo dos códigos por espaço: quantas lâminas e capas, e quantos ainda em branco. */
+function SlotSummary({slots}: {slots: SaxSlot[]}) {
+  const count = (parte: SaxSlot['parte']) => slots.filter(s => s.parte === parte).length;
+  const blank = slots.filter(s => !s.codigo).length;
+  const laminas = count('lamina'), capas = count('capa'), componentes = count('componente');
+  return <>
+    {laminas > 0 && <span>{laminas === 1 ? '1 lâmina' : `${laminas} lâminas`}</span>}
+    {capas > 0 && <span>{capas === 1 ? '1 capa' : `${capas} capas`}</span>}
+    {componentes > 0 && <span>{componentes === 1 ? '1 código' : `${componentes} códigos`}</span>}
+    {blank ? <Pill tone="warn">{blank} em branco</Pill> : <Pill tone="ok">completo</Pill>}
+  </>;
+}
+
 function ProductMapping({connected, notify}: {connected: boolean; notify: Notify}) {
   const [products, setProducts] = useState<SiteProduct[] | null>(null);
   const [maps, setMaps] = useState<MapRow[]>([]);
@@ -167,7 +182,7 @@ function ProductMapping({connected, notify}: {connected: boolean; notify: Notify
         return <article className={'ax-map-row' + (open ? ' open' : '')} key={key}>
           <div className="ax-map-summary">
             <div className="ax-map-name"><strong>{product.name}{stock && <span className="ax-stock"> @ {stock}</span>}</strong><small>{product.size ?? '—'} · {product.hasModel ? 'modelo de impressão ✓' : 'sem modelo de impressão'}{product.active ? '' : ' · inativo'}</small></div>
-            <div className="ax-map-codes">{map ? <>
+            <div className="ax-map-codes">{map?.slots?.length ? <SlotSummary slots={map.slots}/> : map ? <>
               <span title={map.snapshot?.lamina?.descricao}>Lâmina <b>#{map.laminaCodigo}</b></span>
               {map.capaCodigo && <span title={map.snapshot?.capa?.descricao}>Capa <b>#{map.capaCodigo}</b></span>}
               {map.estojoCodigo && <span title={map.snapshot?.estojo?.descricao}>Estojo <b>#{map.estojoCodigo}</b></span>}
@@ -177,11 +192,12 @@ function ProductMapping({connected, notify}: {connected: boolean; notify: Notify
               <button type="button" onClick={() => setEditing(open ? null : key)} aria-expanded={open}>{map ? 'Editar' : 'Associar'}</button>
               {map && connected && <button type="button" disabled={checking !== null} onClick={() => check(key)}><Ruler size={13} aria-hidden="true"/> {checking === key ? 'Conferindo…' : 'Conferir medidas'}</button>}
               {map && <button type="button" className="aw-danger" onClick={() => remove(key)}>Remover</button>}
-              {!stock && product.stocks.length > 0 && <select aria-label={`Associar uma gramatura de ${product.name}`} value="" onChange={e => { if (e.target.value) setEditing(product.id + '@' + e.target.value); }}><option value="">+ gramatura</option>{product.stocks.filter(s => !maps.some(m => m.siteProductId === product.id + '@' + s)).map(s => <option key={s} value={s}>{s}</option>)}</select>}
+              {!stock && !map?.slots?.length && product.stocks.length > 0 && <select aria-label={`Associar uma gramatura de ${product.name}`} value="" onChange={e => { if (e.target.value) setEditing(product.id + '@' + e.target.value); }}><option value="">+ gramatura</option>{product.stocks.filter(s => !maps.some(m => m.siteProductId === product.id + '@' + s)).map(s => <option key={s} value={s}>{s}</option>)}</select>}
             </div>
           </div>
           {map?.snapshot?.checks && [map.snapshot.checks.lamina, map.snapshot.checks.capa].some(c => c && !c.ok) && <ul className="ax-issues">{[map.snapshot.checks.lamina, map.snapshot.checks.capa].flatMap(c => c?.issues ?? []).map((issue, i) => <li key={i}><AlertTriangle size={13} aria-hidden="true"/>{issue}</li>)}</ul>}
-          {open && <MapEditor product={product} stockKey={key} map={map} connected={connected} notify={notify} onCancel={() => setEditing(null)} onSaved={saved => { setMaps(list => [...list.filter(m => m.siteProductId !== saved.siteProductId), saved]); setEditing(null); }}/>}
+          {open && map?.slots?.length ? <div className="ax-map-editor"><ProductSaxCodes productId={key} product={product.detail ?? {id: key}} onSaved={slots => setMaps(list => list.map(m => m.siteProductId === key ? {...m, slots} : m))}/><div className="ax-row-end"><button type="button" className="aw-button aw-secondary ax-small" onClick={() => setEditing(null)}>Fechar</button></div></div>
+           : open && <MapEditor product={product} stockKey={key} map={map} connected={connected} notify={notify} onCancel={() => setEditing(null)} onSaved={saved => { setMaps(list => [...list.filter(m => m.siteProductId !== saved.siteProductId), saved]); setEditing(null); }}/>}
         </article>;
       })}
       {editing && editing.includes('@') && !rows.some(r => r.key === editing) && (() => {

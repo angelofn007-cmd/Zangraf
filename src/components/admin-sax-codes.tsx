@@ -38,7 +38,7 @@ const measure = (p: SaxProduct) => p.dimensoes?.largura_total && p.dimensoes?.al
  * na lista de produtos da produção (por nome ou código).
  * Não usa <form>: fica dentro do formulário do produto.
  */
-export function ProductSaxCodes({productId, product}: {productId: string; product: ProductLike}) {
+export function ProductSaxCodes({productId, product, onSaved}: {productId: string; product: ProductLike; onSaved?: (slots: SaxSlot[]) => void}) {
   const [codes, setCodes] = useState<Codes | null>(null);
   const [text, setText] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<{tone: 'ok' | 'error' | 'info'; message: string} | null>(null);
@@ -102,7 +102,7 @@ export function ProductSaxCodes({productId, product}: {productId: string; produc
     try {
       const slots = codes.slots.map(slot => ({...slot, codigo: text[keyOf(slot)]?.trim() || null}));
       const result = await adminApi<{codes: Codes}>('producao/codigos', {method: 'PUT', body: JSON.stringify({siteProductId: productId, capaRegra: codes.capaRegra, laminaQuantidade: codes.laminaQuantidade, slots})});
-      load(result.codes);
+      load(result.codes); onSaved?.(result.codes.slots);
       setStatus({tone: 'ok', message: result.codes.blank ? `Códigos salvos. ${result.codes.blank} ainda em branco.` : 'Todos os códigos preenchidos.'});
     } catch (e) { setStatus({tone: 'error', message: (e as Error).message}); } finally { setBusy(false); }
   }

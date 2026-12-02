@@ -9,14 +9,18 @@ export async function GET() {
   try {
     await requireAdmin();
     const [products, maps, models] = await Promise.all([
-      getDatabase().query("SELECT id,data->>'$.name' AS name,data->>'$.kind' AS kind,data->>'$.printSizes[0].label' AS size,active FROM zangraf_products ORDER BY data->>'$.name'"),
+      getDatabase().query("SELECT id,data->>'$.name' AS name,data->>'$.kind' AS kind,data->>'$.printSizes[0].label' AS size,active,data FROM zangraf_products ORDER BY data->>'$.name'"),
       listProductMaps().catch(() => []),
       getPrintModels().catch(() => []),
     ]);
     const stocks: Record<string, string[]> = {};
     for (const model of models) stocks[model.productId] = [...new Set([...(stocks[model.productId] ?? []), ...model.variants.map(v => v.stock).filter((s): s is string => !!s)])];
     return adminResponse({
-      products: products.rows.map(row => ({...row, kind: row.kind ?? 'album', hasModel: models.some(m => m.productId === row.id), stocks: stocks[row.id] ?? []})),
+      products: products.rows.map(({data, ...row}) => ({
+        ...row, kind: row.kind ?? 'album', hasModel: models.some(m => m.productId === row.id), stocks: stocks[row.id] ?? [],
+        // O necessário para o editor de códigos (espaços de lâmina e capa por regra).
+        detail: {id: row.id, kind: data?.kind, category: data?.category, printSizes: data?.printSizes, options: {sheets: data?.options?.sheets, covers: data?.options?.covers}},
+      })),
       maps,
     });
   } catch (error) { return producaoRouteError(error); }
