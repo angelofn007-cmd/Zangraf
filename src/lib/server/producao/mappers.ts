@@ -3,7 +3,7 @@
  * Testadas em tests/producao.cjs.
  */
 import type {ClienteBody, Dimensoes, DiagramacaoBody, OsBody, WebhookPayload} from './types';
-import {capaSlotFor, type SaxSlot, type SaxTipo} from '../../sax-codes.mjs';
+import {capaSlotFor, laminaSlotFor, type SaxSlot, type SaxTipo} from '../../sax-codes.mjs';
 
 export class MapperError extends Error {
   constructor(message: string, public missing: string[] = []) { super(message); this.name = 'MapperError'; }
@@ -97,6 +97,15 @@ export function itemSheets(item: SiteOrderItem): number {
  * Pedido do site → corpo do POST /os. A chave_integracao é o id do pedido: reenviar não cria outra OS.
  * Cada álbum vira lâmina (quantidade de lâminas × álbuns) + capa (1 por álbum) + estojo opcional.
  */
+/** Código SAX da lâmina de um item (pela gramatura e acabamento escolhidos), ou null. */
+export function laminaCodeFor(maps: ProductMap[], item: SiteOrderItem): number | null {
+  const stock = item.configuration?.stock ?? item.productionModel?.stock ?? null;
+  const map = resolveProductMap(maps, item.productId ?? item.product?.id ?? '', stock);
+  if (!map) return null;
+  if (map.slots?.length) return laminaSlotFor(map.slots, stock, item.configuration?.finish ?? null)?.codigo ?? null;
+  return map.laminaCodigo ?? null;
+}
+
 export function orderToOsBody(order: SiteOrder, maps: ProductMap[], saxClientId: number): OsBody {
   if (!Number.isInteger(saxClientId) || saxClientId <= 0) throw new MapperError('Escolha o cliente do SAX para gerar a OS.');
   if (!/^[0-9a-f-]{36}$/i.test(order.id)) throw new MapperError('Identificador do pedido inválido.');
@@ -128,9 +137,11 @@ export function orderToOsBody(order: SiteOrder, maps: ProductMap[], saxClientId:
       }
       const sheets = itemSheets(item);
       if (!sheets && map.laminaQuantidade !== 'por_album') throw new MapperError(`Não foi possível saber a quantidade de lâminas de “${name}”.`);
-      const lamina = map.slots.find(s => s.parte === 'lamina');
+      const finish = item.configuration?.finish ?? null;
+      const lamina = laminaSlotFor(map.slots, stock, finish);
+      if (map.slots.some(s => s.parte === 'lamina' && s.gramatura) && !lamina) throw new MapperError(`Escolha a gramatura e o acabamento de “${name}” (as lâminas têm um código para cada combinação).`);
       if (lamina?.codigo) add(lamina.codigo, map.laminaQuantidade === 'por_album' ? quantity : sheets * quantity); else missing('código da lâmina');
-      const capa = capaSlotFor(map.slots, sheets);
+      const capa = capaSlotFor(map.slots, sheets, stock);
       if (capa?.codigo) add(capa.codigo, quantity);
       else if (map.slots.some(s => s.parte === 'capa')) missing(capa ? capa.rotulo : `capa para ${sheets} lâminas`);
       lines.push(`${quantity}x ${name}${sheets ? ` (${sheets} lâminas)` : ''}${item.configuration?.cover ? ' · ' + item.configuration.cover : ''}${stock ? ' · ' + stock : ''}`);

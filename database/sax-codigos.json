@@ -1,0 +1,2922 @@
+{
+ "gerado": "2026-12-01",
+ "fonte": "GET /produtos?ativos=0 da produção",
+ "produtos": {
+  "album-24x34-antirrisco": {
+   "capaRegra": "cada_5",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2874,
+     "descricao": "LAMINA 24X34 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2520,
+     "descricao": "LAMINA 24X34 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2561,
+     "descricao": "LAMINA 24X34 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2543,
+     "descricao": "LAMINA 24X34 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "500 g",
+     "codigo": 3193,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 10L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "500 g",
+     "codigo": 3194,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 15L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "500 g",
+     "codigo": 3195,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 20L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "500 g",
+     "codigo": 3196,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 25L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "500 g",
+     "codigo": 3197,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 30L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "500 g",
+     "codigo": 3198,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 35L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "500 g",
+     "codigo": 3199,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 40L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "500 g",
+     "codigo": 3200,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 45L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "500 g",
+     "codigo": 3201,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 50L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "500 g",
+     "codigo": 3202,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 55L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "500 g",
+     "codigo": 3203,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 60L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "800 g",
+     "codigo": 3204,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 10L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "800 g",
+     "codigo": 3205,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 15L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "800 g",
+     "codigo": 3206,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 20L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "800 g",
+     "codigo": 3207,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 25L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "800 g",
+     "codigo": 3208,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 30L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "800 g",
+     "codigo": 3209,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 35L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "800 g",
+     "codigo": 3210,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 40L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "800 g",
+     "codigo": 3211,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 45L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "800 g",
+     "codigo": 3212,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 50L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "800 g",
+     "codigo": 3213,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 55L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "800 g",
+     "codigo": 3214,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ANTI RISCO P230 60L 800g",
+     "ativo": true
+    }
+   ]
+  },
+  "album-22x30-1500-gramas": {
+   "capaRegra": "faixas_1500",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2951,
+     "descricao": "LAMINA 22X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2947,
+     "descricao": "LAMINA 22X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2952,
+     "descricao": "LAMINA 22X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2949,
+     "descricao": "LAMINA 22X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 1,
+     "codigo": 2992,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 1500/0-20 GRS A/R",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x24-1500-gramas": {
+   "capaRegra": "faixas_1500",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2872,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2518,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2577,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2541,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 1,
+     "codigo": 2521,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 1500/0-20 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 21,
+     "codigo": 2713,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 1500/20-40 GRS A/R",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x30-1500-gramas": {
+   "capaRegra": "faixas_1500",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2873,
+     "descricao": "LAMINA 24X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2519,
+     "descricao": "LAMINA 24X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2591,
+     "descricao": "LAMINA 24X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2542,
+     "descricao": "LAMINA 24X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 1,
+     "codigo": 2522,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 1500/0-20 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 21,
+     "codigo": 2714,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 1500/20-40 GRS A/R",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x34-1500-gramas": {
+   "capaRegra": "faixas_1500",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2874,
+     "descricao": "LAMINA 24X34 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2520,
+     "descricao": "LAMINA 24X34 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2561,
+     "descricao": "LAMINA 24X34 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2543,
+     "descricao": "LAMINA 24X34 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 1,
+     "codigo": 2523,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 1500/0-20 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 21,
+     "codigo": 2715,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 1500/20-40 GRS A/R",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x22-1500-gramas": {
+   "capaRegra": "faixas_1500",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2876,
+     "descricao": "LAMINA 30X22 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2580,
+     "descricao": "LAMINA 30X22 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2593,
+     "descricao": "LAMINA 30X22 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2584,
+     "descricao": "LAMINA 30X22 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 1,
+     "codigo": 2596,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 1500/0-20 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 21,
+     "codigo": 2717,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 1500/20-40 GRS A/R",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x30-1500-gramas": {
+   "capaRegra": "faixas_1500",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2878,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2670,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2630,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2672,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 1,
+     "codigo": 2631,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 1500/0-20 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 21,
+     "codigo": 2718,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 1500/20-40 GRS A/R",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x40-1500-gramas": {
+   "capaRegra": "faixas_1500",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2879,
+     "descricao": "LAMINA 30X40 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2525,
+     "descricao": "LAMINA 30X40 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2594,
+     "descricao": "LAMINA 30X40 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2544,
+     "descricao": "LAMINA 30X40 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 1,
+     "codigo": 2524,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 1500/0-20 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 21,
+     "codigo": 2719,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 1500/20-40 GRS A/R",
+     "ativo": true
+    }
+   ]
+  },
+  "album-34x24-1500-gramas": {
+   "capaRegra": "faixas_1500",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2880,
+     "descricao": "LAMINA 34X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2581,
+     "descricao": "LAMINA 34X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2595,
+     "descricao": "LAMINA 34X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2585,
+     "descricao": "LAMINA 34X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 1,
+     "codigo": 2597,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 1500/0-20 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 21,
+     "codigo": 2721,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 1500/20-40 GRS A/R",
+     "ativo": true
+    }
+   ]
+  },
+  "album-22x30-acrilico": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2951,
+     "descricao": "LAMINA 22X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2947,
+     "descricao": "LAMINA 22X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2952,
+     "descricao": "LAMINA 22X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2949,
+     "descricao": "LAMINA 22X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2940,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ACRÍLICO UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x24-acrilico": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2872,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2518,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2577,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2541,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2601,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ACRÍLICO UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x30-acrilico": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2873,
+     "descricao": "LAMINA 24X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2519,
+     "descricao": "LAMINA 24X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2591,
+     "descricao": "LAMINA 24X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2542,
+     "descricao": "LAMINA 24X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2602,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ACRÍLICO UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x34-acrilico": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2874,
+     "descricao": "LAMINA 24X34 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2520,
+     "descricao": "LAMINA 24X34 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2561,
+     "descricao": "LAMINA 24X34 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2543,
+     "descricao": "LAMINA 24X34 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2603,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 ACRÍLICO UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x22-acrilico": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2876,
+     "descricao": "LAMINA 30X22 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2580,
+     "descricao": "LAMINA 30X22 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2593,
+     "descricao": "LAMINA 30X22 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2584,
+     "descricao": "LAMINA 30X22 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2605,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ACRÍLICO UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x30-acrilico": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2878,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2670,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2630,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2672,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2681,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ACRÍLICO UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x40-acrilico": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2879,
+     "descricao": "LAMINA 30X40 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2525,
+     "descricao": "LAMINA 30X40 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2594,
+     "descricao": "LAMINA 30X40 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2544,
+     "descricao": "LAMINA 30X40 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2606,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ACRÍLICO UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-34x24-acrilico": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2880,
+     "descricao": "LAMINA 34X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2581,
+     "descricao": "LAMINA 34X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2595,
+     "descricao": "LAMINA 34X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2585,
+     "descricao": "LAMINA 34X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2607,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ACRÍLICO  UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-22x30-antirrisco": {
+   "capaRegra": "cada_5",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2951,
+     "descricao": "LAMINA 22X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2947,
+     "descricao": "LAMINA 22X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2952,
+     "descricao": "LAMINA 22X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2949,
+     "descricao": "LAMINA 22X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "500 g",
+     "codigo": 3127,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 10L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "500 g",
+     "codigo": 3128,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 15L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "500 g",
+     "codigo": 3129,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 20L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "500 g",
+     "codigo": 3130,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 25L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "500 g",
+     "codigo": 3131,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 30L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "500 g",
+     "codigo": 3132,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 35L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "500 g",
+     "codigo": 3133,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 40L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "500 g",
+     "codigo": 3134,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 45L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "500 g",
+     "codigo": 3135,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 50L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "500 g",
+     "codigo": 3136,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 55L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "500 g",
+     "codigo": 3137,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 60L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "800 g",
+     "codigo": 3138,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 10L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "800 g",
+     "codigo": 3139,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 15L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "800 g",
+     "codigo": 3140,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 20L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "800 g",
+     "codigo": 3141,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 25L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "800 g",
+     "codigo": 3142,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 30L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "800 g",
+     "codigo": 3143,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 35L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "800 g",
+     "codigo": 3144,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 40L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "800 g",
+     "codigo": 3145,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 45L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "800 g",
+     "codigo": 3146,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 50L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "800 g",
+     "codigo": 3147,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 55L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "800 g",
+     "codigo": 3148,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 ANTI RISCO P230 60L 800g",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x24-antirrisco": {
+   "capaRegra": "cada_5",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2872,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2518,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2577,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2541,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "500 g",
+     "codigo": 3149,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 10L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "500 g",
+     "codigo": 3150,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 15L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "500 g",
+     "codigo": 3151,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 20L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "500 g",
+     "codigo": 3152,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 25L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "500 g",
+     "codigo": 3153,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 30L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "500 g",
+     "codigo": 3154,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 35L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "500 g",
+     "codigo": 3155,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 40L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "500 g",
+     "codigo": 3156,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 45L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "500 g",
+     "codigo": 3157,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 50L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "500 g",
+     "codigo": 3158,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 55L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "500 g",
+     "codigo": 3159,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 60L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "800 g",
+     "codigo": 3160,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 10L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "800 g",
+     "codigo": 3161,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 15L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "800 g",
+     "codigo": 3162,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 20L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "800 g",
+     "codigo": 3163,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 25L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "800 g",
+     "codigo": 3164,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 30L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "800 g",
+     "codigo": 3165,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 35L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "800 g",
+     "codigo": 3166,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 40L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "800 g",
+     "codigo": 3167,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 45L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "800 g",
+     "codigo": 3168,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 50L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "800 g",
+     "codigo": 3169,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 55L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "800 g",
+     "codigo": 3170,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 ANTI RISCO P230 60L 800g",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x30-antirrisco": {
+   "capaRegra": "cada_5",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2873,
+     "descricao": "LAMINA 24X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2519,
+     "descricao": "LAMINA 24X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2591,
+     "descricao": "LAMINA 24X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2542,
+     "descricao": "LAMINA 24X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "500 g",
+     "codigo": 3171,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 10L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "500 g",
+     "codigo": 3172,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 15L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "500 g",
+     "codigo": 3173,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 20L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "500 g",
+     "codigo": 3174,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 25L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "500 g",
+     "codigo": 3175,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 30L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "500 g",
+     "codigo": 3176,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 35L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "500 g",
+     "codigo": 3177,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 40L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "500 g",
+     "codigo": 3178,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 45L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "500 g",
+     "codigo": 3179,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 50L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "500 g",
+     "codigo": 3180,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 55L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "500 g",
+     "codigo": 3181,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 60L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "800 g",
+     "codigo": 3182,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 10L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "800 g",
+     "codigo": 3183,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 15L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "800 g",
+     "codigo": 3184,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 20L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "800 g",
+     "codigo": 3185,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 25L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "800 g",
+     "codigo": 3186,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 30L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "800 g",
+     "codigo": 3187,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 35L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "800 g",
+     "codigo": 3188,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 40L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "800 g",
+     "codigo": 3189,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 45L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "800 g",
+     "codigo": 3190,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 50L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "800 g",
+     "codigo": 3191,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 55L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "800 g",
+     "codigo": 3192,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 ANTI RISCO P230 60L 800g",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x22-antirrisco": {
+   "capaRegra": "cada_5",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2876,
+     "descricao": "LAMINA 30X22 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2580,
+     "descricao": "LAMINA 30X22 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2593,
+     "descricao": "LAMINA 30X22 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2584,
+     "descricao": "LAMINA 30X22 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "500 g",
+     "codigo": 3237,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 10L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "500 g",
+     "codigo": 3238,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 15L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "500 g",
+     "codigo": 3239,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 20L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "500 g",
+     "codigo": 3240,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 25L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "500 g",
+     "codigo": 3241,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 30L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "500 g",
+     "codigo": 3242,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 35L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "500 g",
+     "codigo": 3243,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 40L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "500 g",
+     "codigo": 3244,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 45L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "500 g",
+     "codigo": 3245,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 50L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "500 g",
+     "codigo": 3246,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 55L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "500 g",
+     "codigo": 3247,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 60L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "800 g",
+     "codigo": 3248,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 10L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "800 g",
+     "codigo": 3249,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 15L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "800 g",
+     "codigo": 3250,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 20L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "800 g",
+     "codigo": 3251,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 25L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "800 g",
+     "codigo": 3252,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 30L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "800 g",
+     "codigo": 3253,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 35L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "800 g",
+     "codigo": 3254,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 40L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "800 g",
+     "codigo": 3255,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 45L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "800 g",
+     "codigo": 3256,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 50L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "800 g",
+     "codigo": 3257,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 55L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "800 g",
+     "codigo": 3258,
+     "descricao": "ENCADERNADO LAYFLAT 30X22 ANTI RISCO P230 60L 800g",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x30-antirrisco": {
+   "capaRegra": "cada_5",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2878,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2670,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2630,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2672,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "500 g",
+     "codigo": 3281,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 10L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "500 g",
+     "codigo": 3282,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 15L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "500 g",
+     "codigo": 3283,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 20L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "500 g",
+     "codigo": 3284,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 25L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "500 g",
+     "codigo": 3285,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 30L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "500 g",
+     "codigo": 3286,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 35L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "500 g",
+     "codigo": 3287,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 40L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "500 g",
+     "codigo": 3288,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 45L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "500 g",
+     "codigo": 3289,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 50L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "500 g",
+     "codigo": 3290,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 55L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "500 g",
+     "codigo": 3291,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 60L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "800 g",
+     "codigo": 3292,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 10L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "800 g",
+     "codigo": 3293,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 15L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "800 g",
+     "codigo": 3294,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 20L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "800 g",
+     "codigo": 3295,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 25L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "800 g",
+     "codigo": 3296,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 30L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "800 g",
+     "codigo": 3297,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 35L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "800 g",
+     "codigo": 3298,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 40L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "800 g",
+     "codigo": 3299,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 45L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "800 g",
+     "codigo": 3300,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 50L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "800 g",
+     "codigo": 3301,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 55L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "800 g",
+     "codigo": 3302,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 ANTI RISCO P230 60L 800g",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x40-antirrisco": {
+   "capaRegra": "cada_5",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2879,
+     "descricao": "LAMINA 30X40 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2525,
+     "descricao": "LAMINA 30X40 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2594,
+     "descricao": "LAMINA 30X40 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2544,
+     "descricao": "LAMINA 30X40 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "500 g",
+     "codigo": 3303,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 10L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "500 g",
+     "codigo": 3304,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 15L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "500 g",
+     "codigo": 3305,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 20L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "500 g",
+     "codigo": 3306,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 25L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "500 g",
+     "codigo": 3307,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 30L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "500 g",
+     "codigo": 3308,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 35L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "500 g",
+     "codigo": 3309,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 40L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "500 g",
+     "codigo": 3310,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 45L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "500 g",
+     "codigo": 3311,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 50L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "500 g",
+     "codigo": 3312,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 55L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "500 g",
+     "codigo": 3313,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 60L 500g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "800 g",
+     "codigo": 3314,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 10L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "800 g",
+     "codigo": 3315,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 15L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "800 g",
+     "codigo": 3316,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 20L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "800 g",
+     "codigo": 3317,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 25L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "800 g",
+     "codigo": 3318,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 30L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "800 g",
+     "codigo": 3319,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 35L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "800 g",
+     "codigo": 3320,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 40L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "800 g",
+     "codigo": 3321,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 45L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "800 g",
+     "codigo": 3322,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 50L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "800 g",
+     "codigo": 3323,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 55L 800g",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "800 g",
+     "codigo": 3324,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 ANTI RISCO P230 60L 800g",
+     "ativo": true
+    }
+   ]
+  },
+  "album-34x24-antirrisco": {
+   "capaRegra": "cada_5",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2880,
+     "descricao": "LAMINA 34X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2581,
+     "descricao": "LAMINA 34X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2595,
+     "descricao": "LAMINA 34X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2585,
+     "descricao": "LAMINA 34X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "500 g",
+     "codigo": 3325,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 10L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "500 g",
+     "codigo": 3326,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 15L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "500 g",
+     "codigo": 3327,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 20L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "500 g",
+     "codigo": 3328,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 25L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "500 g",
+     "codigo": 3329,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 30L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "500 g",
+     "codigo": 3330,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 35L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "500 g",
+     "codigo": 3331,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 40L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "500 g",
+     "codigo": 3332,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 45L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "500 g",
+     "codigo": 3333,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 50L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "500 g",
+     "codigo": 3334,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 55L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "500 g",
+     "codigo": 3335,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 60L 500g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 10,
+     "gramatura": "800 g",
+     "codigo": 3336,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 10L 800g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 15,
+     "gramatura": "800 g",
+     "codigo": 3337,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 15L 800g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 20,
+     "gramatura": "800 g",
+     "codigo": 3338,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 20L 800g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 25,
+     "gramatura": "800 g",
+     "codigo": 3339,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 25L 800g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 30,
+     "gramatura": "800 g",
+     "codigo": 3340,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 30L 800g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 35,
+     "gramatura": "800 g",
+     "codigo": 3341,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 35L 800g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 40,
+     "gramatura": "800 g",
+     "codigo": 3342,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 40L 800g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 45,
+     "gramatura": "800 g",
+     "codigo": 3343,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 45L 800g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 50,
+     "gramatura": "800 g",
+     "codigo": 3344,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 50L 800g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 55,
+     "gramatura": "800 g",
+     "codigo": 3345,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 55L 800g",
+     "ativo": false
+    },
+    {
+     "parte": "capa",
+     "laminasDe": 60,
+     "gramatura": "800 g",
+     "codigo": 3346,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 ANTI RISCO P230 60L 800g",
+     "ativo": false
+    }
+   ]
+  },
+  "album-22x30-ps": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2951,
+     "descricao": "LAMINA 22X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2947,
+     "descricao": "LAMINA 22X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2952,
+     "descricao": "LAMINA 22X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2949,
+     "descricao": "LAMINA 22X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2941,
+     "descricao": "ENCADERNADO LAYFLAT 22X30 PS - UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x24-ps": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2872,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2518,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2577,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2541,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2890,
+     "descricao": "ENCADERNADO LAYFLAT 24X24 PS - UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x30-ps": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2873,
+     "descricao": "LAMINA 24X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2519,
+     "descricao": "LAMINA 24X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2591,
+     "descricao": "LAMINA 24X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2542,
+     "descricao": "LAMINA 24X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2854,
+     "descricao": "ENCADERNADO LAYFLAT 24X30 PS - UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x34-ps": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2874,
+     "descricao": "LAMINA 24X34 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2520,
+     "descricao": "LAMINA 24X34 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2561,
+     "descricao": "LAMINA 24X34 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2543,
+     "descricao": "LAMINA 24X34 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2846,
+     "descricao": "ENCADERNADO LAYFLAT 24X34 PS - UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x22-ps": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2876,
+     "descricao": "LAMINA 30X22 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2580,
+     "descricao": "LAMINA 30X22 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2593,
+     "descricao": "LAMINA 30X22 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2584,
+     "descricao": "LAMINA 30X22 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2894,
+     "descricao": "ENCADERNADO LAYFLAT 30x22  PS - UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x30-ps": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2878,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2670,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2630,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2672,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2843,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 PS - UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x40-ps": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2879,
+     "descricao": "LAMINA 30X40 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2525,
+     "descricao": "LAMINA 30X40 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2594,
+     "descricao": "LAMINA 30X40 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2544,
+     "descricao": "LAMINA 30X40 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2895,
+     "descricao": "ENCADERNADO LAYFLAT 30x40 PS - UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-34x24-ps": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2880,
+     "descricao": "LAMINA 34X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2581,
+     "descricao": "LAMINA 34X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2595,
+     "descricao": "LAMINA 34X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2585,
+     "descricao": "LAMINA 34X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2842,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 PS - UV",
+     "ativo": true
+    }
+   ]
+  },
+  "album-24x24-tecido": {
+   "capaRegra": "nenhuma",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2872,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2518,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2577,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2541,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x30-vidro": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2878,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2670,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2630,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2672,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 3014,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 VIDRO",
+     "ativo": true
+    }
+   ]
+  },
+  "album-30x40-vidro": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2879,
+     "descricao": "LAMINA 30X40 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2525,
+     "descricao": "LAMINA 30X40 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2594,
+     "descricao": "LAMINA 30X40 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2544,
+     "descricao": "LAMINA 30X40 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2997,
+     "descricao": "ENCADERNADO LAYFLAT 30X40 VIDRO",
+     "ativo": true
+    }
+   ]
+  }
+ }
+}

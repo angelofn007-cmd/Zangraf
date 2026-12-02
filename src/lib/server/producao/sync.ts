@@ -160,6 +160,7 @@ const rowToMap = (row: Record<string, unknown>): ProductMapRow => ({
 const rowToSlot = (row: Record<string, unknown>): SaxSlot => ({
   parte: row.parte as SaxSlot['parte'], ordem: Number(row.ordem), rotulo: String(row.rotulo ?? ''),
   laminasDe: row.laminas_de === null ? null : Number(row.laminas_de), laminasAte: row.laminas_ate === null ? null : Number(row.laminas_ate),
+  gramatura: typeof row.gramatura === 'string' ? row.gramatura : null, acabamento: typeof row.acabamento === 'string' ? row.acabamento : null,
   codigo: row.codigo === null ? null : Number(row.codigo),
 });
 
@@ -195,10 +196,11 @@ export type ProductCodes = {
 };
 
 async function loadSiteProduct(siteProductId: string): Promise<ProductLike & {name?: string}> {
+  // O id vai junto: os limites de lâminas por produto (SHEET_LIMITS) dependem dele.
   if (!/^[-a-zA-Z0-9]{1,100}$/.test(siteProductId)) throw new SyncError('Produto do site inválido.');
   const found = await getDatabase().query('SELECT data FROM zangraf_products WHERE id=$1', [siteProductId]);
   if (!found.rowCount) throw new SyncError('Produto do site não encontrado.', 404);
-  return found.rows[0].data;
+  return {...found.rows[0].data, id: siteProductId};
 }
 
 /** Códigos de um produto: os salvos junto com os espaços padrão da regra (em branco). */
@@ -246,8 +248,8 @@ export async function saveProductCodes(siteProductId: string, input: Record<stri
       [siteProductId, tipo, capaRegra, modo, laminaLegada, capa, componente]);
     await client.query('DELETE FROM zangraf_sax_product_codes WHERE site_product_id=$1', [siteProductId]);
     for (const slot of slots) {
-      await client.query('INSERT INTO zangraf_sax_product_codes(site_product_id,parte,ordem,rotulo,laminas_de,laminas_ate,codigo) VALUES($1,$2,$3,$4,$5,$6,$7)',
-        [siteProductId, slot.parte, slot.ordem, slot.rotulo, slot.laminasDe, slot.laminasAte, slot.codigo]);
+      await client.query('INSERT INTO zangraf_sax_product_codes(site_product_id,parte,ordem,rotulo,laminas_de,laminas_ate,gramatura,acabamento,codigo) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+        [siteProductId, slot.parte, slot.ordem, slot.rotulo, slot.laminasDe, slot.laminasAte, slot.gramatura ?? null, slot.acabamento ?? null, slot.codigo]);
     }
     await client.query('COMMIT');
   } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
@@ -260,8 +262,9 @@ export async function saveProductCodes(siteProductId: string, input: Record<stri
 export async function ensureBlankCodes(): Promise<number> {
   const products = await getDatabase().query('SELECT p.id,p.data FROM zangraf_products p LEFT JOIN zangraf_sax_product_map m ON m.site_product_id=p.id WHERE m.site_product_id IS NULL');
   for (const row of products.rows) {
-    const regra = defaultCapaRegra(row.data);
-    await saveProductCodes(String(row.id), {capaRegra: regra, slots: defaultSlots(row.data, regra)});
+    const product = {...row.data, id: String(row.id)};
+    const regra = defaultCapaRegra(product);
+    await saveProductCodes(String(row.id), {capaRegra: regra, slots: defaultSlots(product, regra)});
   }
   return products.rowCount;
 }

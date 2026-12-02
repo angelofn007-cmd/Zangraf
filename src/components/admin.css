@@ -343,3 +343,19 @@ html[data-theme=dark] .admin-workspace.ax{
 .admin-workspace.ax .ax-timeline small{color:var(--ax-muted)}
 
 .admin-workspace.ax .ax-config-hint{display:block;margin-top:6px;font-size:.78rem;color:var(--ax-muted);overflow-wrap:anywhere}
+.admin-workspace.ax .ax-sax-item{border-bottom:1px solid var(--ax-border);padding:4px 0}
+.admin-workspace.ax .ax-sax-item .ax-sax-row{border-bottom:0}
+.admin-workspace.ax .ax-sax-code{display:flex;gap:6px;align-items:center}
+.admin-workspace.ax .ax-sax-code input{width:100%}
+.admin-workspace.ax .ax-sax-find{flex:none;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--ax-border);border-radius:9px;background:var(--ax-surface);color:var(--ax-ink);cursor:pointer}
+.admin-workspace.ax .ax-sax-find:disabled{opacity:.45;cursor:default}
+.admin-workspace.ax .ax-sax-desc{margin:0 0 4px;font-size:12px;color:var(--ax-muted);overflow-wrap:anywhere}
+.admin-workspace.ax .ax-sax-desc.inactive{color:#9a5b00}
+.admin-workspace.ax .ax-sax-desc.unknown{color:#b42318}
+.admin-workspace.ax .ax-sax-group h5{margin:8px 0 2px;font-size:12px;color:var(--ax-ink)}
+.admin-workspace.ax .ax-sax-picker{display:grid;gap:6px;margin:4px 0 8px;padding:8px;border:1px solid var(--ax-border);border-radius:10px;background:var(--ax-surface)}
+.admin-workspace.ax .ax-sax-picker input{background:var(--ax-surface);color:var(--ax-ink);border:1px solid var(--ax-border);border-radius:9px;padding:8px 10px}
+.admin-workspace.ax .ax-sax-picker ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:260px;overflow:auto}
+.admin-workspace.ax .ax-sax-picker li button{width:100%;text-align:left;border:0;background:none;color:var(--ax-ink);padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px}
+.admin-workspace.ax .ax-sax-picker li button:hover,.admin-workspace.ax .ax-sax-picker li button:focus-visible{background:var(--ax-bg)}
+.admin-workspace.ax .ax-sax-picker li small{display:block;color:var(--ax-muted);font-size:11px}

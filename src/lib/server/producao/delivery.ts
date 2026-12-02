@@ -7,7 +7,7 @@ import {recordOrderEvent} from '../order-events';
 import {producao} from './client';
 import {FtpDeliveryError, openFtp, type FtpTransport} from './ftp';
 import {albumFolderName, buildFtpFolder, deleteTemporaryEnabled, ftpFileName, parseFtpConfig, type FtpConfig} from './ftp-config';
-import {resolveProductMap, type SiteOrderItem} from './mappers';
+import {laminaCodeFor, type SiteOrderItem} from './mappers';
 import {assertPaid, errorInfo, listProductMaps, logSax, refreshOrderFromSax, sendOrder, SyncError} from './sync';
 import {expectedPrintFiles} from '@/lib/order-rules';
 
@@ -84,10 +84,7 @@ export async function deliverOrder(orderId: string, {userId = null, budgetMs = D
     const needsItem = config.folderTemplate.includes('{item}') || config.register;
     let itemIds = await osItems(os);
     const maps = await listProductMaps();
-    const laminaCode = (item: SiteOrderItem) => {
-      const map = resolveProductMap(maps, item.productId ?? item.product?.id ?? '', item.configuration?.stock ?? item.productionModel?.stock ?? null);
-      return map?.slots?.find(slot => slot.parte === 'lamina')?.codigo ?? map?.laminaCodigo ?? null;
-    };
+    const laminaCode = (item: SiteOrderItem) => laminaCodeFor(maps, item);
     if (needsItem && items.some(item => { const code = laminaCode(item); return code && !itemIds.get(code); })) {
       await refreshOrderFromSax(orderId, userId).catch(() => undefined);
       itemIds = await osItems(os);

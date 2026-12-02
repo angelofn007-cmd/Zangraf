@@ -14,6 +14,7 @@ export async function GET(request: Request) {
     const ativos = params.get('ativos') === '0' ? 0 : 1;
     const produtos = await producao.listarProdutos({tipo, busca, ativos});
     const list = Array.isArray(produtos) ? produtos : [];
-    return adminResponse({produtos: list.slice(0, 300), total: list.length});
+    // todos=1: a lista inteira (até 5000), para a busca de códigos no cadastro do produto.
+    return adminResponse({produtos: params.get('todos') === '1' ? list.slice(0, 5000) : list.slice(0, 300), total: list.length});
   } catch (error) { return producaoRouteError(error); }
 }
