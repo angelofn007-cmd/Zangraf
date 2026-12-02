@@ -752,7 +752,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
  const areaPhotoIds=(pickedPhotos.length?pickedPhotos:(spread?.slots||[cover.photo]).map(s=>s.photoId)).filter((id):id is string=>!!id);
  const layoutOptions=photoLayouts(layoutCount,currentRatio);
  /** Medidas da área (lâmina aberta ou capa) para a recomendação não ampliar fotos além da resolução delas. */
- const rankOptions=(ids:(string|null)[])=>({sizes:ids.map(id=>id?photoSizes[id]||{}:{}),areaMm:{width:currentSpec.widthMm*(activePage<0?1:2),height:currentSpec.heightMm},dpi:currentSpec.dpi});
+ const rankOptions=(ids:(string|null)[])=>({sizes:ids.map(id=>id?photoSizes[id]||{}:{}),heads:ids.map(id=>id?subjects.current.get(id)?.heads:undefined),areaMm:{width:currentSpec.widthMm*(activePage<0?1:2),height:currentSpec.heightMm},dpi:currentSpec.dpi});
  // Nas lâminas, layouts de uma página só (a outra vazia) nunca são o "Melhor para suas fotos": ficam no fim da lista.
  const rankedLayouts=areaPhotoIds.length===layoutCount?(list=>activePage>=0?[...list.filter(f=>fillsBothPages(f.layout)),...list.filter(f=>!fillsBothPages(f.layout))]:list)(rankLayoutsForPhotos(layoutOptions,areaPhotoIds.map(aspectOf),currentRatio,rankOptions(areaPhotoIds))):null;
  let projectPrintError='';
@@ -946,7 +946,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
    const result=autoLayoutProject(current,takenAt,projectSpec(current,0),(id,slot,w,h)=>{
     const photo=sizes.get(id),subject=known.get(id);
     return photo?.width&&photo.height&&subject?autoFrame(slot,photo.width,photo.height,w,h,subject):slot;
-   },faces);
+   },faces,new Map([...known].flatMap(([id,subject])=>subject.heads?[[id,subject.heads] as const]:[])));
    const preview=result.project.spreads.map(sp=>({frames:spreadRectangles(sp),ids:sp.slots.map(slot=>slot.photoId)}));
    setBuildShow({stage:'layout',ids,index:total,total,spreads:preview,moments:result.moments,facesFound});
    await wait(Math.min(3400,900+preview.length*280));

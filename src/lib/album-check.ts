@@ -1,4 +1,5 @@
 import {coverSpineMm} from './album-layouts';
+import {BACKGROUND_FACE} from './photo-focus';
 import {coverPageIndices} from './cover-production';
 import {cropRectangle,effectiveDpi,frameGeometry,projectSpec,resolutionLevel,spreadRectangles,type AlbumText,type LayoutProject,type Photo,type Slot} from './layout-projects';
 
@@ -96,7 +97,7 @@ export function checkAlbum(project:LayoutProject,faces?:FaceLookup):AlbumIssue[]
   const largest=Math.max(...known.map(face=>face.size??0));
   for(const face of known){
    // Gente bem menor, ao fundo, não conta.
-   if(face.size!==undefined&&face.size<largest*.4)continue;
+   if(face.size!==undefined&&face.size<largest*BACKGROUND_FACE)continue;
    const box=face.box??{x:face.x-.0005,y:face.y-.0005,w:.001,h:.001};
    let u=(box.x*photo.width-crop.x)/crop.width,v=(box.y*photo.height-crop.y)/crop.height;
    const du=box.w*photo.width/crop.width,dv=box.h*photo.height/crop.height;

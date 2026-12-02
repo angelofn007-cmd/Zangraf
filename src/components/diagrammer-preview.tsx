@@ -35,6 +35,25 @@ export function PhotoFrame({slot,urls,alt,geometry}:{slot:Slot;urls:Images;alt:s
 const clamp=(v:number,min:number,max:number)=>Math.min(max,Math.max(min,v));
 type TextProps={selectedText?:string;onTextSelect?:(id:string)=>void;onTextChange?:(id:string,patch:Partial<AlbumText>)=>void};
 type Handle='n'|'s'|'e'|'w'|'ne'|'nw'|'se'|'sw';
+const HANDLES:Handle[]=['nw','n','ne','e','se','s','sw','w'];
+const MIN_FRAME=.08;
+/** Novo tamanho do quadro: os cantos mantêm a proporção, os lados esticam; o lado oposto fica parado. */
+export function resizeRect(r:FrameRect,handle:Handle,dx:number,dy:number):FrameRect{
+ const west=handle.includes('w'),north=handle.includes('n'),east=handle.includes('e'),south=handle.includes('s');
+ const maxW=west?r.x+r.w:1-r.x,maxH=north?r.y+r.h:1-r.y;
+ let w=r.w,h=r.h;
+ if(handle.length===2){
+  const gx=(west?-dx:dx)/r.w,gy=(north?-dy:dy)/r.h;
+  // O quadro já pode ser menor que o mínimo: nesse caso, só não diminui mais.
+  const smallest=Math.min(1,Math.max(MIN_FRAME/r.w,MIN_FRAME/r.h));
+  const factor=clamp(1+(Math.abs(gx)>Math.abs(gy)?gx:gy),smallest,Math.max(1,Math.min(maxW/r.w,maxH/r.h)));
+  w=r.w*factor;h=r.h*factor;
+ }else{
+  if(east||west)w=clamp(r.w+(west?-dx:dx),Math.min(MIN_FRAME,r.w),maxW);
+  if(north||south)h=clamp(r.h+(north?-dy:dy),Math.min(MIN_FRAME,r.h),maxH);
+ }
+ return {x:west?r.x+r.w-w:r.x,y:north?r.y+r.h-h:r.y,w,h};
+}
 export function TextLayer({texts,width,height,selectedText,onTextSelect,onTextChange,compact=false}:{texts:AlbumText[];width:number;height:number;compact?:boolean}&TextProps&IconInteractions){
  const canvas=useRef<HTMLCanvasElement>(null);const stage=useRef<HTMLDivElement>(null);
  const drag=useRef<{id:string;px:number;py:number;x:number;y:number;width:number;boxH:number;textH:number;fontSize:number;w:number;h:number;mode:Handle|'move';next:AlbumText}|null>(null);
@@ -72,11 +91,11 @@ type Interaction={mode?:'crop'|'position';onCropRequest?:()=>void;onSlotChange?:
 export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,spec,mode='crop',onCropRequest,onSlotChange,onFrameChange,onSlotSwap,onReplaceRequest,photoSizes,guides=false,hideFold=false,compact=false,selectedIcon,onIconSelect,onIconChange,...textProps}:{spread:Spread;urls:Images;selected?:number;ratio?:number;spec?:PrintSpec;onSelect?:(index:number)=>void;onPhotoDrop?:(index:number,id:string)=>void}&Interaction){
  const [swapTarget,setSwapTarget]=useState<number|null>(null);
  const physical=spec||{...defaultPrintSpec(),widthMm:150*ratio};const stage=useRef<HTMLDivElement>(null);
- const drag=useRef<{index:number;px:number;py:number;w:number;h:number;slot:Slot;rect:FrameRect;resize:boolean;overflowX:number;overflowY:number;nextSlot?:Slot;nextRect?:FrameRect}|null>(null);
+ const drag=useRef<{index:number;px:number;py:number;w:number;h:number;slot:Slot;rect:FrameRect;resize:Handle|null;overflowX:number;overflowY:number;nextSlot?:Slot;nextRect?:FrameRect}|null>(null);
  const [draft,setDraft]=useState<{index:number;slot?:Slot;rect?:FrameRect}|null>(null);
- function start(event:PointerEvent,index:number,resize=false){if(event.button!==0)return;onSelect?.(index);if(!onSlotChange&&!onFrameChange)return;event.preventDefault();event.stopPropagation();const r=stage.current!.getBoundingClientRect();drag.current={index,px:event.clientX,py:event.clientY,w:r.width,h:r.height,slot:spread.slots[index],rect:spreadRectangles(spread)[index],resize,overflowX:0,overflowY:0};const img=event.currentTarget.querySelector('img');if(img){const scale=Math.max(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight)*(spread.slots[index].zoom||1);drag.current.overflowX=img.naturalWidth*scale-img.clientWidth;drag.current.overflowY=img.naturalHeight*scale-img.clientHeight;}event.currentTarget.setPointerCapture(event.pointerId);}
+ function start(event:PointerEvent,index:number,resize:Handle|null=null){if(event.button!==0)return;onSelect?.(index);if(!onSlotChange&&!onFrameChange)return;event.preventDefault();event.stopPropagation();const r=stage.current!.getBoundingClientRect();drag.current={index,px:event.clientX,py:event.clientY,w:r.width,h:r.height,slot:spread.slots[index],rect:spreadRectangles(spread)[index],resize,overflowX:0,overflowY:0};const img=event.currentTarget.querySelector('img');if(img){const scale=Math.max(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight)*(spread.slots[index].zoom||1);drag.current.overflowX=img.naturalWidth*scale-img.clientWidth;drag.current.overflowY=img.naturalHeight*scale-img.clientHeight;}event.currentTarget.setPointerCapture(event.pointerId);}
  function move(event:PointerEvent){const d=drag.current;if(!d)return;const dx=(event.clientX-d.px)/d.w,dy=(event.clientY-d.py)/d.h;
-  if(mode==='position'||d.resize){const r=d.rect;d.nextRect=d.resize?{...r,w:clamp(r.w+dx,.08,1-r.x),h:clamp(r.h+dy,.08,1-r.y)}:{...r,x:clamp(r.x+dx,0,1-r.w),y:clamp(r.y+dy,0,1-r.h)};setDraft({index:d.index,rect:d.nextRect});}
+  if(mode==='position'||d.resize){const r=d.rect;d.nextRect=d.resize?resizeRect(r,d.resize,dx,dy):{...r,x:clamp(r.x+dx,0,1-r.w),y:clamp(r.y+dy,0,1-r.h)};setDraft({index:d.index,rect:d.nextRect});}
   else if(d.slot.photoId){d.nextSlot={...d.slot,auto:false,x:d.overflowX>1?clamp(d.slot.x-(event.clientX-d.px)/d.overflowX*100*(d.slot.flipX?-1:1),0,100):d.slot.x,y:d.overflowY>1?clamp(d.slot.y-(event.clientY-d.py)/d.overflowY*100*(d.slot.flipY?-1:1),0,100):d.slot.y};setDraft({index:d.index,slot:d.nextSlot});}
  }
  function end(){const d=drag.current;drag.current=null;setDraft(null);if(d?.nextRect)onFrameChange?.(d.index,d.nextRect);else if(d?.nextSlot)onSlotChange?.(d.index,d.nextSlot);}
@@ -111,12 +130,17 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
      </span>
     </span>}
     {slot?.photoId&&(onReplaceRequest||(onSlotSwap&&spread.slots.length>1))&&<button type="button" className="zg-swap-handle" draggable={!!onSlotSwap&&spread.slots.length>1} aria-label={`Trocar a foto do quadro ${index+1}`} title="Trocar foto" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();if(onReplaceRequest)onReplaceRequest(index);else onSlotSwap?.(index,(index+1)%spread.slots.length)}} onDragStart={e=>{e.stopPropagation();e.dataTransfer.setData(SLOT_DRAG_TYPE,String(index));e.dataTransfer.effectAllowed='move'}} onDragEnd={()=>setSwapTarget(null)}><RefreshCw size={15} strokeWidth={2.2} aria-hidden="true"/></button>}
-    {selected===index&&mode==='position'&&<button className="zg-resize-handle" aria-label="Redimensionar quadro" onPointerDown={e=>start(e,index,true)} onPointerMove={move} onPointerUp={end} onPointerCancel={()=>{drag.current=null;setDraft(null)}}/>}
    </div>;
   })}
   {!!spread.texts?.length&&<TextLayer texts={spread.texts} width={physical.widthMm*2} height={physical.heightMm} compact={compact} {...textProps}/>}
   {!!spread.icons?.length&&<IconLayer icons={spread.icons} width={physical.widthMm*2} height={physical.heightMm} selectedIcon={selectedIcon} onIconSelect={onIconSelect} onIconChange={onIconChange}/>}
   {!hideFold&&<span className="zg-fold" aria-hidden="true"/>}{guides&&<div className="zg-safe-guide" aria-hidden="true" style={{inset:`${5/physical.heightMm*100}% ${5/(physical.widthMm*2)*100}%`}}/>}
+  {/* Alças por cima das guias, para não ficarem apagadas na margem. */}
+  {mode==='position'&&!!onSelect&&!!onFrameChange&&selected!==undefined&&spread.slots[selected]&&(()=>{
+   const rect=draft?.index===selected&&draft.rect?draft.rect:spreadRectangles(spread)[selected];if(!rect)return null;
+   const frame=frameGeometry(rect,physical,!hideFold,spread.spacing).trim;
+   return <div className="zg-frame-handles" style={{left:`${frame.x/(physical.widthMm*2)*100}%`,top:`${frame.y/physical.heightMm*100}%`,width:`${frame.w/(physical.widthMm*2)*100}%`,height:`${frame.h/physical.heightMm*100}%`}}>{HANDLES.map(side=><span key={side} className={`zg-text-resize zg-frame-resize ${side}`} aria-hidden="true" title={side.length===2?'Arraste para aumentar ou diminuir a foto':side==='n'||side==='s'?'Arraste para mudar a altura':'Arraste para mudar a largura'} onPointerDown={e=>start(e,selected,side)} onPointerMove={move} onPointerUp={end} onPointerCancel={()=>{drag.current=null;setDraft(null)}}/>)}</div>;
+  })()}
  </div>;
 }
 export function AlbumCover({cover,urls,onPhotoDrop,ratio=1,back=false,spec,guides=false,mode,onCropRequest,onSlotChange,onFrameChange,onSlotSwap,onReplaceRequest,photoSizes,selected,onSelect,compact=false,selectedIcon,onIconSelect,onIconChange,...textProps}:{cover:Cover;urls:Images;ratio?:number;back?:boolean;spec?:PrintSpec;guides?:boolean;onPhotoDrop?:(id:string,index?:number)=>void;selected?:number;onSelect?:(index:number)=>void}&Interaction){

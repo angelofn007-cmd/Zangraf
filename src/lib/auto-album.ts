@@ -1,4 +1,4 @@
-import {photoLayouts,rankLayoutsForPhotos,fillsBothPages,DEFAULT_SPACING,type PhotoLayout,type LayoutFit} from './album-layouts';
+import {photoLayouts,rankLayoutsForPhotos,fitFaces,type HeadsBox,fillsBothPages,DEFAULT_SPACING,type PhotoLayout,type LayoutFit} from './album-layouts';
 import {emptySlot,type LayoutProject,type PrintSpec,type Slot,type Spread} from './layout-projects';
 
 /**
@@ -271,7 +271,7 @@ export {fillsBothPages};
 /**
  * Escolhe o layout que mais combina com o formato das fotos. Para o álbum não ficar repetitivo,
  * evita repetir a composição da lâmina anterior quando há outra quase tão boa.
- * Com `options.sizes`/`areaMm`/`dpi`, evita quadros grandes demais para a resolução das fotos.
+ * Com `options.heads`, nenhum rosto é cortado (fitFaces). Com `options.sizes`/`areaMm`/`dpi`, evita quadros grandes demais para a resolução das fotos.
  */
 export function pickLayout(aspects:number[],spreadAspect:number,previousName?:string,options:PickOptions={}):LayoutFit|undefined{
  // Layouts que deixam uma página vazia (ex.: "Dupla na direita") ficam só para quem monta à mão.
@@ -282,15 +282,23 @@ export function pickLayout(aspects:number[],spreadAspect:number,previousName?:st
  // Sempre assim (a checagem do editor avisa se alguma foto ficar com pouca nitidez na impressão).
  const fixedId=aspects.length===1?'full-1':aspects.length===2?'pages-2':undefined;
  const fixed=fixedId&&every.find(l=>l.id===fixedId);
- if(fixed)return rank([fixed])[0];
+ const heads=options.heads||[];
+ const whole=(fit:LayoutFit)=>fit.cutsFaces?fitFaces(fit,aspects,spreadAspect,heads):fit;
+ if(fixed){
+  const fit=rank([fixed])[0];
+  if(!fit.cutsFaces)return fit;
+  // Duas fotos: tenta outro layout que mostre os rostos; uma foto: mostra o quanto precisar, até a foto inteira.
+  const other=aspects.length>1?rank(all).find(item=>!item.cutsFaces&&(!item.lowResolution||fit.lowResolution)):undefined;
+  return other||whole(fit);
+ }
  // Da 3ª em diante: mosaicos que cobrem a lâmina toda (sem área vazia), escolhidos pelo formato das fotos.
  const covering=all.filter(l=>Math.abs(l.frames.reduce((sum,f)=>sum+f.w*f.h,0)-1)<1e-6);
  let ranked=rank(covering.length?covering:all);
- // Se todo mosaico deixa alguma foto sem nitidez, aceita layouts com respiro (quadros menores).
- if(ranked.length&&ranked[0].lowResolution){const sharp=rank(all).filter(fit=>!fit.lowResolution);if(sharp.length)ranked=sharp;}
+ // Se todo mosaico corta algum rosto ou tira a nitidez, aceita layouts com respiro (quadros menores).
+ if(ranked.length&&(ranked[0].lowResolution||ranked[0].cutsFaces)){const good=rank(all).filter(fit=>!fit.lowResolution&&!fit.cutsFaces);if(good.length)ranked=good;}
  const best=ranked[0];if(!best)return undefined;
- if(best.layout.name!==previousName)return best;
- return ranked.find(fit=>fit.layout.name!==previousName&&fit.score<=best.score+.08)||best;
+ if(best.layout.name!==previousName)return whole(best);
+ return whole(ranked.find(fit=>fit.layout.name!==previousName&&fit.score<=best.score+.08&&(best.cutsFaces||!fit.cutsFaces))||best);
 }
 
 export function layoutSpacing(_layout:PhotoLayout,_spec:PrintSpec){
@@ -333,7 +341,7 @@ export function keepQuality(input:string[][],isLow:(ids:string[])=>boolean,chron
  return groups;
 }
 
-export function autoLayoutProject(project:LayoutProject,takenAt:Record<string,number|undefined>,spec:PrintSpec,focusOf?:(photoId:string,slot:Slot,frameW:number,frameH:number)=>Slot,faces?:ReadonlySet<string>):AutoAlbumResult{
+export function autoLayoutProject(project:LayoutProject,takenAt:Record<string,number|undefined>,spec:PrintSpec,focusOf?:(photoId:string,slot:Slot,frameW:number,frameH:number)=>Slot,faces?:ReadonlySet<string>,headsOf?:ReadonlyMap<string,HeadsBox>):AutoAlbumResult{
  const onCover=new Set<string>();
  for(const cover of [project.cover,project.backCover]){
   if(cover?.photo.photoId)onCover.add(cover.photo.photoId);
@@ -348,12 +356,13 @@ export function autoLayoutProject(project:LayoutProject,takenAt:Record<string,nu
  const sizeOfEarly=new Map(project.photos.map(photo=>[photo.id,{width:photo.width,height:photo.height}]));
  const areaEarly={width:spec.widthMm*2,height:spec.heightMm};
  // Foto que aguenta a lâmina inteira sem perder nitidez: candidata a ficar sozinha.
- const alone=(photo:AlbumPhoto)=>!pickLayout([photo.aspect],spreadAspect,undefined,{sizes:[sizeOfEarly.get(photo.id)||{}],areaMm:areaEarly,dpi:spec.dpi})?.lowResolution;
+ const ranking=(ids:string[])=>({sizes:ids.map(id=>sizeOfEarly.get(id)||{}),heads:ids.map(id=>headsOf?.get(id)),areaMm:areaEarly,dpi:spec.dpi});
+ const alone=(photo:AlbumPhoto)=>{const fit=pickLayout([photo.aspect],spreadAspect,undefined,ranking([photo.id]));return !!fit&&!fit.lowResolution&&fit.layout.frames[0].w*fit.layout.frames[0].h>.999;};
  const plan=planAlbum(photos,project.spreads.length,spreadAspect,alone);
- const sizeOf=new Map(project.photos.map(photo=>[photo.id,{width:photo.width,height:photo.height}]));
- const areaMm={width:spec.widthMm*2,height:spec.heightMm};
- const pick=(ids:string[],previous?:string)=>pickLayout(ids.map(id=>aspectOf.get(id)??1.5),spreadAspect,previous,{sizes:ids.map(id=>sizeOf.get(id)||{}),areaMm,dpi:spec.dpi});
- const groups=keepQuality(plan.groups,ids=>!!ids.length&&!!pick(ids)?.lowResolution,photos.map(photo=>photo.id));
+ const pick=(ids:string[],previous?:string)=>pickLayout(ids.map(id=>aspectOf.get(id)??1.5),spreadAspect,previous,ranking(ids));
+ // Foto que não cabe inteira na lâmina sem cortar um rosto também tenta trocar de lugar com outra.
+ const fixedCut=(ids:string[])=>ids.length===1&&!!headsOf?.has(ids[0])&&!alone({id:ids[0],aspect:aspectOf.get(ids[0])??1.5});
+ const groups=keepQuality(plan.groups,ids=>!!ids.length&&(!!pick(ids)?.lowResolution||fixedCut(ids)),photos.map(photo=>photo.id));
  let previousName:string|undefined;let placed=0;
  const spreads=project.spreads.map((spread,i):Spread=>{
   const ids=groups[i]||[];

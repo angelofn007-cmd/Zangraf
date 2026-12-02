@@ -1,4 +1,5 @@
 import type {FrameRect,LayoutProject} from './layout-projects';
+import {headsCut} from './photo-focus';
 export type PhotoLayout={id:string;name:string;frames:FrameRect[];marginRatio?:number;/** Nome descritivo (ex.: "Página e trio"), mostrado como dica. */description?:string};
 /** Respiro padrão dos layouts: 0,4 cm de margem externa e 0,2 cm entre as fotos. */
 export const DEFAULT_SPACING={marginMm:4,gapMm:2} as const;
@@ -164,9 +165,13 @@ export function fillsBothPages(layout:Pick<PhotoLayout,'frames'>){
  return layout.frames.some(f=>f.x<.5-eps)&&layout.frames.some(f=>f.x+f.w>.5+eps);
 }
 
-export type LayoutFit={layout:PhotoLayout;order:number[];score:number;lowResolution:boolean};
+export type LayoutFit={layout:PhotoLayout;order:number[];score:number;lowResolution:boolean;/** Algum rosto ficaria cortado neste layout. */cutsFaces:boolean};
+/** Caixa de todas as cabeças da foto (0–1). */
+export type HeadsBox={x:number;y:number;w:number;h:number};
+/** Corte menor que isto é só folga em volta da cabeça. */
+export const FACE_CUT=.02;
 type PhotoSize={width?:number;height?:number};
-type RankOptions={sizes?:PhotoSize[];areaMm?:{width:number;height:number};dpi?:number;
+type RankOptions={sizes?:PhotoSize[];/** Cabeças de cada foto: layouts que cortam rostos perdem. */heads?:(HeadsBox|undefined)[];areaMm?:{width:number;height:number};dpi?:number;
  /** Foto recém-acrescentada: o formato dela pesa mais (menos corte nela). */ focus?:number};
 /**
  * Ordena layouts pelo quanto os formatos dos quadros combinam com os formatos das fotos
@@ -191,12 +196,14 @@ export function rankLayoutsForPhotos(layouts:PhotoLayout[],photoAspects:number[]
    // Perder qualidade pesa muito: um layout que deixa alguma foto abaixo da resolução quase nunca vence.
    return dpi<target?(1-dpi/target)*6:0;
   };
+  /** Cortar rosto pesa mais que formato e resolução. */
+  const faces=(frame:number,photo:number)=>{const cut=headsCut(options.heads?.[photo],photoAspects[photo],frameAspect(layout.frames[frame],spreadAspect));return cut>FACE_CUT?2+cut*8:0;};
   // Fotos com mais pixels merecem os quadros maiores (aproveita o máximo de cada foto).
   const pixels=photoAspects.map((_,i)=>{const size=options.sizes?.[i];return size?.width&&size.height?size.width*size.height:0;});
   const maxPixels=Math.max(1,...pixels),areas=layout.frames.map(r=>r.w*r.h),maxArea=Math.max(...areas);
   const sizeFit=(frame:number,photo:number)=>.12*(pixels[photo]/maxPixels)*(1-areas[frame]/maxArea);
   const weight=(photo:number)=>photo===options.focus?2.5:1;
-  const pair=(frame:number,photo:number)=>Math.abs(frames[frame].log-photos[photo].log)*weight(photo)+resolution(frame,photo)+sizeFit(frame,photo);
+  const pair=(frame:number,photo:number)=>Math.abs(frames[frame].log-photos[photo].log)*weight(photo)+resolution(frame,photo)+faces(frame,photo)+sizeFit(frame,photo);
   // Começa pareando os formatos ordenados e melhora trocando fotos de lugar enquanto o custo cair.
   const sortedFrames=[...frames].sort((a,b)=>a.log-b.log);
   const order=new Array<number>(frames.length);
@@ -208,12 +215,34 @@ export function rankLayoutsForPhotos(layouts:PhotoLayout[],photoAspects:number[]
     if(after<before-1e-9){[order[a],order[b]]=[order[b],order[a]];improved=true;}
    }
   }
-  let cost=0,resolutionPenalty=0;
-  order.forEach((photo,frame)=>{cost+=Math.abs(frames[frame].log-photos[photo].log)*weight(photo)+sizeFit(frame,photo);resolutionPenalty+=resolution(frame,photo);});
-  return {layout,order,score:cost/Math.max(1,frames.length)+resolutionPenalty+position*.012,lowResolution:resolutionPenalty>0,position};
+  let cost=0,resolutionPenalty=0,facePenalty=0;
+  order.forEach((photo,frame)=>{cost+=Math.abs(frames[frame].log-photos[photo].log)*weight(photo)+sizeFit(frame,photo);resolutionPenalty+=resolution(frame,photo);facePenalty+=faces(frame,photo);});
+  return {layout,order,score:cost/Math.max(1,frames.length)+resolutionPenalty+facePenalty+position*.012,lowResolution:resolutionPenalty>0,cutsFaces:facePenalty>0,position};
  });
  // Empates mantêm a ordem original da lista de layouts.
- return fits.sort((a,b)=>a.score-b.score||a.position-b.position).map(({layout,order,score,lowResolution})=>({layout,order,score,lowResolution}));
+ return fits.sort((a,b)=>a.score-b.score||a.position-b.position).map(({layout,order,score,lowResolution,cutsFaces})=>({layout,order,score,lowResolution,cutsFaces}));
+}
+
+/**
+ * Garante que nenhum rosto seja cortado: o quadro que ainda cortaria é reduzido, dentro do lugar dele, até as
+ * cabeças caberem (no limite, mostra a foto inteira). Os outros quadros não mudam.
+ */
+export function fitFaces(fit:LayoutFit,photoAspects:number[],spreadAspect:number,heads:(HeadsBox|undefined)[]):LayoutFit{
+ let changed=false;
+ const frames=fit.layout.frames.map((rect,i)=>{
+  const photo=fit.order[i],aspect=photoAspects[photo],box=heads[photo],from=frameAspect(rect,spreadAspect);
+  if(headsCut(box,aspect,from)<=FACE_CUT)return rect;
+  // Anda da proporção do quadro até a da foto e para no primeiro formato que não corta ninguém (com uma folga).
+  let target=aspect;
+  for(let step=1;step<20;step++){
+   const value=from*Math.pow(aspect/from,step/20);
+   if(headsCut(box,aspect,value)===0){target=from*Math.pow(aspect/from,Math.min(1,(step+1)/20));break;}
+  }
+  changed=true;
+  const w=target<from?rect.w*target/from:rect.w,h=target<from?rect.h:rect.h*from/target;
+  return {x:rect.x+(rect.w-w)/2,y:rect.y+(rect.h-h)/2,w,h};
+ });
+ return changed?{...fit,cutsFaces:false,layout:{...fit.layout,frames}}:fit;
 }
 
 /** Mosaicos de referência (todas as composições sem área em branco embutida), usados nos testes de espaçamento. */

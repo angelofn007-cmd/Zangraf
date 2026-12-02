@@ -363,3 +363,52 @@ test('Monta o projeto: cada lâmina com layout próprio, fotos da capa ficam for
     assert.ok(low.y - visible / 2 <= .2 + 1e-9, 'topo do cabelo dentro');
   });
 }
+
+{
+  const test = require('node:test'), assert = require('node:assert/strict'), load = require('./load-ts.cjs');
+  const {pickLayout, autoLayoutProject, fillsBothPages} = load('src/lib/auto-album.ts');
+  const {headsCut} = load('src/lib/photo-focus.ts');
+  const {createProject, defaultPrintSpec, spreadRectangles} = load('src/lib/layout-projects.ts');
+  const cuts = (fit, aspects, heads) => fit.layout.frames.map((f, i) => headsCut(heads[fit.order[i]], aspects[fit.order[i]], f.w * 2 / f.h));
+
+  test('Retrato com rosto grande sozinho: mostra a foto sem cortar o rosto, centralizada na lâmina', () => {
+    const heads = [{x: .1, y: .05, w: .8, h: .8}];
+    const fit = pickLayout([2 / 3], 2, undefined, {heads});
+    assert.deepEqual(cuts(fit, [2 / 3], heads), [0]);
+    const [f] = fit.layout.frames;
+    assert.ok(Math.abs(f.x + f.w / 2 - .5) < 1e-9 && f.w < .6);
+    assert.equal(pickLayout([1.5], 2, undefined, {heads: [{x: .4, y: .3, w: .2, h: .3}]}).layout.frames[0].w, 1, 'rosto que cabe: lâmina inteira');
+  });
+
+  test('Nenhum rosto cortado em nenhuma quantidade de fotos nem formato', () => {
+    const boxes = [{x: .02, y: .1, w: .96, h: .4}, {x: .2, y: .02, w: .5, h: .95}, {x: .4, y: .4, w: .2, h: .2}, undefined, {x: 0, y: 0, w: 1, h: 1}];
+    for (let n = 1; n <= 10; n++) for (let seed = 0; seed < 12; seed++) {
+      const aspects = Array.from({length: n}, (_, i) => [1.5, 2 / 3, 1][(i * 7 + seed) % 3]);
+      const heads = Array.from({length: n}, (_, i) => boxes[(i * 3 + seed) % boxes.length]);
+      const fit = pickLayout(aspects, 2, undefined, {heads});
+      assert.deepEqual([...fit.order].sort((a, b) => a - b), aspects.map((_, i) => i));
+      assert.ok(Math.max(...cuts(fit, aspects, heads)) <= .021, `${n} fotos, caso ${seed}`);
+      assert.ok(fit.layout.frames.every(f => f.x >= 0 && f.y >= 0 && f.w > .02 && f.h > .02 && f.x + f.w <= 1.0001 && f.y + f.h <= 1.0001));
+      assert.ok(fillsBothPages(fit.layout), 'as duas páginas continuam usadas');
+    }
+  });
+
+  test('Sem rostos a montagem continua igual', () => {
+    for (const aspects of [[1.5], [2 / 3, 1.5], [1.5, 2 / 3, 1], [1, 1, 1, 1.5]])
+      assert.deepEqual(pickLayout(aspects, 2, undefined, {heads: aspects.map(() => undefined)}), pickLayout(aspects, 2));
+  });
+
+  test('Montar o álbum: toda foto com rosto aparece sem corte e nenhuma foto se perde', () => {
+    const p = createProject(); p.spreads = p.spreads.slice(0, 8);
+    p.photos = Array.from({length: 18}, (_, i) => ({id: 'f' + i, name: i + '.jpg', blob: null, width: i % 2 ? 4000 : 6000, height: i % 2 ? 6000 : 4000}));
+    const heads = new Map(p.photos.map((f, i) => [f.id, i % 2 ? {x: .05, y: .05, w: .9, h: .6} : {x: .05, y: .1, w: .9, h: .85}]));
+    const spec = defaultPrintSpec();
+    const {project, placed} = autoLayoutProject(p, {}, spec, undefined, new Set(heads.keys()), heads);
+    assert.equal(placed, 18);
+    const size = new Map(p.photos.map(f => [f.id, f]));
+    for (const spread of project.spreads) spreadRectangles(spread).forEach((r, i) => {
+      const f = size.get(spread.slots[i].photoId); if (!f) return;
+      assert.ok(headsCut(heads.get(f.id), f.width / f.height, r.w * spec.widthMm * 2 / (r.h * spec.heightMm)) <= .021, f.id);
+    });
+  });
+}
