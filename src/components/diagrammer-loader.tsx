@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, type ComponentProps} from 'react';
 import dynamic from 'next/dynamic';
+import {AlbumLoadingOverlay} from './album-loading';
 
 /**
  * O editor é pesado e depende dos projetos salvos no navegador. Ele é carregado à parte (a tela inicial do
@@ -28,5 +29,6 @@ function useReloadWhenEditorStyleIsLost() {
 
 export function DiagrammerLoader(props: ComponentProps<typeof Diagrammer>) {
   useReloadWhenEditorStyleIsLost();
-  return <Diagrammer {...props}/>;
+  // A abertura do álbum cobre a tela enquanto o editor baixa e o álbum carrega; sai quando ele avisa.
+  return <><AlbumLoadingOverlay/><Diagrammer {...props}/></>;
 }
