@@ -13,18 +13,21 @@ export function ProductGallery({product}:{product:Product}){
   const selected=photos[index]??photos[0];
   useEffect(()=>{if(expanded&&!dialog.current?.open)dialog.current?.showModal();else if(!expanded&&dialog.current?.open)dialog.current?.close()},[expanded]);
   const move=(direction:number)=>setIndex(current=>(current+direction+photos.length)%photos.length);
-  if(!photos.length)return <div className="zg-detail-art"><ProductVisual product={product}/></div>;
-  return <div className="zg-gallery">
-    <button className="zg-gallery-main zg-detail-art" onClick={()=>setExpanded(true)} aria-label={`Ampliar foto ${index+1} de ${product.name}`}>
-      <Image key={selected} className="zg-gallery-photo" src={selected} alt={`${product.name}, foto ${index+1}`} fill sizes="(max-width:760px) 90vw, 48vw" unoptimized={!selected.startsWith('/')} preload style={{objectFit:'contain'}}/>
-      <span className="zg-gallery-expand"><Expand size={16}/> Ampliar</span>
-    </button>
-    <div className="zg-gallery-row">{photos.length>1&&<div className="zg-gallery-thumbnails" aria-label="Fotos do produto">{photos.map((src,i)=><button key={src} className={i===index?'selected':''} aria-label={`Ver foto ${i+1} de ${photos.length}`} aria-pressed={i===index} onClick={()=>setIndex(i)}><Image src={src} alt="" fill sizes="80px" unoptimized={!src.startsWith('/')} style={{objectFit:'cover'}}/></button>)}</div>}</div>
-    <p className="zg-gallery-count" aria-live="polite">Foto {index+1} de {photos.length} · Produto Zangraf</p>
-    <dialog ref={dialog} className="zg-gallery-dialog" onCancel={()=>setExpanded(false)} onClose={()=>setExpanded(false)} aria-label={`Galeria de ${product.name}`}>
-      <div className="zg-gallery-dialog-header"><span>{product.name}</span><button onClick={()=>setExpanded(false)} aria-label="Fechar galeria"><X size={24}/></button></div>
-      <div className="zg-gallery-large"><Image src={selected} alt={`${product.name}, foto ${index+1}`} fill sizes="(max-width:760px) 96vw, 850px" unoptimized={!selected.startsWith('/')} style={{objectFit:'contain'}}/></div>
-      <div className="zg-gallery-controls"><button aria-label="Foto anterior" disabled={photos.length<2} onClick={()=>move(-1)}><ChevronLeft size={22}/></button><span aria-live="polite">{index+1} / {photos.length}</span><button aria-label="Próxima foto" disabled={photos.length<2} onClick={()=>move(1)}><ChevronRight size={22}/></button></div>
+  const many=photos.length>1;
+  if(!photos.length)return <div className="zp-photo"><ProductVisual product={product}/></div>;
+  return <div className="zp-gallery">
+    <div className="zp-photo">
+      <button type="button" className="zp-photo-open" onClick={()=>setExpanded(true)} aria-label={`Ampliar foto ${index+1} de ${product.name}`}>
+        <Image key={selected} className="zp-photo-img" src={selected} alt={`${product.name}, foto ${index+1}`} fill sizes="(max-width:900px) 92vw, 50vw" unoptimized={!selected.startsWith('/')} preload style={{objectFit:'contain'}}/>
+        <span className="zp-photo-expand" aria-hidden="true"><Expand size={17}/></span>
+      </button>
+      {many&&<div className="zp-photo-nav"><button type="button" aria-label="Foto anterior" onClick={()=>move(-1)}><ChevronLeft size={18}/></button><span aria-live="polite"><span className="sr-only">Foto </span>{index+1} / {photos.length}</span><button type="button" aria-label="Próxima foto" onClick={()=>move(1)}><ChevronRight size={18}/></button></div>}
+    </div>
+    {many&&<div className="zp-thumbs" role="group" aria-label="Fotos do produto">{photos.map((src,i)=><button type="button" key={src} aria-label={`Ver foto ${i+1} de ${photos.length}`} aria-pressed={i===index} onClick={()=>setIndex(i)}><Image src={src} alt="" fill sizes="90px" unoptimized={!src.startsWith('/')} style={{objectFit:'cover'}}/></button>)}</div>}
+    <dialog ref={dialog} className="zp-dialog" onCancel={()=>setExpanded(false)} onClose={()=>setExpanded(false)} onClick={event=>{if(event.target===event.currentTarget)setExpanded(false)}} onKeyDown={event=>{if(many&&event.key==='ArrowLeft')move(-1);if(many&&event.key==='ArrowRight')move(1)}} aria-label={`Fotos de ${product.name}`}>
+      <div className="zp-dialog-photo"><Image src={selected} alt={`${product.name}, foto ${index+1}`} fill sizes="(max-width:900px) 96vw, 900px" unoptimized={!selected.startsWith('/')} style={{objectFit:'contain'}}/></div>
+      <button type="button" className="zp-dialog-close" onClick={()=>setExpanded(false)} aria-label="Fechar"><X size={20}/></button>
+      {many&&<div className="zp-photo-nav"><button type="button" aria-label="Foto anterior" onClick={()=>move(-1)}><ChevronLeft size={18}/></button><span>{index+1} / {photos.length}</span><button type="button" aria-label="Próxima foto" onClick={()=>move(1)}><ChevronRight size={18}/></button></div>}
     </dialog>
   </div>;
 }
