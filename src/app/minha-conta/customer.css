@@ -198,3 +198,8 @@
  .ca-profile{padding:20px}.ca-profile-actions{width:100%}.ca-profile-actions>*{flex:1;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.customer-area *,.customer-area *:before,.customer-area *:after{animation:none!important;transition:none!important}}
+.ca-google-link{display:inline-flex;align-items:center;gap:8px}
+.ca-google-link svg{flex:none}
+.ca-google .ca-google-error,.ca-google .ca-google-ok{flex-basis:100%;font-size:14px}
+.ca-google .ca-google-error{color:#b42318}
+.ca-google .ca-google-ok{color:#1f7a3f}
