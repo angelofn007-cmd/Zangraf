@@ -1,8 +1,9 @@
 'use client';
 import {useEffect,useRef,useState,type CSSProperties,type KeyboardEvent,type PointerEvent} from 'react';
-import {X,Check,ScanFace,ZoomIn,ZoomOut} from 'lucide-react';
+import {X,Check,ScanFace,ZoomIn,ZoomOut,Maximize2} from 'lucide-react';
 import {ensureFont} from '@/lib/album-fonts';
-import {slotForFocus} from '@/lib/photo-focus';
+import {slotForFocus,headsCut} from '@/lib/photo-focus';
+import {FACE_CUT} from '@/lib/album-layouts';
 import {autoFrame,subjectPoint,type PhotoSubject} from '@/lib/photo-saliency';
 import {cropRectangle,type Photo,type Slot} from '@/lib/layout-projects';
 
@@ -15,7 +16,7 @@ const MIN_ZOOM=1,MAX_ZOOM=3;
  * Tocar (ou arrastar) leva o foco para aquele ponto; "Automático" encontra o rosto sozinho.
  * Abre com a foto sendo "impressa" (faixa CMYK) e o foco da câmera procurando e travando no assunto.
  */
-export function PhotoFocus({photo,url,slot,width,height,findSubject,onApply,onClose}:{photo:Photo;url:string;slot:Slot;width:number;height:number;findSubject?:(fresh?:boolean)=>Promise<PhotoSubject|null>;onApply:(slot:Slot)=>void;onClose:()=>void}){
+export function PhotoFocus({photo,url,slot,width,height,findSubject,canFit,onApply,onClose}:{photo:Photo;url:string;slot:Slot;width:number;height:number;findSubject?:(fresh?:boolean)=>Promise<PhotoSubject|null>;/** Só em quadros de verdade (lâminas e composições de capa): permite mostrar a foto inteira. */canFit?:boolean;onApply:(slot:Slot,fit?:boolean)=>void;onClose:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null),picture=useRef<HTMLDivElement>(null),stage=useRef<HTMLDivElement>(null);
  const imageW=photo.width||1,imageH=photo.height||1;
  const centerOf=(framed:Slot):Point=>{const c=cropRectangle(imageW,imageH,width,height,framed);return {x:(c.x+c.width/2)/imageW,y:(c.y+c.height/2)/imageH};};
@@ -30,6 +31,8 @@ export function PhotoFocus({photo,url,slot,width,height,findSubject,onApply,onCl
  /** O que o Automático achou (rostos ou mapa de interesse). */
  const [found,setFound]=useState<PhotoSubject|null>(null);
  const [missed,setMissed]=useState(0);
+ /** "Mostrar foto inteira": o quadro se ajusta à foto em vez de cortá-la. */
+ const [fit,setFit]=useState(false);
 
  /** Automático: procura o rosto principal (de novo, quando clicado) e centraliza exatamente nele. */
  async function findAuto(fresh=false){
@@ -37,7 +40,7 @@ export function PhotoFocus({photo,url,slot,width,height,findSubject,onApply,onCl
   setSearching(true);
   try{
    const subject=findSubject?await findSubject(fresh).catch(()=>null):null;
-   setFound(subject);setAuto(true);setLock(n=>n+1);
+   setFound(subject);setAuto(true);setFit(false);setLock(n=>n+1);
    if(fresh&&!subject?.face)setMissed(n=>n+1);
   }finally{setSearching(false);}
  }
@@ -50,6 +53,8 @@ export function PhotoFocus({photo,url,slot,width,height,findSubject,onApply,onCl
   const hunt=window.setTimeout(()=>setPhase('hunt'),720);
   const ready=window.setTimeout(()=>{setPhase('ready');setLock(n=>n+1);},1300);
   if(slot.auto!==false)void findAuto();
+  // Foco à mão: só descobre os rostos, para avisar quando não cabem, sem mexer no enquadramento.
+  else if(findSubject)void findSubject().then(subject=>setFound(f=>f||subject)).catch(()=>{});
   return()=>{window.clearTimeout(hunt);window.clearTimeout(ready);};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
@@ -61,8 +66,10 @@ export function PhotoFocus({photo,url,slot,width,height,findSubject,onApply,onCl
  // Quadrado de foco: em volta do rosto quando ele foi achado; senão, no ponto escolhido.
  const faceBox=auto&&found?.faces&&phase!=='print'?found.faces:undefined;
  /** Janela (o que aparece no álbum) para um ponto: posição e tamanho em % da foto. */
- const windowAt=(at:Point)=>{const c=cropRectangle(imageW,imageH,width,height,slotForFocus({...slot,zoom},imageW,imageH,width,height,at));return {x:c.x/imageW*100,y:c.y/imageH*100,w:c.width/imageW*100,h:c.height/imageH*100};};
+ const windowAt=(at:Point)=>{if(fit)return {x:0,y:0,w:100,h:100};const c=cropRectangle(imageW,imageH,width,height,slotForFocus({...slot,zoom},imageW,imageH,width,height,at));return {x:c.x/imageW*100,y:c.y/imageH*100,w:c.width/imageW*100,h:c.height/imageH*100};};
  const view=windowAt(shown);
+ const cut=found?.heads?headsCut(found.heads,imageW/imageH,width/height):0;
+ const tight=canFit&&cut>FACE_CUT;
  const result=slotForFocus({...slot,zoom},imageW,imageH,width,height,current);
 
  // Arrastar: mexe direto nos elementos (transform, sem redesenhar a tela) para acompanhar o mouse sem atraso.
@@ -85,7 +92,7 @@ export function PhotoFocus({photo,url,slot,width,height,findSubject,onApply,onCl
   rect.current=picture.current!.getBoundingClientRect();
   const at=pointFrom(event);
   // O estado já recebe o ponto: o React redesenha no mesmo lugar e não puxa a mira de volta.
-  setPoint(at);setDragging(true);setAuto(false);if(phase!=='ready')setPhase('ready');
+  setPoint(at);setDragging(true);setAuto(false);setFit(false);if(phase!=='ready')setPhase('ready');
   moveTo(at);
  }
  function endDrag(){
@@ -94,23 +101,23 @@ export function PhotoFocus({photo,url,slot,width,height,findSubject,onApply,onCl
   if(live.current)setPoint(live.current);live.current=null;
   setLock(n=>n+1);
  }
- function zoomBy(delta:number){setZoom(z=>Math.round(clamp(z+delta,MIN_ZOOM,MAX_ZOOM)*100)/100);}
+ function zoomBy(delta:number){setFit(false);setZoom(z=>Math.round(clamp(z+delta,MIN_ZOOM,MAX_ZOOM)*100)/100);}
  function apply(){
   if(closing)return;setClosing(true);
-  window.setTimeout(()=>{onApply({...result,auto});onClose();},300);
+  window.setTimeout(()=>{onApply(fit?{...result,zoom:1,x:50,y:50,auto:true}:{...result,auto},fit);onClose();},300);
  }
  function onKey(event:KeyboardEvent<HTMLDivElement>){
   const step=event.shiftKey?.08:.02;
   if(auto)setPoint(current);
   const moves:Record<string,Point>={ArrowLeft:{x:-step,y:0},ArrowRight:{x:step,y:0},ArrowUp:{x:0,y:-step},ArrowDown:{x:0,y:step}};
   const move=moves[event.key];
-  if(move){event.preventDefault();setPoint(p=>({x:clamp(p.x+move.x,0,1),y:clamp(p.y+move.y,0,1)}));setAuto(false);return;}
+  if(move){event.preventDefault();setPoint(p=>({x:clamp(p.x+move.x,0,1),y:clamp(p.y+move.y,0,1)}));setAuto(false);setFit(false);return;}
   if(event.key==='+'||event.key==='='){event.preventDefault();zoomBy(.1);}
   else if(event.key==='-'){event.preventDefault();zoomBy(-.1);}
   else if(event.key==='Enter'){event.preventDefault();apply();}
  }
 
- return <dialog ref={dialog} className="dm-fx" data-phase={phase} data-busy={searching||undefined} data-closing={closing||undefined} onCancel={onClose} onClose={onClose} aria-label="Foco da foto">
+ return <dialog ref={dialog} className="dm-fx" data-phase={phase} data-busy={searching||undefined} data-closing={closing||undefined} data-fit={fit||undefined} onCancel={onClose} onClose={onClose} aria-label="Foco da foto">
   <header className="dm-fx-top"><h2 className="dm-fx-title" aria-label="Foco">
    {/* Reconhecimento facial na palavra: cantos procuram e travam, feixe escaneia, letras saem do desfocado para o nítido */}
    <span className="dm-fx-word" aria-hidden="true">
@@ -140,14 +147,16 @@ export function PhotoFocus({photo,url,slot,width,height,findSubject,onApply,onCl
     <span className="dm-fx-flash" aria-hidden="true"/>
    </div>
   </div>
+  {tight&&<p className="dm-fx-tight" role="status">Nem todos os rostos cabem neste quadro.</p>}
   <footer className="dm-fx-bar">
    <div className="dm-fx-zoom">
     <button type="button" aria-label="Diminuir" disabled={zoom<=MIN_ZOOM} onClick={()=>zoomBy(-.1)}><ZoomOut size={17}/></button>
-    <input aria-label="Ampliação" type="range" min={MIN_ZOOM} max={MAX_ZOOM} step={.01} value={zoom} style={{'--p':`${(zoom-MIN_ZOOM)/(MAX_ZOOM-MIN_ZOOM)*100}%`} as CSSProperties} onChange={e=>setZoom(Number(e.target.value))}/>
+    <input aria-label="Ampliação" type="range" min={MIN_ZOOM} max={MAX_ZOOM} step={.01} value={zoom} style={{'--p':`${(zoom-MIN_ZOOM)/(MAX_ZOOM-MIN_ZOOM)*100}%`} as CSSProperties} onChange={e=>{setFit(false);setZoom(Number(e.target.value));}}/>
     <button type="button" aria-label="Aumentar" disabled={zoom>=MAX_ZOOM} onClick={()=>zoomBy(.1)}><ZoomIn size={17}/></button>
    </div>
    <div className="dm-fx-actions">
-    <button type="button" className="dm-fx-auto" data-on={auto||undefined} data-busy={searching||undefined} aria-pressed={auto} key={'auto-'+missed} data-missed={missed||undefined} onClick={()=>void findAuto(true)}><ScanFace size={18}/>Automático</button>
+    {tight&&<button type="button" className="dm-fx-auto dm-fx-whole" data-on={fit||undefined} aria-pressed={fit} onClick={()=>{setFit(f=>!f);setLock(n=>n+1);}}><Maximize2 size={18}/>Mostrar foto inteira</button>}
+    <button type="button" className="dm-fx-auto" data-on={(auto&&!fit)||undefined} data-busy={searching||undefined} aria-pressed={auto&&!fit} key={'auto-'+missed} data-missed={missed||undefined} onClick={()=>void findAuto(true)}><ScanFace size={18}/>Automático</button>
     <button type="button" className="dm-fx-apply" onClick={apply}><Check size={18}/>Aplicar</button>
    </div>
   </footer>

@@ -165,7 +165,7 @@ export function fillsBothPages(layout:Pick<PhotoLayout,'frames'>){
  return layout.frames.some(f=>f.x<.5-eps)&&layout.frames.some(f=>f.x+f.w>.5+eps);
 }
 
-export type LayoutFit={layout:PhotoLayout;order:number[];score:number;lowResolution:boolean;/** Algum rosto ficaria cortado neste layout. */cutsFaces:boolean};
+export type LayoutFit={layout:PhotoLayout;order:number[];score:number;lowResolution:boolean;/** Algum rosto ficaria cortado neste layout. */cutsFaces:boolean;/** Quadros que passaram a mostrar a foto inteira. */fitted?:number[]};
 /** Caixa de todas as cabeças da foto (0–1). */
 export type HeadsBox={x:number;y:number;w:number;h:number};
 /** Corte menor que isto é só folga em volta da cabeça. */
@@ -224,25 +224,20 @@ export function rankLayoutsForPhotos(layouts:PhotoLayout[],photoAspects:number[]
 }
 
 /**
- * Garante que nenhum rosto seja cortado: o quadro que ainda cortaria é reduzido, dentro do lugar dele, até as
- * cabeças caberem (no limite, mostra a foto inteira). Os outros quadros não mudam.
+ * Garante que nenhum rosto seja cortado: o quadro que ainda cortaria passa a mostrar a foto inteira,
+ * centralizada no lugar dele. Os outros quadros não mudam.
  */
 export function fitFaces(fit:LayoutFit,photoAspects:number[],spreadAspect:number,heads:(HeadsBox|undefined)[]):LayoutFit{
- let changed=false;
+ const fitted:number[]=[];
  const frames=fit.layout.frames.map((rect,i)=>{
   const photo=fit.order[i],aspect=photoAspects[photo],box=heads[photo],from=frameAspect(rect,spreadAspect);
   if(headsCut(box,aspect,from)<=FACE_CUT)return rect;
-  // Anda da proporção do quadro até a da foto e para no primeiro formato que não corta ninguém (com uma folga).
-  let target=aspect;
-  for(let step=1;step<20;step++){
-   const value=from*Math.pow(aspect/from,step/20);
-   if(headsCut(box,aspect,value)===0){target=from*Math.pow(aspect/from,Math.min(1,(step+1)/20));break;}
-  }
-  changed=true;
+  const target=aspect;
+  fitted.push(i);
   const w=target<from?rect.w*target/from:rect.w,h=target<from?rect.h:rect.h*from/target;
   return {x:rect.x+(rect.w-w)/2,y:rect.y+(rect.h-h)/2,w,h};
  });
- return changed?{...fit,cutsFaces:false,layout:{...fit.layout,frames}}:fit;
+ return fitted.length?{...fit,cutsFaces:false,fitted,layout:{...fit.layout,frames}}:fit;
 }
 
 /** Mosaicos de referência (todas as composições sem área em branco embutida), usados nos testes de espaçamento. */

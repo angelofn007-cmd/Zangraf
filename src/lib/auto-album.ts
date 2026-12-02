@@ -1,4 +1,5 @@
 import {photoLayouts,rankLayoutsForPhotos,fitFaces,type HeadsBox,fillsBothPages,DEFAULT_SPACING,type PhotoLayout,type LayoutFit} from './album-layouts';
+import {fitFrameToPhoto} from './frame-fit';
 import {emptySlot,type LayoutProject,type PrintSpec,type Slot,type Spread} from './layout-projects';
 
 /**
@@ -286,10 +287,8 @@ export function pickLayout(aspects:number[],spreadAspect:number,previousName?:st
  const whole=(fit:LayoutFit)=>fit.cutsFaces?fitFaces(fit,aspects,spreadAspect,heads):fit;
  if(fixed){
   const fit=rank([fixed])[0];
-  if(!fit.cutsFaces)return fit;
-  // Duas fotos: tenta outro layout que mostre os rostos; uma foto: mostra o quanto precisar, até a foto inteira.
-  const other=aspects.length>1?rank(all).find(item=>!item.cutsFaces&&(!item.lowResolution||fit.lowResolution)):undefined;
-  return other||whole(fit);
+  // Se algum rosto ficaria cortado, essa foto aparece inteira no lugar dela (ex.: uma página cheia e, na outra, o grupo inteiro).
+  return whole(fit);
  }
  // Da 3ª em diante: mosaicos que cobrem a lâmina toda (sem área vazia), escolhidos pelo formato das fotos.
  const covering=all.filter(l=>Math.abs(l.frames.reduce((sum,f)=>sum+f.w*f.h,0)-1)<1e-6);
@@ -370,12 +369,15 @@ export function autoLayoutProject(project:LayoutProject,takenAt:Record<string,nu
   if(!ids.length){previousName=undefined;return {...base,layout:'dupla',slots:[emptySlot(),emptySlot()]};}
   const fit=pick(ids,previousName)!;
   previousName=fit.layout.name;placed+=ids.length;
+  const spacing=layoutSpacing(fit.layout,spec);
+  // Quadro que mostra a foto inteira: acerta a medida já com a margem e o espaço entre fotos.
+  const frames=fit.layout.frames.map((rect,k)=>fit.fitted?.includes(k)?fitFrameToPhoto(rect,aspectOf.get(ids[fit.order[k]])??1.5,spec,true,spacing):rect);
   const slots=fit.order.map((photoIndex,frameIndex)=>{
    const slot={...emptySlot(),photoId:ids[photoIndex]};
-   const rect=fit.layout.frames[frameIndex];
+   const rect=frames[frameIndex];
    return focusOf?focusOf(slot.photoId,slot,rect.w*spec.widthMm*2,rect.h*spec.heightMm):slot;
   });
-  return {...base,layout:'livre',frames:fit.layout.frames,spacing:layoutSpacing(fit.layout,spec),slots};
+  return {...base,layout:'livre',frames,spacing,slots};
  });
  return {project:{...project,spreads},placed,moments:plan.moments,leftover:plan.leftover};
 }

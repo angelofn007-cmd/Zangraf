@@ -412,3 +412,31 @@ test('Monta o projeto: cada lâmina com layout próprio, fotos da capa ficam for
     });
   });
 }
+
+{
+  const test = require('node:test'), assert = require('node:assert/strict'), load = require('./load-ts.cjs');
+  const {pickLayout} = load('src/lib/auto-album.ts');
+  test('Dupla com foto de grupo: uma página cheia e o grupo inteiro, centralizado na outra página', () => {
+    const spread = 486 / 346, heads = [{x: .2, y: .2, w: .3, h: .3}, {x: .04, y: .3, w: .86, h: .2}];
+    const fit = pickLayout([2 / 3, 1.5], spread, undefined, {heads});
+    const portrait = fit.layout.frames[fit.order.indexOf(0)], group = fit.layout.frames[fit.order.indexOf(1)];
+    assert.ok(portrait.h === 1 && portrait.w === .5, 'página cheia');
+    assert.ok(group.w === .5 && Math.abs(group.y + group.h / 2 - .5) < 1e-9, 'largura da página, centralizada');
+    assert.ok(Math.abs(group.w * spread / group.h - 1.5) < 1e-9, 'foto inteira');
+  });
+}
+
+{
+  const test = require('node:test'), assert = require('node:assert/strict'), load = require('./load-ts.cjs');
+  const {autoLayoutProject} = load('src/lib/auto-album.ts');
+  const {frameImageAspect} = load('src/lib/frame-fit.ts');
+  const {createProject, defaultPrintSpec, spreadRectangles} = load('src/lib/layout-projects.ts');
+  test('Foto inteira na montagem: a área impressa tem a proporção da foto, já com margem e espaço', () => {
+    const p = createProject(); p.spreads = p.spreads.slice(0, 1);
+    p.photos = [{id: 'r', name: 'r.jpg', blob: null, width: 4000, height: 6000}, {id: 'g', name: 'g.jpg', blob: null, width: 6000, height: 4000}];
+    const spec = {...defaultPrintSpec(), widthMm: 243, heightMm: 346};
+    const [spread] = autoLayoutProject(p, {}, spec, undefined, undefined, new Map([['g', {x: .04, y: .3, w: .9, h: .2}]])).project.spreads;
+    const i = spread.slots.findIndex(s => s.photoId === 'g');
+    assert.ok(Math.abs(frameImageAspect(spreadRectangles(spread)[i], spec, true, spread.spacing) / 1.5 - 1) < .01);
+  });
+}

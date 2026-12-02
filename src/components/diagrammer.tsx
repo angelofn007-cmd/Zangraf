@@ -14,6 +14,7 @@ import {ALBUM_THEMES,applyThemeBackground,applyThemeCover} from '@/lib/album-the
 import {DecorativeIcon} from './diagrammer-decoration';
 import {AlbumFlipbook} from './diagrammer-flipbook';
 import {PhotoFocus} from './diagrammer-focus';
+import {fitFrameToPhoto} from '@/lib/frame-fit';
 import {BuildShow,type BuildShowState} from './diagrammer-build-show';
 import {CoverFinishingGuides} from './cover-finishing-guides';
 import {PHOTO_EFFECTS,isNeutralAdjust,photoFilterCss,photoWarmthLayer,type PhotoAdjust} from '@/lib/photo-adjust';
@@ -768,6 +769,15 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   else if (activePage < 0) edit({ ...project!, [backMode ? 'backCover' : 'cover']: { ...cover, photo: { ...cover.photo, ...patch } } });
   else edit({ ...project!, spreads: project!.spreads.map((item, i) => i === activePage ? { ...item, slots: item.slots.map((value, j) => j === frame ? { ...value, ...patch } : value) } : item) });
  }
+ /** Foco aplicado; com "foto inteira", o quadro também encolhe para a proporção da foto (uma só edição, desfaz de uma vez). */
+ function applyFocus(patch:Slot,fit?:boolean){
+  const photo=project!.photos.find(p=>p.id===patch.photoId);
+  if(!fit||!spread||!photo?.width||!photo.height){updateSlot(patch);return;}
+  const rect=spreadRectangles(spread)[slotIndex];if(!rect){updateSlot(patch);return;}
+  const spec={...currentSpec,widthMm:currentSpec.widthMm*(activePage<0?.5:1)};
+  const frames=spreadRectangles(spread).map((r,i)=>i===slotIndex?fitFrameToPhoto(rect,photo.width!/photo.height!,spec,activePage>=0,spread.spacing):r);
+  replaceSpread({...spread,layout:'livre',frames,slots:spread.slots.map((s,i)=>i===slotIndex?{...s,...patch}:s)});
+ }
  function assignPhoto(id: string, frame = slotIndex) {
   if (!project!.photos.some(photo => photo.id === id)) return;
   updateSlot({ ...emptySlot(), photoId: id }, frame); setSlotIndex(frame);
@@ -1376,6 +1386,6 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
    </div>
   </dialog>
   {buildShow&&<BuildShow state={buildShow} urls={urls}/>}
-  {focusOpen&&selectedPhoto&&urls[selectedPhoto.id]&&<PhotoFocus key={selectedPhoto.id+'-'+activePage+'-'+slotIndex} photo={selectedPhoto} url={urls[selectedPhoto.id]} slot={slot} width={spread?frameGeometry(spreadRectangles(spread)[slotIndex]||spreadRectangles(spread)[0],{...currentSpec,widthMm:currentSpec.widthMm*(activePage<0?.5:1)},activePage>=0,spread.spacing).image.w:currentSpec.widthMm} height={spread?frameGeometry(spreadRectangles(spread)[slotIndex]||spreadRectangles(spread)[0],{...currentSpec,widthMm:currentSpec.widthMm*(activePage<0?.5:1)},activePage>=0,spread.spacing).image.h:currentSpec.heightMm} findSubject={fresh=>photoSubject(selectedPhoto,fresh)} onApply={updateSlot} onClose={()=>setFocusOpen(false)}/>}
+  {focusOpen&&selectedPhoto&&urls[selectedPhoto.id]&&<PhotoFocus key={selectedPhoto.id+'-'+activePage+'-'+slotIndex} photo={selectedPhoto} url={urls[selectedPhoto.id]} slot={slot} width={spread?frameGeometry(spreadRectangles(spread)[slotIndex]||spreadRectangles(spread)[0],{...currentSpec,widthMm:currentSpec.widthMm*(activePage<0?.5:1)},activePage>=0,spread.spacing).image.w:currentSpec.widthMm} height={spread?frameGeometry(spreadRectangles(spread)[slotIndex]||spreadRectangles(spread)[0],{...currentSpec,widthMm:currentSpec.widthMm*(activePage<0?.5:1)},activePage>=0,spread.spacing).image.h:currentSpec.heightMm} findSubject={fresh=>photoSubject(selectedPhoto,fresh)} canFit={!!spread} onApply={applyFocus} onClose={()=>setFocusOpen(false)}/>}
  </div>;
 }
