@@ -15,7 +15,7 @@ export async function adminApi<T>(path: string, init?: RequestInit): Promise<T> 
 }
 
 export const money = (cents: string | number | null) => cents === null ? 'A definir' : (Number(cents) / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
-export const dateTime = (value: string | null | undefined) => value ? new Date(value).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'}) : '—';
+export const dateTime = (value: string | null | undefined) => value ? new Date(value).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo'}) : '—';
 
 /** Impressora que "imprime" uma folha enquanto carrega. Decorativa: o texto é o que conta. */
 export function PrinterLoader({label = 'Carregando…', compact = false}: {label?: string; compact?: boolean}) {

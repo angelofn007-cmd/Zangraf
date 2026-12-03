@@ -12,7 +12,7 @@ type Customer = {
 type Listing = {customers: Customer[]; total: number; profiles: boolean};
 
 function SaxState({customer, syncing}: {customer: Customer; syncing: boolean}) {
-  if (customer.sax_client_id) return <Pill tone="ok" title={customer.sax_synced_at ? 'Ligado em ' + new Date(customer.sax_synced_at).toLocaleString('pt-BR') : undefined}>#{customer.sax_client_id}</Pill>;
+  if (customer.sax_client_id) return <Pill tone="ok" title={customer.sax_synced_at ? 'Ligado em ' + new Date(customer.sax_synced_at).toLocaleString('pt-BR', {timeZone: 'America/Sao_Paulo'}) : undefined}>#{customer.sax_client_id}</Pill>;
   if (customer.sax_error) return <Pill tone="error" title={customer.sax_error}>Erro</Pill>;
   if (customer.certified) return <Pill tone="warn">{syncing ? 'Procurando…' : 'Pendente'}</Pill>;
   return <Pill>—</Pill>;

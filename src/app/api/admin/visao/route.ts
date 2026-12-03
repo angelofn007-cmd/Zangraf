@@ -18,8 +18,8 @@ export async function GET() {
         CAST((SELECT COALESCE(SUM(amount_cents),0) FROM zangraf_receipts) AS CHAR) AS received_cents`),
       // Últimos 6 meses (inclui o atual), mesmo os sem recebimento.
       db.query(`WITH RECURSIVE m(month) AS (
-          SELECT CAST(DATE_FORMAT(now() - INTERVAL 5 MONTH,'%Y-%m-01') AS DATETIME)
-          UNION ALL SELECT month + INTERVAL 1 MONTH FROM m WHERE month < CAST(DATE_FORMAT(now(),'%Y-%m-01') AS DATETIME))
+          SELECT CAST(DATE_FORMAT(now() - INTERVAL 3 HOUR - INTERVAL 5 MONTH,'%Y-%m-01') AS DATETIME)
+          UNION ALL SELECT month + INTERVAL 1 MONTH FROM m WHERE month < CAST(DATE_FORMAT(now() - INTERVAL 3 HOUR,'%Y-%m-01') AS DATETIME))
         SELECT DATE_FORMAT(m.month,'%Y-%m') AS month, CAST(COALESCE(SUM(r.amount_cents),0) AS CHAR) AS amount_cents
         FROM m LEFT JOIN zangraf_receipts r ON r.paid_at>=m.month AND r.paid_at<m.month+INTERVAL 1 MONTH
         GROUP BY m.month ORDER BY m.month`),

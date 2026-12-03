@@ -64,7 +64,7 @@ export default async function Page(){
   const tracking=order.sax_localizador?String(order.sax_localizador):null;
   return <article className={'ca-order'+(cancelled?' is-cancelled':'')} key={order.id} style={{'--i':index} as CSSProperties}>
    <header>
-    <div><h3>Pedido #{String(order.id).slice(0,8).toUpperCase()}</h3><p>{new Date(order.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'})}{order.sax_os?` · OS ${order.sax_os}`:''}</p></div>
+    <div><h3>Pedido #{String(order.id).slice(0,8).toUpperCase()}</h3><p>{new Date(order.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric',timeZone:'America/Sao_Paulo'})}{order.sax_os?` · OS ${order.sax_os}`:''}</p></div>
     <div className="ca-order-total"><strong>{order.total_cents===null?'A confirmar':money.format(Number(order.total_cents)/100)}</strong><span className="ca-badge" data-status={cancelled?'cancelled':order.status}>{cancelled&&<Ban size={13} aria-hidden="true"/>}{label}</span></div>
    </header>
    {!cancelled&&<ol className="ca-steps" aria-label={`Andamento: ${label}`} style={{'--done':done} as CSSProperties}>
