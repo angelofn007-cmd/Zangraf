@@ -34,7 +34,7 @@ export default function PrivacyPage() {
       <tr><td>Armazenamento: Cloudflare R2</td><td>Guardar arquivos</td><td>Fotos, prévias e anexos. Podem ficar nos Estados Unidos</td></tr>
       <tr><td>Login: Google, se você escolher</td><td>Entrar na conta</td><td>Nome, e-mail e foto de perfil</td></tr>
       <tr><td>Endereço: ViaCEP</td><td>Preencher o endereço pelo CEP</td><td>CEP e endereço IP</td></tr>
-      <tr><td>Produção: sistema SAX usado pela Zangraf</td><td>Fabricar pedidos pagos</td><td>Cadastro, pedido e arquivos</td></tr>
+      <tr><td>Produção: sistema SAX usado pela Zangraf</td><td>Criar seu cadastro quando você informa CPF ou CNPJ, e fabricar pedidos pagos</td><td>Cadastro, pedido e arquivos</td></tr>
       <tr><td>E-mail: Resend, quando o envio estiver ativo</td><td>Enviar mensagens</td><td>Nome, e-mail e conteúdo da mensagem</td></tr>
     </tbody></table></div>
     <p>WhatsApp, Instagram e Correios abrem por links. Eles recebem dados quando você decide abri-los. Os fornecedores podem processar dados fora do Brasil. Atualizaremos esta lista quando houver mudanças.</p>

@@ -115,3 +115,16 @@ test('Mensagens de erro da produção em português',()=>{
  assert.match(producaoErrorMessage(422,null),/inativo/);
  assert.match(producaoErrorMessage(500,'x'),/erro interno/);
 });
+
+test('Cliente no SAX: CPF com pontos, nunca a pessoa errada',()=>{
+ const cpf='12345678909',c=(codigo,over={})=>({codigo,nome:'FULANO DE TAL',cpf_cnpj:'123.456.789-09',ativo:true,bloqueado:false,...over});
+ assert.deepEqual(m.documentSearchTerms(cpf),['123.456.789-09',cpf]);
+ assert.equal(m.documentSearchTerms('12345678000190')[0],'12.345.678/0001-90');
+ assert.equal(m.pickSaxCustomer([c(1,{cpf_cnpj:'999.999.999-99'}),c(2)],cpf).codigo,2);
+ assert.equal(m.pickSaxCustomer([c(1,{ativo:false}),c(2)],cpf).codigo,2);
+ // Mesmo nome com outro documento, ou sem documento e sem e-mail confirmado, não vale.
+ assert.equal(m.pickSaxCustomer([c(1,{cpf_cnpj:'999.999.999-99'})],cpf,'Fulano de Tal'),null);
+ assert.equal(m.pickSaxCustomer([c(1,{cpf_cnpj:null})],cpf),null);
+ assert.equal(m.pickSaxCustomer([c(1,{cpf_cnpj:null})],cpf,'Fulano  de Tál').codigo,1);
+ assert.equal(m.pickSaxCustomer([c(1,{cpf_cnpj:null}),c(2,{cpf_cnpj:''})],cpf,'Fulano de Tal'),null);
+});

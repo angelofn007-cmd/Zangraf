@@ -2,7 +2,7 @@
  * Conversões puras entre os dados do site e a API da produção (sem rede, sem banco).
  * Testadas em tests/producao.cjs.
  */
-import type {ClienteBody, Dimensoes, DiagramacaoBody, OsBody, WebhookPayload} from './types';
+import type {ClienteBody, ClienteSax, Dimensoes, DiagramacaoBody, OsBody, WebhookPayload} from './types';
 import {capaSlotFor, laminaSlotFor, type SaxSlot, type SaxTipo} from '../../sax-codes.mjs';
 
 export class MapperError extends Error {
@@ -30,6 +30,29 @@ export type CustomerProfile = {
   city: string | null; state: string | null; certified_at: string | Date | null;
   sax_client_id?: number | null; sax_synced_at?: string | Date | null; sax_error?: string | null;
 };
+
+const plainName = (value: unknown) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+
+/** Termos para procurar o documento no SAX, que guarda CPF/CNPJ com pontos e traço. */
+export const documentSearchTerms = (document: string) => {
+  const d = onlyDigits(document);
+  return [d.length === 14 ? formatCnpj(d) : formatCpf(d), d];
+};
+
+/**
+ * Escolhe o cadastro do SAX que é mesmo do cliente. O CPF/CNPJ igual sempre vale; documento diferente nunca vale.
+ * Sem documento no SAX, só vale se o nome veio do usuário da produção com o e-mail confirmado do cliente e é único:
+ * nome parecido sozinho poderia ligar o pedido à pessoa errada.
+ */
+export function pickSaxCustomer(candidates: ClienteSax[], document: string, confirmedName?: string | null): ClienteSax | null {
+  const doc = onlyDigits(document);
+  const list = [...new Map(candidates.map(c => [c.codigo, c])).values()];
+  const same = list.filter(c => doc && onlyDigits(c.cpf_cnpj ?? '') === doc);
+  if (same.length) return same.find(c => c.ativo !== false && !c.bloqueado) ?? same.find(c => c.ativo !== false) ?? same[0];
+  const name = plainName(confirmedName);
+  const named = name ? list.filter(c => !onlyDigits(c.cpf_cnpj ?? '') && [c.nome, c.razao_social].some(n => plainName(n) === name)) : [];
+  return named.length === 1 ? named[0] : null;
+}
 
 const FISICA_FIELDS: [keyof CustomerProfile, string][] = [
   ['name', 'nome'], ['email', 'e-mail'], ['phone', 'telefone'], ['street', 'endereço'], ['number', 'número'],

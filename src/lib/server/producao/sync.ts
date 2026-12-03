@@ -1,9 +1,10 @@
 import 'server-only';
+import {createHash} from 'node:crypto';
 import {getDatabase} from '../db';
 import {getPrintModels} from '../diagrammer-models';
 import {producao, ProducaoError, getProducaoConfig} from './client';
 import {
-  checkAgainstAny, MapperError, maskDocument, onlyDigits, orderToOsBody, osNumber, profileToClienteBody, siteCapaSpecs, siteLaminaSpecs,
+  checkAgainstAny, documentSearchTerms, MapperError, maskDocument, onlyDigits, orderToOsBody, osNumber, pickSaxCustomer, profileToClienteBody, siteCapaSpecs, siteLaminaSpecs,
   type CustomerProfile, type DimensionCheck, type ProductMap, type SiteModelLike, type SiteOrderItem,
 } from './mappers';
 import type {OsConsulta, OsResposta, ProdutoSaxDetalhe, WebhookPayload} from './types';
@@ -104,38 +105,77 @@ async function loadProfile(userId: string): Promise<CustomerProfile | null> {
   return result.rows[0] ?? null;
 }
 
-/** O cliente tem algum pedido pago por inteiro (situação paga ou além e recebimentos que cobrem o total)? */
-async function hasPaidOrder(userId: string) {
-  const result = await getDatabase().query(`SELECT 1 FROM zangraf_orders o WHERE o.user_id=$1 AND o.status IN ('paid','production','shipped') AND o.total_cents IS NOT NULL
-    AND (SELECT COALESCE(SUM(r.amount_cents),0) FROM zangraf_receipts r WHERE r.order_id=o.id) >= o.total_cents LIMIT 1`, [userId]);
-  return result.rowCount > 0;
+/** Procura o cliente no SAX pelo CPF/CNPJ; se não achar, pelo e-mail (usuários da produção) e pelo nome. */
+async function findSaxCustomer(profile: CustomerProfile, email: string | null) {
+  const search = async (term: string) => { const r = await producao.buscarClientes(term); return Array.isArray(r) ? r : []; };
+  for (const term of documentSearchTerms(profile.document)) {
+    const found = pickSaxCustomer(await search(term), profile.document);
+    if (found) return found;
+  }
+  // Só o e-mail confirmado da conta: o do formulário pode ser o de outra pessoa.
+  let userName: string | null = null;
+  if (email) {
+    try { userName = (await producao.perfilUsuario(email)).nome?.trim() || null; }
+    catch (error) { if (!(error instanceof ProducaoError && error.status === 404)) throw error; }
+  }
+  for (const name of new Set([userName, profile.name?.trim()])) {
+    if (!name || name.length < 3) continue;
+    const found = pickSaxCustomer(await search(name), profile.document, name === userName ? userName : null);
+    if (found) return found;
+  }
+  return null;
 }
 
 /**
- * Envia o cliente certificado ao SAX (POST /cliente) e guarda o código em sax_client_id.
- * Antes de cadastrar, procura o CPF/CNPJ no SAX (GET /clientes) para não duplicar o cadastro.
- * Os dados pessoais só saem do site depois de um pedido pago (sendOrder já conferiu: afterPayment).
+ * Liga o cliente com certificado ao SAX: usa o cadastro que já existe lá ou cria um novo (POST /cliente).
+ * Quem tem só o login primário nunca é procurado nem criado. A trava evita criar o mesmo cliente duas vezes.
  */
-export async function sendCustomer(userId: string, {afterPayment = false}: {afterPayment?: boolean} = {}): Promise<{saxClientId: number; nome: string; existente: boolean}> {
-  const profile = await loadProfile(userId);
-  if (!profile) throw new SyncError('Este cliente ainda não preencheu o cadastro completo.', 409);
-  if (!afterPayment && !await hasPaidOrder(userId)) throw new SyncError('O cadastro só é enviado à produção depois que o cliente tiver um pedido pago por inteiro.', 409);
+export async function sendCustomer(userId: string): Promise<{saxClientId: number; nome: string; existente: boolean}> {
   if (!getProducaoConfig()) throw new SyncError('Produção não conectada.', 503);
   const db = getDatabase();
+  const client = await db.connect();
+  const lock = 'zangraf-sax-' + createHash('sha256').update(userId).digest('hex').slice(0, 40);
+  let locked = false;
   try {
+    locked = Number((await client.query('SELECT GET_LOCK($1,60) AS ok', [lock])).rows[0]?.ok) === 1;
+    if (!locked) throw new SyncError('Este cliente já está sendo enviado ao SAX. Aguarde um instante.', 409);
+    const profile = await loadProfile(userId);
+    if (!profile?.certified_at) throw new SyncError('Só clientes com certificado são enviados ao SAX.', 409);
+    if (profile.sax_client_id) return {saxClientId: Number(profile.sax_client_id), nome: profile.name ?? '', existente: true};
     return await withLog('cliente.enviar', userId, async () => {
       const body = profileToClienteBody(profile);
-      const doc = onlyDigits(profile.document);
-      const found = (await producao.buscarClientes(doc)).find(c => onlyDigits(c.cpf_cnpj ?? '') === doc);
+      const account = (await db.query('SELECT email,emailVerified FROM `user` WHERE id=$1', [userId])).rows[0];
+      const found = await findSaxCustomer(profile, account?.emailVerified ? String(account.email) : null);
       const result = found ? {id: found.codigo, nome: found.nome, existente: true} : {...await producao.cadastrarCliente(body), existente: false};
       if (!Number.isInteger(result.id) || result.id <= 0) throw new SyncError('A produção não devolveu o código do cliente.', 502);
-      await db.query('UPDATE zangraf_customer_profiles SET sax_client_id=$2,sax_synced_at=now(),sax_error=NULL,updated_at=now() WHERE user_id=$1', [userId, result.id]);
+      // O documento precisa ser o mesmo: se o cliente o trocou durante a busca, o número não vale.
+      const saved = await db.query('UPDATE zangraf_customer_profiles SET sax_client_id=$2,sax_synced_at=now(3),sax_error=NULL,updated_at=now(3) WHERE user_id=$1 AND kind=$3 AND document=$4', [userId, result.id, profile.kind, profile.document]);
+      if (!saved.rowCount) throw new SyncError('O cadastro mudou durante o envio. Ele será enviado de novo.', 409);
       return {saxClientId: result.id, nome: result.nome, existente: result.existente};
     }, r => `${r.existente ? 'Já existia' : 'Cadastrado'} no SAX como #${r.saxClientId}`);
   } catch (error) {
-    await db.query('UPDATE zangraf_customer_profiles SET sax_error=$2,updated_at=now() WHERE user_id=$1', [userId, errorInfo(error).message]).catch(() => undefined);
+    await db.query('UPDATE zangraf_customer_profiles SET sax_error=$2,updated_at=now(3) WHERE user_id=$1 AND sax_client_id IS NULL', [userId, errorInfo(error).message]).catch(() => undefined);
     throw error;
+  } finally {
+    if (locked) await client.query('SELECT RELEASE_LOCK($1)', [lock]).catch(() => undefined);
+    client.release();
   }
+}
+
+/** Envio automático, sem atrapalhar quem chamou: o erro fica guardado no cadastro e aparece na administração. */
+export async function autoSendCustomer(userId: string) {
+  if (!getProducaoConfig()) return;
+  await sendCustomer(userId).catch(() => undefined);
+}
+
+/** Envia os clientes com certificado que ainda não têm número. Quem deu erro espera 10 minutos. */
+export async function sendPendingCustomers(limit = 10) {
+  if (!getProducaoConfig() || !await profilesTableExists()) return {sent: 0, failed: 0};
+  const rows = await getDatabase().query(`SELECT user_id FROM zangraf_customer_profiles WHERE certified_at IS NOT NULL AND sax_client_id IS NULL
+    AND (sax_error IS NULL OR updated_at < now(3) - INTERVAL 10 MINUTE) ORDER BY updated_at LIMIT ${Math.min(Math.max(Math.trunc(limit), 1), 50)}`);
+  let sent = 0, failed = 0;
+  for (const row of rows.rows) await sendCustomer(String(row.user_id)).then(() => { sent++; }, () => { failed++; });
+  return {sent, failed};
 }
 
 // ---------------- Mapa de produtos ----------------
@@ -434,7 +474,7 @@ export async function sendOrder(orderId: string, saxClientId?: number | null, us
       if (!cliente) {
         const profile = await loadProfile(order.user_id);
         if (profile?.sax_client_id) cliente = Number(profile.sax_client_id);
-        else if (profile?.certified_at) cliente = (await sendCustomer(order.user_id, {afterPayment: true})).saxClientId;
+        else if (profile?.certified_at) cliente = (await sendCustomer(order.user_id)).saxClientId;
       }
       if (!cliente) {
         const fallback = Number(process.env.PRODUCAO_CLIENTE_PADRAO);
