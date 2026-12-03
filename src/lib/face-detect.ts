@@ -23,7 +23,7 @@ function mediaPipe():Promise<Detectors|null>{
  loading??=(async()=>{
   try{if(sessionStorage.getItem(FAILED_KEY))return null;}catch{/* sem armazenamento: tenta normalmente */}
   try{
-   const url=`${BASE}/vision_bundle.mjs`;
+   const url=`${BASE}/vision_bundle.sem-envio.mjs`;
    const vision=await import(/* webpackIgnore: true */ url);
    const files=await vision.FilesetResolver.forVisionTasks(`${BASE}/wasm`);
    const create=(model:string)=>vision.FaceDetector.createFromOptions(files,{

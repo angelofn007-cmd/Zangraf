@@ -14,3 +14,8 @@ html[data-theme=dark] .zg-pay-field-error{color:#ff8a80}
 .zg-pay-gate ul{display:grid;gap:8px;margin:0 0 20px;padding:0;list-style:none;font-size:14px}
 .zg-pay-gate li{display:flex;align-items:center;gap:9px}
 .zg-pay-gate li svg{flex-shrink:0;color:#4f8a4b}
+/* Aviso de produto personalizado, antes de finalizar. */
+.zg-pay-notice{margin-top:18px;padding:18px;border:1px solid var(--line);border-left:4px solid #d9c900;border-radius:14px}
+.zg-pay-notice h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;letter-spacing:.03em;color:var(--ink)}
+.zg-pay-notice h3 svg{flex-shrink:0}
+.zg-pay-notice p{margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--muted)}

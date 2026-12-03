@@ -9,6 +9,7 @@ import {ProductVisual} from './product-card';
 import {CameraArt} from './camera-art';
 import {submitOrder, type PaymentMethod} from './order-submit';
 import {UF_LIST, isValidUf} from '@/lib/customer-document';
+import {PersonalizedNotice} from './personalized-notice';
 import './checkout-fields.css';
 
 /** Endereço do cadastro completo, usado para já preencher a entrega (continua editável). */
@@ -44,6 +45,7 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
   const [touched, setTouched] = useState<Partial<Record<keyof typeof form, boolean>>>({});
   const [triedNext, setTriedNext] = useState(false);
   const [approved, setApproved] = useState(false);
+  const [noticeAccepted, setNoticeAccepted] = useState(false);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -94,12 +96,13 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
   async function finish() {
     if (busyRef.current) return;
     if (!approved) { setError('Confirme que revisou os álbuns e os dados do pedido.'); return; }
+    if (!noticeAccepted) { setError('Marque a caixa sobre produtos personalizados para finalizar o pedido.'); return; }
     busyRef.current = true; setBusy(true); setError('');
     try {
       const result = await submitOrder({
         items, phone: form.phone, notes: form.notes.trim(), paymentMethod: method,
         delivery: {name: form.name.trim(), cep: onlyDigits(form.cep), address: form.address.trim(), number: form.number.trim(), complement: form.complement.trim(), district: form.district.trim(), city: form.city.trim(), state: form.state, notes: form.notes.trim()},
-        approvedWarnings: warnings, onProgress: setProgress, onOrderId: setOrderId,
+        noticeAccepted, layoutApproved: approved, approvedWarnings: warnings, onProgress: setProgress, onOrderId: setOrderId,
       });
       if (result.status === 'warnings') {
         setWarnings(result.warnings); setApproved(false); setProgress('');
@@ -169,12 +172,13 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
         <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>Nada é cobrado agora. A equipe confere os álbuns, confirma o frete e envia o pagamento no seu WhatsApp. A produção começa depois do pagamento confirmado.</p>
         {!!warnings.length && <div className="zg-pay-warnings" role="alert"><strong><CircleAlert size={16} aria-hidden="true"/>Confira antes de enviar</strong><ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></div>}
         <label className="zg-pay-approve"><input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)}/><span>Revisei capas, páginas e enquadramentos e autorizo o envio desta versão para a Zangraf.</span></label>
+        <PersonalizedNotice checked={noticeAccepted} disabled={busy} onChange={setNoticeAccepted}/>
         {progress && <p className="zg-pay-progress" role="status" aria-live="polite"><LoaderCircle size={16} aria-hidden="true"/>{progress}</p>}
         {error && <p className="zg-config-error" role="alert">{error}</p>}
         {orderId && !done && !busy && <p className="zg-pay-note">Pedido #{orderId.slice(0, 8)} em andamento. Se o envio foi interrompido, clique em Finalizar pedido de novo para retomar.</p>}
         <div className="zg-pay-actions">
           <button type="button" className="back" disabled={busy} onClick={() => setStep('entrega')}><ArrowLeft size={15}/> Voltar</button>
-          <button type="button" className="button zg-button" disabled={busy || !enabled || unavailable || !approved} onClick={() => void finish()}>{busy ? 'Enviando…' : 'Finalizar pedido'} <ArrowRight size={16}/></button>
+          <button type="button" className="button zg-button" disabled={busy || !enabled || unavailable || !approved || !noticeAccepted} onClick={() => void finish()}>{busy ? 'Enviando…' : 'Finalizar pedido'} <ArrowRight size={16}/></button>
         </div>
       </section>}
     </div>

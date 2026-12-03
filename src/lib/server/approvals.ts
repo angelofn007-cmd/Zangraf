@@ -4,6 +4,7 @@ import {deleteObjects, getObject, putObject} from './storage';
 import sharp from 'sharp';
 import {getDatabase} from './db';
 import {AdminError} from './admin-access';
+import {recordLayoutApproval} from './acceptances';
 import {APPROVAL_BUDGET_BYTES, APPROVAL_USER_BUDGET_BYTES, APPROVAL_DAYS, MAX_COMMENTS, MAX_COMMENT_LENGTH, MAX_NAME_LENGTH, MAX_PREVIEW_BYTES, MAX_PREVIEW_SIDE, cleanText, encodePin, encodePhoto, statusAfterComment, validatePages, type ApprovalComment, type ApprovalStatus, type PhotoBox, type OwnerApproval, type PublicApproval} from '@/lib/approval';
 
 type StoredPage={index:number;label:string;pathname:string|null;width:number;height:number;size:number;photos?:PhotoBox[]};
@@ -162,7 +163,11 @@ export async function clientAction(token:string,body:Record<string,unknown>):Pro
   if(row.status==='uploading')throw new AdminError('O fotógrafo está enviando uma versão nova. Atualize a página em alguns minutos.',409);
   if(body.action==='approve'){
    if(Number(body.version)!==row.version)throw new AdminError('Há uma versão mais nova deste álbum. Atualize a página antes de aprovar.',409);
-   if(row.status!=='approved')await client.query("UPDATE zangraf_album_shares SET status='approved',approved_by=$2,approved_at=now(),updated_at=now() WHERE id=$1",[row.id,author]);
+   if(row.status!=='approved'){
+    await client.query("UPDATE zangraf_album_shares SET status='approved',approved_by=$2,approved_at=now(),updated_at=now() WHERE id=$1",[row.id,author]);
+    // Registro permanente: continua depois que o link de 30 dias vence.
+    await recordLayoutApproval(client,{origin:'link',userId:row.user_id,projectId:row.project_id,version:String(row.version),approvedBy:author,reference:{link:row.id,files:blobPaths(row.pages)}});
+   }
   }else if(body.action==='comment'){
    const like=body.like===true;
    const note=cleanText(body.body,MAX_COMMENT_LENGTH).replace(/^@(like|pin:)/,'');

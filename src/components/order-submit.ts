@@ -5,6 +5,7 @@ import {productPrice} from '@/lib/pricing';
 import {loadProject, type LayoutProject} from '@/lib/layout-projects';
 import {coverPageIndices} from '@/lib/cover-production';
 import {expectedPrintFiles} from '@/lib/order-rules';
+import {PERSONALIZED_NOTICE_VERSION} from '@/lib/personalized-notice';
 import {printWarnings, renderPrintJpeg} from './diagrammer-export';
 
 export type PaymentMethod = 'pix' | 'card' | 'boleto';
@@ -38,8 +39,9 @@ export type SubmitResult = {status: 'warnings'; warnings: string[]} | {status: '
  * e confirma o envio. Pode ser chamado de novo para retomar um envio interrompido.
  * Devolve os avisos de impressão encontrados se ainda não tiverem sido aprovados.
  */
-export async function submitOrder({items, phone, notes, delivery, paymentMethod, approvedWarnings, onProgress, onOrderId}: {
+export async function submitOrder({items, phone, notes, delivery, paymentMethod, noticeAccepted, layoutApproved, approvedWarnings, onProgress, onOrderId}: {
   items: CartItem[]; phone: string; notes: string; delivery: OrderDelivery; paymentMethod: PaymentMethod;
+  /** Caixa do aviso de personalizado. */ noticeAccepted: boolean; /** Caixa "revisei e autorizo". */ layoutApproved: boolean;
   /** Avisos que a pessoa já viu e aprovou. */ approvedWarnings: string[];
   onProgress: (text: string) => void; onOrderId?: (id: string) => void;
 }): Promise<SubmitResult> {
@@ -72,7 +74,7 @@ export async function submitOrder({items, phone, notes, delivery, paymentMethod,
   const key = 'zangraf-order-' + signature;
   let requestKey = sessionStorage.getItem(key);
   if (!requestKey) { requestKey = crypto.randomUUID(); sessionStorage.setItem(key, requestKey); }
-  const order = await post<PreparedOrder>('/api/checkout', {...payload, requestKey});
+  const order = await post<PreparedOrder>('/api/checkout', {...payload, requestKey, layoutApproved, personalizedNotice: {accepted: noticeAccepted, version: PERSONALIZED_NOTICE_VERSION}});
   onOrderId?.(order.orderId);
   if (order.status === 'cancelled') throw new Error('Esse pedido foi cancelado. Entre em contato com a equipe.');
   if (order.status === 'draft') {
