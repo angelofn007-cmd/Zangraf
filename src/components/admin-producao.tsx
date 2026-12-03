@@ -1,7 +1,8 @@
 'use client';
-import {useCallback, useEffect, useState} from 'react';
-import {AlertTriangle, CheckCircle2, ClipboardList, ExternalLink, FileSearch, Plug, RefreshCw, Ruler, Search, ShieldAlert, Type, X} from 'lucide-react';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {AlertTriangle, CheckCircle2, ClipboardList, ExternalLink, FileSearch, Plug, RefreshCw, Ruler, Search, ShieldAlert, Trash2, Type, X} from 'lucide-react';
 import {ProductSaxCodes} from './admin-sax-codes';
+import {canCheck, codeCount, isBook, mapStatuses, matchesFilters, NO_FILTERS, productGroup, productSize, type MapFilters, type MapStatus} from '@/lib/product-map-view';
 import type {ProductLike, SaxSlot} from '@/lib/sax-codes.mjs';
 import {adminApi, Card, Chips, dateTime, money, PaperFeed, Pill, PrinterLoader} from './admin-ui';
 import {isProductionStatus, PRODUCTION_LABELS, PRODUCTION_STATUSES, type ProductionStatus} from '@/lib/production-status';
@@ -17,7 +18,7 @@ export type ProducaoStatus = {
 type Dim = {largura: number; altura: number; largura_total: number; altura_total: number} | null;
 type Check = {ok: boolean; issues: string[]; site: string; sax: string} | null;
 type MapRow = {
-  siteProductId: string; laminaCodigo: number; capaCodigo: number | null; estojoCodigo: number | null; laminaQuantidade: 'por_lamina' | 'por_album';
+  siteProductId: string; laminaCodigo: number | null; capaCodigo: number | null; estojoCodigo: number | null; laminaQuantidade: 'por_lamina' | 'por_album';
   snapshot: {lamina?: {codigo: number; descricao: string; dimensoes: Dim} | null; capa?: {codigo: number; descricao: string; dimensoes: Dim} | null; estojo?: {codigo: number; descricao: string} | null; checks?: {lamina: Check; capa: Check}; capaCombina?: boolean | null} | null;
   checkedAt: string | null; slots?: SaxSlot[];
 };
@@ -63,11 +64,6 @@ export function ProducaoStatusCard({status, loading, onRefresh}: {status: Produc
 }
 
 // ---------- Mapa de produtos ----------
-function CheckBadge({check, label}: {check: Check | undefined; label: string}) {
-  if (!check) return <Pill title="Clique em Conferir medidas">{label} ?</Pill>;
-  return check.ok ? <Pill tone="ok" title={`Site ${check.site} · SAX ${check.sax}`}>{label} ✓</Pill> : <Pill tone="warn" title={check.issues.join(' ')}>{label} ⚠</Pill>;
-}
-
 function SaxProductFinder({onPick}: {onPick: (product: SaxProduct, as: 'laminaCodigo' | 'capaCodigo' | 'estojoCodigo') => void}) {
   const [tipo, setTipo] = useState('foto');
   const [busca, setBusca] = useState('');
@@ -107,9 +103,9 @@ function MapEditor({product, stockKey, map, onSaved, onCancel, notify, connected
       let saved = result.map;
       if (connected) {
         try { saved = (await adminApi<{map: MapRow}>('producao/mapa/conferir', {method: 'POST', body: JSON.stringify({siteProductId: stockKey})})).map; }
-        catch (e) { notify.onError('Associação salva, mas a conferência de medidas falhou: ' + (e as Error).message); }
+        catch (e) { notify.onError('Códigos salvos, mas a conferência de medidas falhou: ' + (e as Error).message); }
       }
-      onSaved(saved); notify.onNotice('Associação salva.');
+      onSaved(saved); notify.onNotice('Códigos salvos.');
     } catch (e) { notify.onError((e as Error).message); }
     finally { setSaving(false); }
   }
@@ -125,17 +121,64 @@ function MapEditor({product, stockKey, map, onSaved, onCancel, notify, connected
   </form>;
 }
 
-/** Resumo dos códigos por espaço: quantas lâminas e capas, e quantos ainda em branco. */
-function SlotSummary({slots}: {slots: SaxSlot[]}) {
-  const count = (parte: SaxSlot['parte']) => slots.filter(s => s.parte === parte).length;
-  const blank = slots.filter(s => !s.codigo).length;
-  const laminas = count('lamina'), capas = count('capa'), componentes = count('componente');
+/** Álbum (ou estojo) desenhado na proporção real. Decorativo: nome e situação estão em texto. */
+function AlbumDrawing({size, group, scale}: {size: {w: number; h: number} | null; group: string; scale: number}) {
+  const {w, h} = size ?? {w: 24, h: 24};
+  return <span className="ax-book" data-material={group} aria-hidden="true" style={{'--w': `${Math.round(Math.min(w, 60) * scale)}px`, '--h': `${Math.round(Math.min(h, 60) * scale)}px`} as React.CSSProperties}><i/><b/></span>;
+}
+
+const STATUS_META: Record<MapStatus, {label: string; tone: 'ok' | 'warn' | 'error' | 'info'}> = {
+  pronto: {label: 'Pronto', tone: 'ok'}, falta: {label: 'Falta código', tone: 'error'},
+  alerta: {label: 'Com alerta', tone: 'warn'}, conferir: {label: 'A conferir', tone: 'info'},
+};
+const STATUS_ORDER: MapStatus[] = ['falta', 'alerta', 'conferir', 'pronto'];
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Um tracinho por código, como as folhas na lateral do álbum: cheio = preenchido, vazado = em branco. */
+function CodeLeaves({map}: {map: MapRow | undefined}) {
+  const {total, blank} = codeCount(map);
+  const leaves = map?.slots?.length ? map.slots.map(s => ({on: !!s.codigo, title: `${s.rotulo}: ${s.codigo ?? 'em branco'}`})) : Array.from({length: total}, () => ({on: !blank, title: ''}));
+  return <div className="ax-leaves-row">
+    <span className="ax-leaves" aria-hidden="true">{leaves.map((leaf, i) => <i key={i} className={leaf.on ? 'on' : ''} title={leaf.title || undefined} style={{'--i': i} as React.CSSProperties}/>)}</span>
+    <small>{map ? (blank ? `${plural(blank, 'código', 'códigos')} em branco` : plural(total, 'código', 'códigos')) : 'Sem código'}</small>
+  </div>;
+}
+
+/** Peças do produto, com a cor da conferência de medidas. */
+function MapParts({map, kind}: {map: MapRow; kind: string}) {
+  const count = (parte: SaxSlot['parte']) => map.slots?.filter(s => s.parte === parte).length ?? 0;
+  const part = (label: string, title: string | undefined, check: Check | undefined) => {
+    const text = check ? (check.ok ? `Site ${check.site} · SAX ${check.sax}` : check.issues.join(' ')) : title;
+    return <Pill tone={check ? (check.ok ? 'ok' : 'warn') : 'muted'} title={text}>{label}{check && (check.ok ? <><CheckCircle2 size={12} aria-hidden="true"/><span className="ax-sr">medida certa</span></> : <><AlertTriangle size={12} aria-hidden="true"/><span className="ax-sr">medida com alerta</span></>)}</Pill>;
+  };
+  const checks = map.snapshot?.checks;
+  const laminas = count('lamina'), capas = count('capa');
   return <>
-    {laminas > 0 && <span>{laminas === 1 ? '1 lâmina' : `${laminas} lâminas`}</span>}
-    {capas > 0 && <span>{capas === 1 ? '1 capa' : `${capas} capas`}</span>}
-    {componentes > 0 && <span>{componentes === 1 ? '1 código' : `${componentes} códigos`}</span>}
-    {blank ? <Pill tone="warn">{blank} em branco</Pill> : <Pill tone="ok">completo</Pill>}
+    {map.slots?.length ? <>
+      {laminas > 0 && part(plural(laminas, 'lâmina', 'lâminas'), map.snapshot?.lamina?.descricao, checks?.lamina)}
+      {capas > 0 && part(plural(capas, 'capa', 'capas'), map.snapshot?.capa?.descricao, checks?.capa)}
+    </> : <>
+      {map.laminaCodigo && part(`${isBook(kind) ? 'Lâmina' : 'Código'} ${map.laminaCodigo}`, map.snapshot?.lamina?.descricao, checks?.lamina)}
+      {map.capaCodigo && part(`Capa ${map.capaCodigo}`, map.snapshot?.capa?.descricao, checks?.capa)}
+      {map.estojoCodigo && part(`Estojo ${map.estojoCodigo}`, map.snapshot?.estojo?.descricao, undefined)}
+    </>}
+    {map.snapshot?.capaCombina === false && <Pill tone="warn">Capa não combina com a lâmina</Pill>}
   </>;
+}
+
+/** Quando o filtro muda, cada cartão desliza do lugar antigo para o novo. */
+function useSlidingCards(list: React.RefObject<HTMLDivElement | null>, order: string) {
+  const places = useRef(new Map<string, [number, number]>());
+  useLayoutEffect(() => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const next = new Map<string, [number, number]>();
+    for (const card of list.current?.querySelectorAll<HTMLElement>('[data-card]') ?? []) {
+      const key = card.dataset.card!, now: [number, number] = [card.offsetLeft, card.offsetTop], old = places.current.get(key);
+      next.set(key, now);
+      if (old && !calm && (old[0] !== now[0] || old[1] !== now[1])) card.animate([{transform: `translate(${old[0] - now[0]}px,${old[1] - now[1]}px)`}, {transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)'});
+    }
+    places.current = next;
+  }, [list, order]);
 }
 
 function ProductMapping({connected, notify}: {connected: boolean; notify: Notify}) {
@@ -143,71 +186,126 @@ function ProductMapping({connected, notify}: {connected: boolean; notify: Notify
   const [maps, setMaps] = useState<MapRow[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [checking, setChecking] = useState<string | null>(null);
-  const [filter, setFilter] = useState<'todos' | 'pendentes' | 'alertas'>('todos');
-  const [search, setSearch] = useState('');
+  const [batch, setBatch] = useState<{done: number; total: number} | null>(null);
+  const [filters, setFilters] = useState<MapFilters>(NO_FILTERS);
+  const stop = useRef(false);
+  const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     adminApi<{products: SiteProduct[]; maps: MapRow[]}>('producao/mapa').then(d => { setProducts(d.products); setMaps(d.maps); }).catch(e => { setProducts([]); notify.onError(e.message); });
   }, [notify]);
-  async function check(key: string) {
+  useEffect(() => { stop.current = false; return () => { stop.current = true; }; }, []);
+
+  const rows = (products ?? []).flatMap(p => [{product: p, key: p.id, stock: null as string | null}, ...maps.filter(m => m.siteProductId.startsWith(p.id + '@')).map(m => ({product: p, key: m.siteProductId, stock: m.siteProductId.split('@')[1] as string | null}))]).map(row => {
+    const map = maps.find(m => m.siteProductId === row.key), size = productSize(row.product);
+    const codes = [map?.laminaCodigo, map?.capaCodigo, map?.estojoCodigo, ...(map?.slots ?? []).map(s => s.codigo)].filter(Boolean).join(' ');
+    return {...row, map, dims: size, id: row.key, name: row.product.name, size: size?.label ?? null, group: productGroup(row.product), codes, statuses: mapStatuses(row.product.kind, map)};
+  });
+  // O cartão aberto continua na tela mesmo que deixe de combinar com o filtro.
+  const visible = rows.filter(row => row.key === editing || matchesFilters(row, filters));
+  useSlidingCards(list, visible.map(r => r.key).join('|') + editing);
+
+  async function runCheck(key: string) {
     setChecking(key);
-    try { const {map} = await adminApi<{map: MapRow}>('producao/mapa/conferir', {method: 'POST', body: JSON.stringify({siteProductId: key})}); setMaps(list => list.map(m => m.siteProductId === key ? map : m)); }
-    catch (e) { notify.onError((e as Error).message); }
+    try { const {map} = await adminApi<{map: MapRow}>('producao/mapa/conferir', {method: 'POST', body: JSON.stringify({siteProductId: key})}); setMaps(l => l.map(m => m.siteProductId === key ? {...m, ...map} : m)); return true; }
+    catch (e) { notify.onError((e as Error).message); return false; }
     finally { setChecking(null); }
   }
+  /** Um de cada vez, para não sobrecarregar o SAX; para no primeiro erro. */
+  async function checkAll(keys: string[]) {
+    stop.current = false;
+    setBatch({done: 0, total: keys.length});
+    let done = 0;
+    for (const key of keys) {
+      if (stop.current || !await runCheck(key)) break;
+      setBatch({done: ++done, total: keys.length});
+    }
+    setBatch(null);
+    if (done) notify.onNotice(`${plural(done, 'produto conferido', 'produtos conferidos')}.`);
+  }
   async function remove(key: string) {
-    if (!window.confirm('Remover esta associação? Pedidos com este produto não poderão gerar OS até uma nova associação.')) return;
-    try { await adminApi('producao/mapa', {method: 'DELETE', body: JSON.stringify({siteProductId: key})}); setMaps(list => list.filter(m => m.siteProductId !== key)); notify.onNotice('Associação removida.'); }
+    if (!window.confirm('Remover os códigos deste produto? Pedidos com ele não poderão gerar OS até você preencher de novo.')) return;
+    try { await adminApi('producao/mapa', {method: 'DELETE', body: JSON.stringify({siteProductId: key})}); setMaps(l => l.filter(m => m.siteProductId !== key)); setEditing(e => e === key ? null : e); notify.onNotice('Códigos removidos.'); }
     catch (e) { notify.onError((e as Error).message); }
   }
   if (!products) return <PrinterLoader label="Carregando produtos…"/>;
-  const rows = products.flatMap(p => [{product: p, key: p.id, stock: null as string | null}, ...maps.filter(m => m.siteProductId.startsWith(p.id + '@')).map(m => ({product: p, key: m.siteProductId, stock: m.siteProductId.split('@')[1]}))]);
-  const visible = rows.filter(({product, key}) => {
-    const map = maps.find(m => m.siteProductId === key);
-    if (search && !`${product.name} ${product.id}`.toLowerCase().includes(search.toLowerCase())) return false;
-    if (filter === 'pendentes') return !map;
-    if (filter === 'alertas') return !!map && (map.snapshot?.checks?.lamina?.ok === false || map.snapshot?.checks?.capa?.ok === false);
-    return true;
-  });
-  const pending = rows.filter(r => r.stock === null && !maps.some(m => m.siteProductId === r.key)).length;
-  return <div>
-    <div className="ax-toolbar">
-      <Chips label="Filtrar associações" value={filter} onChange={setFilter} options={[{value: 'todos', label: 'Todos'}, {value: 'pendentes', label: 'Sem código', count: pending}, {value: 'alertas', label: 'Medidas com alerta'}]}/>
-      <label className="aw-search ax-search"><Search size={17} aria-hidden="true"/><span className="ax-sr">Buscar produto do site</span><input type="search" placeholder="Produto do site" value={search} onChange={e => setSearch(e.target.value)}/></label>
+
+  const set = (patch: Partial<MapFilters>) => setFilters(f => ({...f, ...patch}));
+  const toggle = <K extends 'status' | 'size' | 'group'>(key: K, value: MapFilters[K]) => set({[key]: filters[key] === value ? null : value} as Partial<MapFilters>);
+  const countBy = (key: 'status' | 'size' | 'group', test: (row: typeof rows[number]) => boolean) => rows.filter(r => matchesFilters(r, filters, key) && test(r)).length;
+  const sizes = [...new Map(rows.filter(r => r.dims).map(r => [r.size!, r.dims!])).values()].sort((a, b) => a.w * a.h - b.w * b.h || a.w - b.w);
+  const groups = [...new Set(rows.map(r => r.group))].sort((a, b) => a.localeCompare(b, 'pt-BR', {numeric: true}));
+  const filtering = !!(filters.status || filters.size || filters.group || filters.search.trim());
+  const toCheck = visible.filter(r => r.statuses.includes('conferir')).map(r => r.key);
+  const draft = editing?.includes('@') && !rows.some(r => r.key === editing) ? products.find(p => p.id === editing.split('@')[0]) : undefined;
+
+  return <div className="ax-map">
+    <div className="ax-map-status" role="group" aria-label="Situação">
+      {STATUS_ORDER.map(status => { const n = countBy('status', r => r.statuses.includes(status)); return <button type="button" key={status} className={STATUS_META[status].tone} aria-pressed={filters.status === status} onClick={() => toggle('status', status)}><strong key={n}>{n}</strong><span>{STATUS_META[status].label}</span></button>; })}
     </div>
-    <p className="ax-note">Cada produto do site precisa dos códigos do SAX para a OS sair com os tamanhos de lâmina e capa corretos. “Conferir medidas” compara as dimensões do SAX com o modelo de impressão do diagramador. Para uma gramatura específica, adicione uma linha “@gramatura”.</p>
-    <div className="ax-map-list">
-      {visible.map(({product, key, stock}) => {
-        const map = maps.find(m => m.siteProductId === key);
-        const open = editing === key;
-        return <article className={'ax-map-row' + (open ? ' open' : '')} key={key}>
-          <div className="ax-map-summary">
-            <div className="ax-map-name"><strong>{product.name}{stock && <span className="ax-stock"> @ {stock}</span>}</strong><small>{product.size ?? '—'} · {product.hasModel ? 'modelo de impressão ✓' : 'sem modelo de impressão'}{product.active ? '' : ' · inativo'}</small></div>
-            <div className="ax-map-codes">{map?.slots?.length ? <SlotSummary slots={map.slots}/> : map ? <>
-              <span title={map.snapshot?.lamina?.descricao}>Lâmina <b>#{map.laminaCodigo}</b></span>
-              {map.capaCodigo && <span title={map.snapshot?.capa?.descricao}>Capa <b>#{map.capaCodigo}</b></span>}
-              {map.estojoCodigo && <span title={map.snapshot?.estojo?.descricao}>Estojo <b>#{map.estojoCodigo}</b></span>}
-            </> : <Pill tone="warn">sem código do SAX</Pill>}</div>
-            <div className="ax-map-checks">{map && <><CheckBadge check={map.snapshot?.checks?.lamina} label="Lâmina"/>{map.capaCodigo && <CheckBadge check={map.snapshot?.checks?.capa} label="Capa"/>}{map.snapshot?.capaCombina === false && <Pill tone="warn" title="Esta encadernação não aparece entre as que combinam com a lâmina no SAX.">Capa não combina</Pill>}</>}</div>
-            <div className="aw-row-actions">
-              <button type="button" onClick={() => setEditing(open ? null : key)} aria-expanded={open}>{map ? 'Editar' : 'Associar'}</button>
-              {map && connected && <button type="button" disabled={checking !== null} onClick={() => check(key)}><Ruler size={13} aria-hidden="true"/> {checking === key ? 'Conferindo…' : 'Conferir medidas'}</button>}
-              {map && <button type="button" className="aw-danger" onClick={() => remove(key)}>Remover</button>}
-              {!stock && !map?.slots?.length && product.stocks.length > 0 && <select aria-label={`Associar uma gramatura de ${product.name}`} value="" onChange={e => { if (e.target.value) setEditing(product.id + '@' + e.target.value); }}><option value="">+ gramatura</option>{product.stocks.filter(s => !maps.some(m => m.siteProductId === product.id + '@' + s)).map(s => <option key={s} value={s}>{s}</option>)}</select>}
+    {sizes.length > 1 && <div className="ax-shelf" role="group" aria-label="Tamanho">
+      {sizes.map((s, i) => { const n = countBy('size', r => r.size === s.label); return <button type="button" key={s.label} aria-pressed={filters.size === s.label} className={n ? '' : 'none'} onClick={() => toggle('size', s.label)} style={{'--i': i} as React.CSSProperties}>
+        <AlbumDrawing size={s} group="" scale={1.9}/><span>{s.label}<span className="ax-sr"> centímetros,</span> <small>{n}<span className="ax-sr"> produtos</span></small></span>
+      </button>; })}
+    </div>}
+    <div className="ax-map-bar">
+      <div className="ax-chips" role="group" aria-label="Material">
+        {groups.map(group => <button type="button" key={group} aria-pressed={filters.group === group} className={filters.group === group ? 'on' : ''} onClick={() => toggle('group', group)}>{group}<small>{countBy('group', r => r.group === group)}</small></button>)}
+      </div>
+      <label className="aw-search ax-search"><Search size={17} aria-hidden="true"/><span className="ax-sr">Buscar produto ou código</span><input type="search" placeholder="Produto ou código" value={filters.search} onChange={e => set({search: e.target.value})}/></label>
+    </div>
+    <div className="ax-map-count">
+      <span role="status">{plural(visible.length, 'produto', 'produtos')}</span>
+      {filtering && <button type="button" className="ax-map-clear" onClick={() => setFilters(NO_FILTERS)}><X size={13} aria-hidden="true"/>Limpar filtros</button>}
+      {connected && (batch
+        ? <button type="button" className="aw-button aw-secondary ax-small ax-map-all" onClick={() => { stop.current = true; }}>Parar ({batch.done} de {batch.total})</button>
+        : toCheck.length > 0 && <button type="button" className="aw-button ax-small ax-map-all" disabled={checking !== null} onClick={() => checkAll(toCheck)}><Ruler size={14} aria-hidden="true"/>Conferir {plural(toCheck.length, 'produto', 'produtos')}</button>)}
+    </div>
+    <div className="ax-map-list" ref={list}>
+      {draft && editing && <article className="ax-map-card open" data-card={editing}><div className="ax-map-head"><AlbumDrawing size={productSize(draft)} group={productGroup(draft)} scale={1.7}/><div className="ax-map-info"><h3>{draft.name}<span className="ax-stock"> @ {editing.split('@')[1]}</span></h3></div></div>
+        <MapEditor product={draft} stockKey={editing} map={undefined} connected={connected} notify={notify} onCancel={() => setEditing(null)} onSaved={saved => { setMaps(l => [...l, saved]); setEditing(null); }}/></article>}
+      {visible.map(({product, key, stock, map, dims, group, statuses}, i) => {
+        const open = editing === key, busy = checking === key;
+        const name = product.name + (stock ? ` @ ${stock}` : '');
+        const issues = [...new Set([map?.snapshot?.checks?.lamina, map?.snapshot?.checks?.capa].flatMap(c => c && !c.ok ? c.issues : []))];
+        const gramaturas = !stock && !map?.slots?.length ? product.stocks.filter(s => !maps.some(m => m.siteProductId === product.id + '@' + s)) : [];
+        return <article className={'ax-map-card' + (open ? ' open' : '') + (busy ? ' checking' : '')} key={key} data-card={key} style={{'--i': Math.min(i, 14)} as React.CSSProperties}>
+          <div className="ax-map-head">
+            <span className="ax-map-stage"><AlbumDrawing size={dims} group={group} scale={1.7}/></span>
+            <div className="ax-map-info">
+              <h3>{product.name}{stock && <span className="ax-stock"> @ {stock}</span>}</h3>
+              <CodeLeaves map={map}/>
+              <div className="ax-map-pills">
+                {map && <MapParts map={map} kind={product.kind}/>}
+                {statuses.includes('conferir') && <Pill tone="info">A conferir</Pill>}
+                {isBook(product.kind) && !product.hasModel && !issues.length && <Pill tone="warn">Sem modelo de impressão</Pill>}
+                {!product.active && <Pill>Inativo</Pill>}
+              </div>
             </div>
           </div>
-          {map?.snapshot?.checks && [map.snapshot.checks.lamina, map.snapshot.checks.capa].some(c => c && !c.ok) && <ul className="ax-issues">{[map.snapshot.checks.lamina, map.snapshot.checks.capa].flatMap(c => c?.issues ?? []).map((issue, i) => <li key={i}><AlertTriangle size={13} aria-hidden="true"/>{issue}</li>)}</ul>}
-          {open && map?.slots?.length ? <div className="ax-map-editor"><ProductSaxCodes productId={key} product={product.detail ?? {id: key}} onSaved={slots => setMaps(list => list.map(m => m.siteProductId === key ? {...m, slots} : m))}/><div className="ax-row-end"><button type="button" className="aw-button aw-secondary ax-small" onClick={() => setEditing(null)}>Fechar</button></div></div>
-           : open && <MapEditor product={product} stockKey={key} map={map} connected={connected} notify={notify} onCancel={() => setEditing(null)} onSaved={saved => { setMaps(list => [...list.filter(m => m.siteProductId !== saved.siteProductId), saved]); setEditing(null); }}/>}
+          {issues.length > 0 && <ul className="ax-issues">{issues.map((issue, n) => <li key={n}><AlertTriangle size={13} aria-hidden="true"/>{issue}</li>)}</ul>}
+          <div className="ax-map-actions">
+            <button type="button" className="ax-map-edit" onClick={() => setEditing(open ? null : key)} aria-expanded={open} aria-label={`${open ? 'Fechar' : map ? 'Editar códigos' : 'Adicionar códigos'}: ${name}`}>{open ? 'Fechar' : map ? 'Editar códigos' : 'Adicionar códigos'}</button>
+            {gramaturas.length > 0 && <select aria-label={`Adicionar gramatura: ${name}`} value="" onChange={e => { if (e.target.value) setEditing(product.id + '@' + e.target.value); }}><option value="">+ gramatura</option>{gramaturas.map(s => <option key={s} value={s}>{s}</option>)}</select>}
+            {canCheck(product.kind, map) && connected && <button type="button" className="ax-map-icon" disabled={checking !== null || !!batch} onClick={() => runCheck(key)} aria-label={`Conferir medidas: ${name}`} title={map?.checkedAt ? `Conferir medidas (última vez: ${dateTime(map.checkedAt)})` : 'Conferir medidas'}><Ruler size={16} aria-hidden="true"/></button>}
+            {map && <button type="button" className="ax-map-icon danger" onClick={() => remove(key)} aria-label={`Remover códigos: ${name}`} title="Remover códigos"><Trash2 size={16} aria-hidden="true"/></button>}
+          </div>
+          {open && (map?.slots?.length ? <div className="ax-map-editor"><ProductSaxCodes productId={key} product={product.detail ?? {id: key}} onSaved={slots => setMaps(l => l.map(m => m.siteProductId === key ? mergeSavedSlots(m, slots) : m))}/></div>
+           : <MapEditor product={product} stockKey={key} map={map} connected={connected} notify={notify} onCancel={() => setEditing(null)} onSaved={saved => { setMaps(l => [...l.filter(m => m.siteProductId !== saved.siteProductId), saved]); setEditing(null); }}/>)}
         </article>;
       })}
-      {editing && editing.includes('@') && !rows.some(r => r.key === editing) && (() => {
-        const product = products.find(p => p.id === editing.split('@')[0]);
-        return product && <article className="ax-map-row open"><div className="ax-map-summary"><div className="ax-map-name"><strong>{product.name}<span className="ax-stock"> @ {editing.split('@')[1]}</span></strong><small>Nova associação por gramatura</small></div></div>
-          <MapEditor product={product} stockKey={editing} map={undefined} connected={connected} notify={notify} onCancel={() => setEditing(null)} onSaved={saved => { setMaps(list => [...list, saved]); setEditing(null); }}/></article>;
-      })()}
-      {!visible.length && <div className="aw-empty"><p>Nenhum produto neste filtro.</p></div>}
     </div>
+    {!visible.length && !draft && <div className="aw-empty"><p>Nenhum produto com esses filtros.</p></div>}
   </div>;
+}
+
+/** Depois de salvar códigos, a conferência antiga só vale se lâmina, capa e estojo continuam os mesmos (igual ao servidor). */
+function mergeSavedSlots(map: MapRow, slots: SaxSlot[]): MapRow {
+  const first = (parte: SaxSlot['parte']) => slots.find(s => s.parte === parte)?.codigo ?? null;
+  const capas = slots.filter(s => s.parte === 'capa');
+  const laminaCodigo = first('lamina'), capaCodigo = capas.length === 1 ? capas[0].codigo : capas.find(s => s.codigo)?.codigo ?? null;
+  if (slots.some(s => s.parte === 'componente')) return {...map, slots}; // estojo e acessório não têm medida para conferir
+  const same = laminaCodigo === map.laminaCodigo && capaCodigo === map.capaCodigo;
+  return {...map, laminaCodigo, capaCodigo, slots, ...(same ? {} : {snapshot: null, checkedAt: null})};
 }
 
 // ---------- OS ----------
@@ -335,7 +433,7 @@ export function AdminProducao({status, statusLoading, onRefreshStatus, notify}: 
   return <>
     <ProducaoStatusCard status={status} loading={statusLoading} onRefresh={onRefreshStatus}/>
     <div className="ax-subnav"><Chips<Section> label="Seções da produção" value={section} onChange={setSection} options={[{value: 'produtos', label: 'Produtos ↔ SAX'}, {value: 'os', label: 'OS'}, {value: 'diagramacao', label: 'Diagramação'}, {value: 'fontes', label: 'Fontes'}, {value: 'registro', label: 'Registro'}]}/></div>
-    {section === 'produtos' && <Card title={<><ClipboardList size={18} aria-hidden="true"/> Produtos do site ↔ SAX</>} description="Associe cada produto aos códigos de lâmina, capa e estojo do SAX."><ProductMapping connected={connected} notify={notify}/></Card>}
+    {section === 'produtos' && <Card title={<><ClipboardList size={18} aria-hidden="true"/> Produtos do site ↔ SAX</>}><ProductMapping connected={connected} notify={notify}/></Card>}
     {section !== 'produtos' && section !== 'registro' && !status?.configured && <Card title="Produção não conectada"><p className="ax-note">Configure a integração para consultar {section === 'os' ? 'OS' : section === 'fontes' ? 'fontes' : 'a diagramação'}.</p></Card>}
     {section === 'os' && status?.configured && <Card title="Consultar OS" description="Situação da OS no SAX e os produtos do pedido, com a OP quando já existir."><OsLookup notify={notify}/></Card>}
     {section === 'diagramacao' && status?.configured && <Card title="Diagramação no servidor" description="Situação do álbum, prévias com marca d'água, aprovação e finalização. As fotos chegam pelo FTP da produção."><DiagramacaoLookup notify={notify}/></Card>}

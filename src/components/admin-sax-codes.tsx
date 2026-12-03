@@ -14,12 +14,6 @@ const REGRAS: {value: CapaRegra; label: string}[] = [
   {value: 'nenhuma', label: 'Sem código de capa (Tecido)'},
   {value: 'personalizada', label: 'Faixas personalizadas'},
 ];
-const TIPOS: Record<SaxTipo, string> = {
-  album: 'Álbum: 4 códigos de lâmina (500 g e 800 g, fosco e brilho) + capa conforme a regra',
-  kit: 'Kit: 4 códigos de lâmina + capa conforme a regra',
-  estojo: 'Estojo: códigos a definir',
-  acessorio: 'Acessório: 1 código',
-};
 
 // Lista da produção carregada uma vez por página (todos os produtos, inclusive inativos).
 let catalogPromise: Promise<SaxProduct[]> | null = null;
@@ -151,7 +145,6 @@ export function ProductSaxCodes({productId, product, onSaved}: {productId: strin
   return (
     <fieldset className="ax-sax-codes">
       <legend>Códigos SAX</legend>
-      <p className="ax-note">{TIPOS[codes.tipo]}. Os códigos podem ficar em branco por enquanto; a OS só é gerada quando os códigos usados pelo pedido estiverem preenchidos.</p>
       {catalogError && <p className="ax-note">Lista da produção indisponível ({catalogError}). Digite os códigos.</p>}
       {isAlbum && <div className="ax-sax-options">
         <label>Regra da capa<select value={codes.capaRegra} onChange={e => changeRegra(e.target.value as CapaRegra)}>{REGRAS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}</select></label>
