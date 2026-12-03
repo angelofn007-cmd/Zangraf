@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {ArrowUpRight} from 'lucide-react';
 
-type FanAlbum = {id: string; name: string; imageUrl?: string | null};
+type FanAlbum = {id: string; name: string; category: string; imageUrl?: string | null};
 
 /** Três álbuns empilhados que se abrem em leque conforme a seção entra na tela. */
 export function HomeFan({albums}: {albums: FanAlbum[]}) {
@@ -36,7 +36,7 @@ export function HomeFan({albums}: {albums: FanAlbum[]}) {
   return <section ref={section} className="zg-fan" aria-label="Álbuns em destaque">
     {albums.map((album, index) => <Link href={'/albuns/' + album.id} key={album.id} className={'zg-fan-card fan-' + index}>
       <div>{album.imageUrl && <Image src={album.imageUrl} alt="" fill sizes="(max-width:760px) 74vw, 30vw" unoptimized={!album.imageUrl.startsWith('/')}/>}</div>
-      <span><strong>{album.name}</strong><ArrowUpRight size={20} aria-hidden="true"/></span>
+      <span><span><small className="zg-fan-kicker">{album.category}</small><strong>{album.name}</strong></span><ArrowUpRight size={20} aria-hidden="true"/></span>
     </Link>)}
   </section>;
 }

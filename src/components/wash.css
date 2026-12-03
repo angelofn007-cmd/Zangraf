@@ -1,0 +1,16 @@
+/* Degradê branco e amarelo das páginas da loja, do cabeçalho ao rodapé.
+   É horizontal, então não há emendas entre as seções. */
+.zg-wash,body:has(.zg-wash) .zg-header{background:linear-gradient(90deg,#f4eee2 0,#fcf9f2 42%,#faefa6 100%)}
+html[data-theme=dark] .zg-wash,html[data-theme=dark] body:has(.zg-wash) .zg-header{background:linear-gradient(90deg,#221f1a 0,#191918 45%,#34311a 100%)}
+body:has(.zg-wash) .zg-header{border-bottom-color:#0000;backdrop-filter:none}
+/* O vão antes do rodapé passa a fazer parte da página, para o degradê chegar até ele. */
+.zg-wash{padding-bottom:40px}
+body:has(.zg-wash) .zg-foot{margin-top:0}
+/* Cartão de produto: tipo em pequeno, nome e tamanho, preço e botão. */
+.zg-wash .zg-product-card{background:#fffdf8}
+html[data-theme=dark] .zg-wash .zg-product-card{background:var(--zg-surface)}
+.zg-wash .zg-product-info>p{display:none}
+.zg-wash .zg-product-info .zg-product-kicker,.zg-fan-kicker{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.zg-wash .zg-product-info h3{margin:5px 0 16px}
+.zg-wash .zg-product-bottom{font-size:14px}.zg-wash .zg-product-bottom a{font-size:14px}
+@media(max-width:760px){.zg-wash .zg-product-info .zg-product-kicker{font-size:11px}.zg-wash .zg-product-info h3{font-size:18px}.zg-wash .zg-product-bottom,.zg-wash .zg-product-bottom a{font-size:13px}}

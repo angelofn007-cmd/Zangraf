@@ -7,6 +7,8 @@ export type Product = { id: string; name: string; category: string; color: strin
 export function usesAlbumLayout(product:Pick<Product,'kind'>){return !product.kind || product.kind==='album' || product.kind==='kit';}
 /** Feito com fotos ou escolhas próprias do cliente? Álbuns e kits sempre; os outros conforme o admin marcar. */
 export function isPersonalizable(product:Pick<Product,'kind'|'personalizable'>){return usesAlbumLayout(product)||product.personalizable===true;}
+/** Nome para os cartões da loja: "Álbum 24 × 30 cm · Acrílico" vira "Álbum 24 × 30 cm", pois o tipo já aparece em pequeno acima. */
+export function shortProductName(product:Pick<Product,'name'|'category'|'kind'>){const at=product.name.lastIndexOf(' · ');return (!product.kind||product.kind==='album')&&at>0?product.name.slice(0,at):product.name;}
 export function canonicalProductId(id:string){return /^album-(22x30|24x34|30x30|34x24)-acrilico-sobreposto$/.test(id)?id.replace(/-sobreposto$/,''):id;}
 export const displayProductText = (value:string) => value.replace(/anti[ -]?r{1,2}isco/gi,'Anti-Risco').replace(/Acrílico transparente/gi,'Acrílico');
 export function normalizeProduct(product:Product):Product {return {...product,name:displayProductText(product.name),category:displayProductText(product.category),description:displayProductText(product.description),options:{...product.options,covers:product.options.covers.map(displayProductText)}};}
