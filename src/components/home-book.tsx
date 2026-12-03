@@ -3,11 +3,7 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import './home-book.css';
 
-const STEPS = [
-  ['Escolha o álbum', 'Veja os modelos, tamanhos e acabamentos.'],
-  ['Coloque suas fotos', 'Monte as páginas no próprio site.'],
-  ['Receba em casa', 'Nós imprimimos, montamos e enviamos.'],
-] as const;
+const STEPS = ['Escolha o álbum', 'Coloque suas fotos', 'Receba em casa'];
 
 const PAGE = '/images/home-book/';
 
@@ -52,13 +48,21 @@ export function HomeBook({children}: {children: ReactNode}) {
       setStep(progress < 0.24 ? 0 : progress < 0.7 ? 1 : 2);
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    // O álbum acompanha o mouse de leve (só com mouse de verdade).
+    const tilt = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || still.matches) return;
+      book.style.setProperty('--mx', (event.clientX / window.innerWidth - 0.5).toFixed(3));
+      book.style.setProperty('--my', (event.clientY / window.innerHeight - 0.5).toFixed(3));
+    };
     draw();
+    window.addEventListener('pointermove', tilt, {passive: true});
     window.addEventListener('scroll', queue, {passive: true});
     window.addEventListener('resize', queue);
     still.addEventListener('change', queue);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', queue);
+      window.removeEventListener('pointermove', tilt);
       window.removeEventListener('resize', queue);
       still.removeEventListener('change', queue);
     };
@@ -73,7 +77,7 @@ export function HomeBook({children}: {children: ReactNode}) {
     <div className="zg-book-stage">
       <div className="zg-book-copy">
         {children}
-        <ol className="zg-book-steps">{STEPS.map(([title, text], index) => <li key={title} className={index === step ? 'is-on' : undefined}><strong>{title}</strong><span>{text}</span></li>)}</ol>
+        <ol className="zg-book-steps">{STEPS.map((title, index) => <li key={title} className={index === step ? 'is-on' : undefined}>{title}</li>)}</ol>
       </div>
       <div ref={scene} className="zg-book-scene" role="img" aria-label="Álbum de casamento da Zangraf, com capa fotográfica e páginas que abrem por inteiro">
         <div className="zg-book" aria-hidden="true">
