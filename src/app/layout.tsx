@@ -8,14 +8,15 @@ import {themeBootScript} from '@/lib/theme-initialization';
 import {SiteIntro, introBootScript} from '@/components/site-intro';
 import {ProjectOwner} from '@/components/project-owner';
 import {authenticationConfigured} from '@/lib/server/auth';
+import {CookieConsent} from '@/components/cookie-consent';
 import './globals.css';
 import './brand.css';
 import './modern.css';
 import './theme.css';
 
 export const metadata: Metadata = {
-  title: {default: 'Zangraf — Histórias para guardar', template: '%s | Zangraf'},
-  description: 'Álbuns fotográficos, estojos e acessórios. Conheça a Zangraf e dê forma às suas histórias com nosso diagramador de álbuns.',
+  title: {default: 'Zangraf — Álbuns fotográficos personalizados', template: '%s | Zangraf'},
+  description: 'Álbuns fotográficos personalizados, estojos e acessórios. Conheça a Zangraf e dê forma às suas histórias com nosso diagramador de álbuns.',
 };
 
 /**
@@ -32,5 +33,5 @@ export default async function Layout({children}: {children: React.ReactNode}) {
   // Dono dos álbuns salvos no navegador: a conta logada. Sem login de verdade configurado (demonstração local), um dono fixo.
   let projectOwner: string | null = authenticationConfigured() ? null : 'demonstracao';
   try { const session = await getSession(); signedIn = Boolean(session); if (session) projectOwner = session.user.id; adminAuthorized = Boolean(session && await isAdmin(session.user.id)); } catch { /* Hide privileged navigation when authentication is unavailable. */ }
-  return <html lang="pt-BR" suppressHydrationWarning><head><style dangerouslySetInnerHTML={{__html: studioGuardCss}}/><script dangerouslySetInnerHTML={{__html: themeBootScript}}/><script dangerouslySetInnerHTML={{__html: introBootScript}}/></head><body><ThemeProvider><ProjectOwner ownerId={projectOwner}/><SiteIntro/><a href="#conteudo" className="skip-link">Pular para conteúdo</a><Header adminAuthorized={adminAuthorized} signedIn={signedIn}/><main id="conteudo">{children}</main><Footer content={content}/></ThemeProvider></body></html>;
+  return <html lang="pt-BR" suppressHydrationWarning><head><style dangerouslySetInnerHTML={{__html: studioGuardCss}}/><script dangerouslySetInnerHTML={{__html: themeBootScript}}/><script dangerouslySetInnerHTML={{__html: introBootScript}}/></head><body><ThemeProvider><ProjectOwner ownerId={projectOwner}/><SiteIntro/><a href="#conteudo" className="skip-link">Pular para conteúdo</a><Header adminAuthorized={adminAuthorized} signedIn={signedIn}/><main id="conteudo">{children}</main><Footer content={content}/><CookieConsent/></ThemeProvider></body></html>;
 }

@@ -18,7 +18,7 @@ export function ProductGallery({product}:{product:Product}){
   return <div className="zp-gallery">
     <div className="zp-photo">
       <button type="button" className="zp-photo-open" onClick={()=>setExpanded(true)} aria-label={`Ampliar foto ${index+1} de ${product.name}`}>
-        <Image key={selected} className="zp-photo-img" src={selected} alt={`${product.name}, foto ${index+1}`} fill sizes="(max-width:900px) 92vw, 50vw" unoptimized={!selected.startsWith('/')} preload style={{objectFit:'contain'}}/>
+        <Image key={selected} className="zp-photo-img" src={selected} alt={`${product.name} Zangraf, foto ${index+1}`} fill sizes="(max-width:900px) 92vw, 50vw" unoptimized={!selected.startsWith('/')} preload style={{objectFit:'contain'}}/>
         <span className="zp-photo-expand" aria-hidden="true"><Expand size={17}/></span>
       </button>
       {many&&<div className="zp-photo-nav"><button type="button" aria-label="Foto anterior" onClick={()=>move(-1)}><ChevronLeft size={18}/></button><span aria-live="polite"><span className="sr-only">Foto </span>{index+1} / {photos.length}</span><button type="button" aria-label="Próxima foto" onClick={()=>move(1)}><ChevronRight size={18}/></button></div>}

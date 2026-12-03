@@ -1,5 +1,5 @@
 import {storageConfigured} from '@/lib/server/storage';
-import {usesAlbumLayout} from '@/lib/products';
+import {isPersonalizable,usesAlbumLayout} from '@/lib/products';
 import {productPrice} from '@/lib/pricing';
 import {parsePrintModel,snapshotModel} from '@/lib/diagrammer-models';
 import type {LayoutProject} from '@/lib/layout-projects';
@@ -44,9 +44,8 @@ export async function POST(request:Request){
   if(typeof body.requestKey!=='string'||!/^[-a-zA-Z0-9]{16,80}$/.test(body.requestKey)||!Array.isArray(body.items)||!body.items.length||body.items.length>10)throw new RequestError('Confira os itens do pedido.',400);
   if(typeof body.phone!=='string'||!/^\+?[\d ()-]{10,22}$/.test(body.phone))throw new RequestError('Informe um telefone válido para combinar a entrega.',400);
   if(typeof body.notes!=='string'||body.notes.length>1000)throw new RequestError('Observações inválidas.',400);
-  // A trava da tela também vale aqui: sem a caixa marcada não há pedido.
+  // A trava da tela também vale aqui: pedido com item personalizável exige a caixa marcada.
   const noticeError=personalizedNoticeError(body.personalizedNotice);
-  if(noticeError)throw new RequestError(noticeError,400);
   if(body.layoutApproved!==true)throw new RequestError('Confirme que revisou os álbuns e os dados do pedido.',400);
   const delivery=parseDelivery(body.delivery);
   if(body.paymentMethod!==undefined&&!(typeof body.paymentMethod==='string'&&body.paymentMethod in PAYMENT_LABELS))throw new RequestError('Escolha uma forma de pagamento válida.',400);
@@ -56,8 +55,8 @@ export async function POST(request:Request){
   const client=await getDatabase().connect();
   try{
    await client.query('BEGIN');await client.query("SELECT GET_LOCK(CONCAT('zangraf-order:',$1),10)",[session.user.id]);
-   const existing=await client.query('SELECT id,status,shipping_address FROM zangraf_orders WHERE user_id=$1 AND request_key=$2',[session.user.id,body.requestKey]);
-   if(existing.rowCount){if(existing.rows[0].shipping_address?.requestFingerprint!==fingerprint)throw new RequestError('Este pedido foi alterado. Volte à revisão para iniciar um novo envio.',409);if(existing.rows[0].status==='draft')await recordOrderAcceptance(client,existing.rows[0].id,session.user.id);const files=await client.query('SELECT id,item_key,filename,pathname,verified,width_px,height_px,dpi FROM zangraf_order_files WHERE order_id=$1 ORDER BY item_key,filename',[existing.rows[0].id]);await client.query('COMMIT');return jsonPrivate({orderId:existing.rows[0].id,status:existing.rows[0].status,files:files.rows});}
+   const existing=await client.query('SELECT id,status,shipping_address,items FROM zangraf_orders WHERE user_id=$1 AND request_key=$2',[session.user.id,body.requestKey]);
+   if(existing.rowCount){if(existing.rows[0].shipping_address?.requestFingerprint!==fingerprint)throw new RequestError('Este pedido foi alterado. Volte à revisão para iniciar um novo envio.',409);if(existing.rows[0].status==='draft'&&existing.rows[0].items.some((item:{product?:Parameters<typeof isPersonalizable>[0]})=>item.product&&isPersonalizable(item.product))){if(noticeError)throw new RequestError(noticeError,400);await recordOrderAcceptance(client,existing.rows[0].id,session.user.id);}const files=await client.query('SELECT id,item_key,filename,pathname,verified,width_px,height_px,dpi FROM zangraf_order_files WHERE order_id=$1 ORDER BY item_key,filename',[existing.rows[0].id]);await client.query('COMMIT');return jsonPrivate({orderId:existing.rows[0].id,status:existing.rows[0].status,files:files.rows});}
    const recent=await client.query("SELECT count(*) AS count FROM zangraf_orders WHERE user_id=$1 AND created_at>now()-INTERVAL 1 HOUR",[session.user.id]);
    if(recent.rows[0].count>=6)throw new RequestError('Você já enviou vários pedidos. Aguarde um pouco para enviar outro.',429);
    const items=[];const files=[];let subtotal=0;const itemKeys=new Set();
@@ -88,13 +87,15 @@ export async function POST(request:Request){
     files.push(...expected.map(f=>({...f,itemKey:item.id as string})));subtotal+=unitPrice*Number(item.quantity);
     items.push({id:item.id,productId:product.id,product,configuration,quantity:item.quantity,amountCents:unitPrice,...(album?{layoutProjectId:item.layoutProjectId,layoutUpdatedAt:item.layoutUpdatedAt,productionModel}:{})});
    }
+   const personalized=items.some(item=>isPersonalizable(item.product));
+   if(personalized&&noticeError)throw new RequestError(noticeError,400);
    if(!Number.isSafeInteger(subtotal))throw new RequestError('O valor do pedido excede o limite.',400);
    if(files.length>150)throw new RequestError('Envie os álbuns em pedidos separados. Limite de 150 arquivos por pedido.',400);
    if(files.length&&!storageConfigured())throw new RequestError('O recebimento de arquivos está sendo preparado. Seu álbum continua salvo no navegador.',503);
    const id=randomUUID();await client.query("INSERT INTO zangraf_orders(id,user_id,request_key,status,items,shipping_address,subtotal_cents,total_cents) VALUES($1,$2,$3,'draft',$4,$5,$6,$6)",[id,session.user.id,body.requestKey,JSON.stringify(items),JSON.stringify({phone:body.phone,notes:body.notes,requestFingerprint:fingerprint,delivery:deliveryText(delivery,paymentMethod),...(delivery?{address:delivery}:{}),...(paymentMethod?{paymentMethod}:{})}),subtotal]);
    await recordOrderEvent(client,{orderId:id,kind:'pedido',status:'draft',source:'cliente',userId:session.user.id,detail:'Pedido criado; enviando os arquivos'});
    for(const file of files){const fileId=randomUUID();await client.query('INSERT INTO zangraf_order_files(id,order_id,item_key,filename,pathname,width_px,height_px,dpi) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[fileId,id,file.itemKey,file.filename,`orders/${id}/${fileId}.jpg`,file.width,file.height,file.dpi]);}
-   await recordOrderAcceptance(client,id,session.user.id);
+   if(personalized)await recordOrderAcceptance(client,id,session.user.id);
    const savedPaths=await client.query('SELECT item_key,pathname FROM zangraf_order_files WHERE order_id=$1 ORDER BY item_key,filename',[id]);
    for(const item of items)if(item.layoutProjectId)await recordLayoutApproval(client,{origin:'pedido',userId:session.user.id,orderId:id,projectId:String(item.layoutProjectId),version:String(item.layoutUpdatedAt),approvedBy:session.user.name,reference:{files:savedPaths.rows.filter(f=>f.item_key===item.id).map(f=>f.pathname)}});
    const savedFiles=await client.query('SELECT id,item_key,filename,pathname,verified,width_px,height_px,dpi FROM zangraf_order_files WHERE order_id=$1 ORDER BY item_key,filename',[id]);

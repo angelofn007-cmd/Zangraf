@@ -20,8 +20,8 @@
 .ca-flash{position:absolute;inset:-6px;border-radius:26px;background:radial-gradient(circle at 70% 25%,#fff 0,#fff8 30%,transparent 65%);opacity:0;pointer-events:none;animation:ca-flash 5s ease-out 1s infinite}
 
 /* Abas com a pílula colorida que desliza */
-.ca-tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);max-width:520px;padding:5px;margin-bottom:30px;border-radius:16px;background:var(--ca-soft);animation:ca-rise .5s .08s cubic-bezier(.22,.8,.24,1) both}
-.ca-tabs-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:12px;background:var(--ca-surface);box-shadow:0 4px 14px #0000001a,inset 0 -3px 0 var(--tab-color);transform:translateX(calc(var(--active)*100%));transition:transform .45s cubic-bezier(.34,1.4,.5,1),box-shadow .3s}
+.ca-tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);max-width:680px;padding:5px;margin-bottom:30px;border-radius:16px;background:var(--ca-soft);animation:ca-rise .5s .08s cubic-bezier(.22,.8,.24,1) both}
+.ca-tabs-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:12px;background:var(--ca-surface);box-shadow:0 4px 14px #0000001a,inset 0 -3px 0 var(--tab-color);transform:translateX(calc(var(--active)*100%));transition:transform .45s cubic-bezier(.34,1.4,.5,1),box-shadow .3s}
 .ca-tabs a{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 10px;border-radius:12px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;transition:color .2s}
 .ca-tabs a:hover{color:var(--ink)}
 .ca-tabs a[aria-current=page]{color:var(--ink)}

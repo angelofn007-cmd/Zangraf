@@ -33,6 +33,8 @@ export function parseProduct(value: unknown): Product {
   }
   if (p.isDemo !== undefined && typeof p.isDemo !== 'boolean') throw new Error('Identificação de demonstração inválida.');
   product.isDemo = p.isDemo === true;
+  if (p.personalizable !== undefined && typeof p.personalizable !== 'boolean') throw new Error('Marcação de personalizável inválida.');
+  if (p.personalizable === true) product.personalizable = true;
   if (p.imageUrl != null && p.imageUrl !== '') {
     if (typeof p.imageUrl !== 'string' || p.imageUrl.length > 2000) throw new Error('Imagem inválida.');
     const url = p.imageUrl.trim();

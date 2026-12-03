@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookImage, Package, UserRound } from 'lucide-react';
+import { BookImage, Package, ShieldCheck, UserRound } from 'lucide-react';
 
 /** Cada aba tem uma cor da faixa HP. */
 const sections = [
   { href: '/minha-conta/projetos', label: 'Meus álbuns', icon: BookImage, color: 'var(--zg-blue)' },
   { href: '/minha-conta/pedidos', label: 'Pedidos', icon: Package, color: 'var(--zg-magenta)' },
   { href: '/minha-conta/dados', label: 'Meus dados', icon: UserRound, color: 'var(--zg-green)' },
+  { href: '/minha-conta/privacidade', label: 'Privacidade', icon: ShieldCheck, color: 'var(--zg-blue)' },
 ];
 
 export function AccountNavigation() {

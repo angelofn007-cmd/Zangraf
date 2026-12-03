@@ -4,7 +4,9 @@ import {products, displayProductText, type Configuration, type Product} from './
 import {ALBUM_SHEET_OPTIONS, ALBUM_STOCK_OPTIONS} from './album-options';
 import {productPrice} from './pricing';
 
-export type CartItem = {id: string; productId: string; configuration: Configuration; quantity: number; product?: Product; layoutProjectId?: string};
+export type CartItem = {id: string; productId: string; configuration: Configuration; quantity: number; product?: Product; layoutProjectId?: string; /** Última alteração (ISO). */ touchedAt?: string};
+/** Itens do carrinho ficam guardados por este número de dias sem alteração. */
+export const CART_LIFETIME_DAYS = 15;
 export const CART_KEY = 'zangraf-cart-v1';
 
 export function validConfiguration(productId: string, value: Configuration, snapshot?: Product) {
@@ -45,10 +47,32 @@ export function readCart(): CartItem[] {
  let raw: unknown;
  try {raw = JSON.parse(stored || '[]');} catch {return [];}
  if (!Array.isArray(raw)) return [];
- return raw.filter((item): item is CartItem => !!item && typeof item.id === 'string' && validSnapshot(item) && validConfiguration(item.productId, item.configuration, item.product) && Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= 99);
+ const items = raw.filter((item): item is CartItem => !!item && typeof item.id === 'string' && validSnapshot(item) && validConfiguration(item.productId, item.configuration, item.product) && Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= 99);
+ return expireCart(items);
+}
+
+/** Tira itens parados há mais de 15 dias. Item antigo sem data começa a contar hoje. */
+function expireCart(items: CartItem[]): CartItem[] {
+ const now = Date.now(), limit = now - CART_LIFETIME_DAYS * 24 * 60 * 60 * 1000;
+ let changed = false;
+ const kept: CartItem[] = [];
+ for (const item of items) {
+  const touched = Date.parse(item.touchedAt || '');
+  if (!Number.isFinite(touched)) { changed = true; kept.push({...item, touchedAt: new Date(now).toISOString()}); }
+  else if (touched > limit) kept.push(item);
+  else changed = true;
+ }
+ if (changed) try { localStorage.setItem(CART_KEY, JSON.stringify(kept)); } catch { /* sem espaço: tenta na próxima leitura */ }
+ return kept;
 }
 
 export function writeCart(items: CartItem[]) {
+ // Só o item que mudou renova o prazo; os outros mantêm a data.
+ let before: CartItem[] = [];
+ try { const raw = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); if (Array.isArray(raw)) before = raw; } catch { /* conteúdo antigo inválido */ }
+ const key = (item: CartItem) => JSON.stringify([item.configuration, item.quantity, item.layoutProjectId]);
+ const now = new Date().toISOString();
+ items = items.map(item => { const old = before.find(entry => entry?.id === item.id); return {...item, touchedAt: old?.touchedAt && key(old) === key(item) ? old.touchedAt : now}; });
  localStorage.setItem(CART_KEY, JSON.stringify(items));
  if (typeof window !== 'undefined') window.dispatchEvent(new Event('zangraf-cart-change'));
 }

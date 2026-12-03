@@ -3,8 +3,10 @@ import realCatalog from './catalogo-real.json';
 export type PrintSize = {label: string; widthMm: number; heightMm: number; bleedMm: number; dpi: number};
 export const defaultPrintSizes: PrintSize[] = [[20,20],[24,24],[24,30],[24,34],[22,30],[20,30],[30,20],[30,22],[30,24],[30,30],[30,40],[34,24]].map(([w,h]) => ({label: `${w} × ${h} cm`, widthMm:w*10, heightMm:h*10, bleedMm:3, dpi:300}));
 export type ProductKind = 'album' | 'accessory' | 'case' | 'kit';
-export type Product = { id: string; name: string; category: string; color: string; description: string; kind?: ProductKind; priceCents?: number; albumPricing?:AlbumPriceRule[]; imageUrl?: string; imageUrls?: string[]; isDemo?: boolean; printSizes?: PrintSize[]; options: { sizes: string[]; sheets: string[]; covers: string[]; finishes: string[] } };
+export type Product = { id: string; name: string; category: string; color: string; description: string; kind?: ProductKind; priceCents?: number; albumPricing?:AlbumPriceRule[]; imageUrl?: string; imageUrls?: string[]; isDemo?: boolean; /** Estojo ou acessório feito com fotos, nomes ou arte do cliente. */ personalizable?: boolean; printSizes?: PrintSize[]; options: { sizes: string[]; sheets: string[]; covers: string[]; finishes: string[] } };
 export function usesAlbumLayout(product:Pick<Product,'kind'>){return !product.kind || product.kind==='album' || product.kind==='kit';}
+/** Feito com fotos ou escolhas próprias do cliente? Álbuns e kits sempre; os outros conforme o admin marcar. */
+export function isPersonalizable(product:Pick<Product,'kind'|'personalizable'>){return usesAlbumLayout(product)||product.personalizable===true;}
 export function canonicalProductId(id:string){return /^album-(22x30|24x34|30x30|34x24)-acrilico-sobreposto$/.test(id)?id.replace(/-sobreposto$/,''):id;}
 export const displayProductText = (value:string) => value.replace(/anti[ -]?r{1,2}isco/gi,'Anti-Risco').replace(/Acrílico transparente/gi,'Acrílico');
 export function normalizeProduct(product:Product):Product {return {...product,name:displayProductText(product.name),category:displayProductText(product.category),description:displayProductText(product.description),options:{...product.options,covers:product.options.covers.map(displayProductText)}};}

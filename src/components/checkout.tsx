@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, CreditCard, QrCode, Barcode, Truck, ShieldCheck, Package, CircleAlert, LoaderCircle} from 'lucide-react';
 import {readCart, type CartItem} from '@/lib/cart';
 import {productPrice} from '@/lib/pricing';
-import {products} from '@/lib/products';
+import {isPersonalizable, products} from '@/lib/products';
 import {ProductVisual} from './product-card';
 import {CameraArt} from './camera-art';
 import {submitOrder, type PaymentMethod} from './order-submit';
@@ -67,6 +67,7 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
   const entries = useMemo(() => items.map(item => ({item, product: item.product || products.find(p => p.id === item.productId)})), [items]);
   const unavailable = entries.some(({item, product}) => !product || product.isDemo || productPrice(product, item.configuration) === null);
   const subtotal = entries.reduce((sum, {item, product}) => sum + (product ? productPrice(product, item.configuration) ?? 0 : 0) * item.quantity, 0);
+  const personalized = entries.some(({product}) => product && isPersonalizable(product));
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
   // Cada campo explica o que falta; o botão só libera quando a entrega está completa.
   const deliveryErrors: Partial<Record<keyof typeof form, string>> = {};
@@ -96,7 +97,7 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
   async function finish() {
     if (busyRef.current) return;
     if (!approved) { setError('Confirme que revisou os álbuns e os dados do pedido.'); return; }
-    if (!noticeAccepted) { setError('Marque a caixa sobre produtos personalizados para finalizar o pedido.'); return; }
+    if (personalized && !noticeAccepted) { setError('Marque a caixa sobre produtos personalizados para finalizar o pedido.'); return; }
     busyRef.current = true; setBusy(true); setError('');
     try {
       const result = await submitOrder({
@@ -172,13 +173,13 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
         <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>Nada é cobrado agora. A equipe confere os álbuns, confirma o frete e envia o pagamento no seu WhatsApp. A produção começa depois do pagamento confirmado.</p>
         {!!warnings.length && <div className="zg-pay-warnings" role="alert"><strong><CircleAlert size={16} aria-hidden="true"/>Confira antes de enviar</strong><ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></div>}
         <label className="zg-pay-approve"><input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)}/><span>Revisei capas, páginas e enquadramentos e autorizo o envio desta versão para a Zangraf.</span></label>
-        <PersonalizedNotice checked={noticeAccepted} disabled={busy} onChange={setNoticeAccepted}/>
+        {personalized && <PersonalizedNotice checked={noticeAccepted} disabled={busy} onChange={setNoticeAccepted}/>}
         {progress && <p className="zg-pay-progress" role="status" aria-live="polite"><LoaderCircle size={16} aria-hidden="true"/>{progress}</p>}
         {error && <p className="zg-config-error" role="alert">{error}</p>}
         {orderId && !done && !busy && <p className="zg-pay-note">Pedido #{orderId.slice(0, 8)} em andamento. Se o envio foi interrompido, clique em Finalizar pedido de novo para retomar.</p>}
         <div className="zg-pay-actions">
           <button type="button" className="back" disabled={busy} onClick={() => setStep('entrega')}><ArrowLeft size={15}/> Voltar</button>
-          <button type="button" className="button zg-button" disabled={busy || !enabled || unavailable || !approved || !noticeAccepted} onClick={() => void finish()}>{busy ? 'Enviando…' : 'Finalizar pedido'} <ArrowRight size={16}/></button>
+          <button type="button" className="button zg-button" disabled={busy || !enabled || unavailable || !approved || (personalized && !noticeAccepted)} onClick={() => void finish()}>{busy ? 'Enviando…' : 'Finalizar pedido'} <ArrowRight size={16}/></button>
         </div>
       </section>}
     </div>

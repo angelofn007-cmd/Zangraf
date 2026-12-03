@@ -137,6 +137,13 @@ export async function saveProject(project:LayoutProject){const result=await save
 export async function loadProject(id:string){const project=await operation<LayoutProject|undefined>('readonly',store=>store.get(id));return ownedByCurrent(project)?project:undefined;}
 /** Projetos ficam no navegador por este número de dias, contados da última alteração. */
 export const PROJECT_LIFETIME_DAYS=5;
+/** Álbum que está no carrinho: prazo maior, igual ao do carrinho. */
+export const CART_PROJECT_LIFETIME_DAYS=15;
+function lifetimeDays(id?:string){
+ if(!id)return PROJECT_LIFETIME_DAYS;
+ try{const cart=JSON.parse(localStorage.getItem('zangraf-cart-v1')||'[]');if(Array.isArray(cart)&&cart.some(item=>item?.layoutProjectId===id))return CART_PROJECT_LIFETIME_DAYS;}catch{/* sem armazenamento: prazo normal */}
+ return PROJECT_LIFETIME_DAYS;
+}
 const DAY_MS=24*60*60*1000;
 /** Última alteração (ou a criação, em projetos sem data de alteração válida), em ms. */
 function lastTouched(project:Pick<LayoutProject,'createdAt'|'updatedAt'>){
@@ -144,9 +151,9 @@ function lastTouched(project:Pick<LayoutProject,'createdAt'|'updatedAt'>){
  return times.length?Math.max(...times):undefined;
 }
 /** Momento em que o projeto será excluído automaticamente (ms), ou undefined sem nenhuma data. */
-export function projectExpiresAt(project:Pick<LayoutProject,'createdAt'|'updatedAt'>){const touched=lastTouched(project);return touched===undefined?undefined:touched+PROJECT_LIFETIME_DAYS*DAY_MS;}
+export function projectExpiresAt(project:Pick<LayoutProject,'createdAt'|'updatedAt'>&{id?:string}){const touched=lastTouched(project);return touched===undefined?undefined:touched+lifetimeDays(project.id)*DAY_MS;}
 /** Dias inteiros que ainda faltam (0 = é excluído hoje). */
-export function projectDaysLeft(project:Pick<LayoutProject,'createdAt'|'updatedAt'>,now=Date.now()){const expires=projectExpiresAt(project);return expires===undefined?PROJECT_LIFETIME_DAYS:Math.max(0,Math.ceil((expires-now)/DAY_MS)-1);}
+export function projectDaysLeft(project:Pick<LayoutProject,'createdAt'|'updatedAt'>&{id?:string},now=Date.now()){const expires=projectExpiresAt(project);return expires===undefined?PROJECT_LIFETIME_DAYS:Math.max(0,Math.ceil((expires-now)/DAY_MS)-1);}
 export async function deleteProject(id:string){await operation('readwrite',store=>store.delete(id));}
 /**
  * Exclui os projetos sem alteração há mais de PROJECT_LIFETIME_DAYS dias e devolve os ids removidos.

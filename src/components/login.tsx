@@ -6,7 +6,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {ArrowUpRight, Eye, EyeOff} from 'lucide-react';
 import {authClient} from '@/lib/auth-client';
+import {TermsCheckbox} from './accept-terms';
+import {MARKETING_LABEL,TERMS_VERSION} from '@/lib/legal';
 import './login.css';
+import './legal.css';
 /**
  * Já existe conta com este e-mail (criada com e-mail e senha, e-mail não confirmado): por segurança o login
  * não junta as contas sozinho. A pessoa entra com a senha e conecta o Google em Minha conta → Meus dados.
@@ -33,6 +36,7 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
   const [error,setError]=useState(googleError==='account_not_linked'?GOOGLE_NOT_LINKED:googleError?'Não foi possível entrar com o Google. Tente novamente ou entre com e-mail e senha.':'');
   const [googlePending,setGooglePending]=useState(false);
   const [showPassword,setShowPassword]=useState(false);
+  const [terms,setTerms]=useState(false);
   const admin=destination==='/admin';
   // Indo para o diagramador: depois de entrar, abre com a animação do estúdio.
   const studio=destination.startsWith('/diagramador');
@@ -52,7 +56,7 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
     try{
       const email=String(data.get('email')).trim();
       const password=String(data.get('password'));
-      const result=register?await authClient.signUp.email({name:String(data.get('name')).trim(),email,password}):await authClient.signIn.email({email,password});
+      const result=register?await authClient.signUp.email({name:String(data.get('name')).trim(),email,password},{headers:{'x-zangraf-termos':terms?TERMS_VERSION:'','x-zangraf-marketing':data.get('marketing')==='on'?'1':'0'}}):await authClient.signIn.email({email,password});
       if(result.error){
         setError(result.error.status===503?'O serviço está indisponível. Tente novamente em instantes.':result.error.status===429?'Muitas tentativas. Aguarde um momento antes de tentar novamente.':register?'Não foi possível criar a conta. Confira os dados ou tente entrar.':'Não foi possível entrar. Confira e-mail e senha.');
         return;
@@ -63,7 +67,7 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
   }
   return <><Link href="/" className="auth-home" aria-label="Voltar para a página inicial da Zangraf"><Image className="zg-logo-day" src="/brand/zangraf-660.png" alt="Zangraf" width={120} height={65}/><Image className="zg-logo-night" src="/brand/zangraf-noturno-660.png" alt="Zangraf" width={120} height={65}/></Link><div className="auth-shell">
     <aside className="auth-visual">
-      <Image src="/images/zangraf-editorial.jpg" alt="" fill sizes="(max-width:860px) 100vw, 50vw" preload/>
+      <Image src="/images/zangraf-editorial.jpg" alt="Álbum fotográfico Zangraf" fill sizes="(max-width:860px) 100vw, 50vw" preload/>
       <span className="auth-visual-tag"><span/> DO PRIMEIRO CLIQUE À ÚLTIMA PÁGINA</span>
       <div className="auth-visual-copy">
         <p>Suas fotos têm histórias.</p>
@@ -90,8 +94,9 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
             </div>
           </div>
           {register&&<p className="small">Use uma senha com pelo menos 12 caracteres.</p>}
+          {register&&<><TermsCheckbox checked={terms} onChange={setTerms}/><label className="zg-check"><input type="checkbox" name="marketing"/>{MARKETING_LABEL}</label></>}
           {!register&&!admin&&<p className="auth-forgot"><Link href="/entrar/recuperar">Esqueci minha senha</Link></p>}
-          <button className="button zg-button auth-submit" disabled={pending}>{pending?'Aguarde…':<>{register?'Criar minha conta':'Entrar'} <ArrowUpRight size={18}/></>}</button>
+          <button className="button zg-button auth-submit" disabled={pending||(register&&!terms)}>{pending?'Aguarde…':<>{register?'Criar minha conta':'Entrar'} <ArrowUpRight size={18}/></>}</button>
         </form>
         <p className="form-switch">{register?'Já tem uma conta?':'Primeira vez aqui?'} <Link className="text-link" href={(register?'/entrar':'/criar-conta')+'?destino='+encodeURIComponent(destination)}>{register?'Entrar':'Criar uma conta'}</Link></p>
       </>}

@@ -67,7 +67,7 @@ export function ProjectList(){
     return <article key={p.id} className="ca-album" style={order(index+1)}>
      <Link href={'/diagramador?projeto='+encodeURIComponent(p.id)} className="ca-book" aria-label={`Continuar ${name}`} style={{['--cover' as string]:p.cover?.color||'#e9e4d8'}}>
       <span className="ca-book-cover">
-       {cover?<img src={cover} alt="" draggable={false}/>:<Images size={34} strokeWidth={1.4} aria-hidden="true"/>}
+       {cover?<img src={cover} alt={`Capa do álbum ${name}`} draggable={false}/>:<Images size={34} strokeWidth={1.4} aria-hidden="true"/>}
       </span>
       <span className="ca-book-open"><ArrowRight size={18} aria-hidden="true"/>Continuar</span>
      </Link>
@@ -90,6 +90,6 @@ export function ProjectList(){
    })}
   </div>
   {term&&!filtered.length&&<p className="ca-note">Nenhum álbum com esse nome.</p>}
-  <p className="ca-note">Seus álbuns ficam salvos neste navegador por {PROJECT_LIFETIME_DAYS} dias depois da última alteração. Cada edição renova o prazo.</p>
+  <p className="ca-note">Seus álbuns ficam salvos neste navegador por {PROJECT_LIFETIME_DAYS} dias depois da última alteração, ou 15 dias quando estão no carrinho. Cada edição renova o prazo.</p>
  </>;
 }

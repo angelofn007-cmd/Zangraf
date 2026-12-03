@@ -5,6 +5,7 @@ import {ArrowLeft, ArrowRight, BadgeCheck, CheckCircle2} from 'lucide-react';
 import {Checkout, type CheckoutPrefill} from '@/components/checkout';
 import '@/components/checkout-fields.css';
 import {authenticationConfigured, getSession} from '@/lib/server/auth';
+import {hasAcceptedTerms} from '@/lib/server/consents';
 import {getProfile} from '@/lib/server/customer-profile';
 export const metadata = {title: 'Finalizar pedido', robots: {index: false, follow: false}};
 export default async function Page() {
@@ -13,6 +14,7 @@ export default async function Page() {
  // Para finalizar é preciso entrar na conta; depois do login a pessoa volta direto para cá.
  const session = enabled ? await getSession().catch(() => null) : null;
  if (enabled && !session) redirect('/entrar?destino=pagamento');
+ if (session && !await hasAcceptedTerms(session.user.id)) redirect('/aceitar-termos?destino=/pagamento');
  // Frete e pagamento pedem o cadastro completo ("login com certificado").
  const profile = session ? await getProfile(session.user.id).catch(() => null) : null;
  const certified = !enabled || Boolean(profile?.certifiedAt);

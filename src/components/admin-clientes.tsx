@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useState} from 'react';
 import {BadgeCheck, Search, Send, Users} from 'lucide-react';
+import {AdminCustomerConsents} from './admin-customer-consents';
 import {adminApi, Chips, PaperFeed, Pill, PrinterLoader} from './admin-ui';
 
 type Tier = 'todos' | 'primario' | 'certificado';
@@ -69,7 +70,7 @@ export function AdminClientes({connected, onNotice, onError}: {connected: boolea
           <span role="cell" data-label="Documento" className="ax-mono">{customer.document_masked || '—'}</span>
           <span role="cell" data-label="Cidade/UF">{customer.city ? `${customer.city}${customer.state ? '/' + customer.state : ''}` : '—'}</span>
           <span role="cell" data-label="SAX"><SaxState customer={customer}/></span>
-          <span role="cell">{customer.certified && !customer.sax_client_id
+          <span role="cell"><AdminCustomerConsents id={customer.id} name={customer.name}/>{customer.certified && !customer.sax_client_id
             ? <button type="button" className="aw-button ax-small" disabled={!connected || sending !== null} onClick={() => send(customer)}><Send size={14} aria-hidden="true"/>{sending === customer.id ? 'Enviando…' : 'Enviar ao SAX'}</button>
             : customer.certified && customer.sax_error ? <button type="button" className="aw-button aw-secondary ax-small" disabled={!connected || sending !== null} onClick={() => send(customer)}>Tentar de novo</button> : null}</span>
         </div>)}</div>

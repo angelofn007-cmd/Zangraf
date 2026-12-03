@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { authenticationConfigured, getSession } from '@/lib/server/auth';
+import { hasAcceptedTerms } from '@/lib/server/consents';
 import { AccountNavigation } from '@/components/account-navigation';
 import './customer.css';
 
@@ -9,6 +10,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const enabled = authenticationConfigured();
   const session = enabled ? await getSession() : null;
   if (enabled && !session) redirect('/entrar');
+  if (session && !await hasAcceptedTerms(session.user.id)) redirect('/aceitar-termos?destino=/minha-conta');
   const firstName = session?.user.name?.trim().split(/\s+/)[0];
   return <section className="section customer-area">
     <header className="ca-hero">

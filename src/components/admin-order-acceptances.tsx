@@ -25,7 +25,7 @@ export function AdminOrderAcceptances({orderId}: {orderId: string}) {
         <p><strong>Aviso de produto personalizado: aceito.</strong> {when(data.acceptance.accepted_at)} (horário de Brasília) · versão {data.acceptance.version}</p>
         <p><small>Pedido {data.acceptance.order_id} · Cliente {data.acceptance.user_id}</small></p>
         <details><summary>Texto aceito</summary><p style={{whiteSpace: 'pre-line'}}>{data.acceptance.notice_text}</p></details>
-      </> : <p>Sem aceite registrado (pedido anterior a esta regra).</p>}
+      </> : <p>Sem aceite registrado (sem item personalizável ou pedido anterior a esta regra).</p>}
       {data.approvals.length ? <ul className="aw-file-list">{data.approvals.map(item => <li key={item.id}><div>
         <strong>{item.origin === 'pedido' ? 'Diagramação aprovada ao finalizar' : 'Diagramação aprovada pelo link'}</strong>
         <small>{item.approved_by}{item.origin === 'link' ? ' (nome digitado, não conferido)' : ''} · {when(item.approved_at)}</small>
