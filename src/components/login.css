@@ -106,24 +106,26 @@ html[data-theme=dark] .auth-error{background:#3a211b;border-color:#7a4034;color:
 @keyframes auth-shine{0%,72%{left:-60%}100%{left:130%}}
 @media(prefers-reduced-motion:reduce){.auth-shell,.auth-shell *,.auth-shell :after{animation:none!important;transition:none!important}}
 
-/* ===================== Login travado e centralizado (computador) ===================== */
-@media (min-width:861px) and (min-height:560px){
- html:has(.auth-shell),body:has(.auth-shell){height:100dvh;overflow:hidden;overscroll-behavior:none}
- body:has(.auth-shell){display:flex;flex-direction:column}
- body:has(.auth-shell) main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(12px,2.5vh,28px) 5%!important;border-radius:0;overflow:hidden}
- body:has(.auth-shell) main>.section{width:100%;height:100%;max-width:1120px;margin:0 auto;padding:0;display:flex;align-items:center}
- /* O cartão cabe sempre na altura da tela */
- .auth-shell{width:100%;min-height:0;height:min(700px,100%);max-height:100%}
- .auth-visual{min-height:0}
- /* Se a tela for baixa, só o formulário rola por dentro, sem mexer a página */
- .auth-panel{min-height:0;overflow-y:auto;scrollbar-width:none}
- .auth-panel::-webkit-scrollbar{display:none}
+/* ===================== Login centralizado (computador) =====================
+   Cabe na tela: fica no centro. Não cabe: o cartão cresce e a página rola, sem cortar nada. */
+@media (min-width:861px){
+ body:has(.auth-shell){display:flex;flex-direction:column;min-height:100dvh}
+ body:has(.auth-shell) main{flex:1 0 auto;display:flex;align-items:center;justify-content:center;padding:clamp(24px,4vh,48px) 5%!important;border-radius:0}
+ body:has(.auth-shell) main>.section{width:100%;max-width:1040px;margin:0 auto;padding:0}
+ .auth-shell{width:100%;min-height:min(640px,calc(100dvh - 96px));margin:0 auto}
+ .auth-shell .auth-panel{padding:26px 30px}
+ .auth-lead{margin-bottom:18px;font-size:14px;line-height:1.5}
+ .auth-panel h1{font-size:clamp(32px,3vw,40px)}
+ .auth-panel .login-divider{margin:15px 0}
+ .auth-panel form{gap:11px}
+ .auth-panel input:not([type=checkbox]){min-height:46px;padding-block:10px}
+ .auth-password button{top:3px}
+ .auth-panel .google-sign-in{min-height:46px}
+ .auth-panel .zg-check{margin:0;font-size:13px;line-height:1.4}
+ .auth-panel .form-switch{margin-top:14px}
 }
-/* Cartão um pouco mais estreito, com respiro em volta e sempre no centro */
-@media (min-width:861px) and (min-height:560px){
- body:has(.auth-shell) main>.section{max-width:1040px}
- .auth-shell{height:min(640px,100%);margin:auto}
-}
+/* As caixas de aceite não são campos de texto */
+.auth-panel .zg-check input{min-height:0;padding:0;margin:1px 0 0}
 
 /* ===================== Login sem o cabeçalho do site ===================== */
 body:has(.auth-shell) .zg-header{display:none}
@@ -131,12 +133,9 @@ body:has(.auth-shell) .zg-header{display:none}
 .auth-home{position:fixed;top:clamp(14px,2.4vh,24px);left:clamp(16px,2.4vw,32px);z-index:20;display:block;animation:auth-slide .7s cubic-bezier(.34,1.4,.64,1) .2s both;transition:transform .3s cubic-bezier(.34,1.6,.64,1),opacity .2s}
 .auth-home img{display:block;width:clamp(92px,8vw,118px);height:auto}
 .auth-home:hover{transform:translateY(-2px) scale(1.03)}
-/* O cartão cresce até caber todo o conteúdo (nada cortado) e continua no centro */
-@media (min-width:861px) and (min-height:560px){
- body:has(.auth-shell) main{padding-top:clamp(56px,8vh,84px)!important;padding-bottom:clamp(16px,3vh,32px)!important}
- .auth-shell{height:auto;max-height:100%}
-}
-@media(max-width:860px){.auth-home{position:static;margin:14px auto 0;width:max-content}}
+/* Janela estreita: o logo fica acima do cartão, sem cobrir nada */
+@media (min-width:861px) and (max-width:1340px){.auth-home{position:static;margin:18px auto 16px;width:max-content}}
+@media(max-width:860px){.auth-home{position:static;margin:14px auto 14px;width:max-content}}
 @media(prefers-reduced-motion:reduce){.auth-home{animation:none}}
 
 /* Fundo atrás do cartão de login na mesma cor da página (sem mancha) */

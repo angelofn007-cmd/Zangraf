@@ -77,7 +77,7 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
     <div className="form-panel auth-panel">
       <span className="eyebrow">{admin?'ADMINISTRAÇÃO ZANGRAF':'SEU ESPAÇO ZANGRAF'}</span>
       <h1>{register?<>Comece uma <em>nova história.</em></>:<>Bom ter você <em>por aqui.</em></>}</h1>
-      <p className="auth-lead">{studio&&!register?'Entre na sua conta para começar a diagramar. Seu álbum fica salvo em Meus projetos e você continua de onde parou.':register?'Só nome, e-mail e senha. A conta serve para salvar seus álbuns e voltar a eles quando quiser. Dados de entrega e pagamento ficam para o fim, quando o álbum estiver pronto.':admin?'Entre com uma conta autorizada pela equipe Zangraf.':'Entre para salvar seus álbuns e continuar de onde parou.'}</p>
+      <p className="auth-lead">{studio&&!register?'Entre na sua conta para começar a diagramar. Seu álbum fica salvo em Meus projetos e você continua de onde parou.':register?'Salve seus álbuns e continue quando quiser. Entrega e pagamento ficam para o fim.':admin?'Entre com uma conta autorizada pela equipe Zangraf.':'Entre para salvar seus álbuns e continuar de onde parou.'}</p>
       <button type="button" className="google-sign-in" disabled={!enabled||!googleEnabled||pending} aria-describedby={!googleEnabled?'google-availability':undefined} onClick={()=>void signInWithGoogle()}><GoogleMark/>{googlePending?'Conectando ao Google…':'Entrar com Google'}</button>
       {!googleEnabled&&<p id="google-availability" className="google-unavailable">Disponível em breve. Você pode continuar com seu e-mail.</p>}
       {error&&<p role="alert" className="auth-error">{error}</p>}
