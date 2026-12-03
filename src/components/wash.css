@@ -10,7 +10,7 @@ body:has(.zg-wash) .zg-foot{margin-top:0}
 .zg-wash .zg-product-card{background:#fffdf8}
 html[data-theme=dark] .zg-wash .zg-product-card{background:var(--zg-surface)}
 .zg-wash .zg-product-info>p{display:none}
-.zg-wash .zg-product-info .zg-product-kicker,.zg-fan-kicker{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.zg-wash .zg-product-info .zg-product-kicker,.zg-fan-kicker{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .zg-wash .zg-product-info h3{margin:5px 0 16px}
 .zg-wash .zg-product-bottom{font-size:14px}.zg-wash .zg-product-bottom a{font-size:14px}
-@media(max-width:760px){.zg-wash .zg-product-info .zg-product-kicker{font-size:11px}.zg-wash .zg-product-info h3{font-size:18px}.zg-wash .zg-product-bottom,.zg-wash .zg-product-bottom a{font-size:13px}}
+@media(max-width:760px){.zg-wash .zg-product-info .zg-product-kicker{font-size:10px}.zg-wash .zg-product-info h3{font-size:18px}.zg-wash .zg-product-bottom,.zg-wash .zg-product-bottom a{font-size:13px}}
