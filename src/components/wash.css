@@ -9,8 +9,15 @@ body:has(.zg-wash) .zg-foot{margin-top:0}
 /* Cartão de produto: tipo em pequeno, nome e tamanho, preço e botão. */
 .zg-wash .zg-product-card{background:#fffdf8}
 html[data-theme=dark] .zg-wash .zg-product-card{background:var(--zg-surface)}
-.zg-wash .zg-product-info>p{display:none}
+/* Descrição: só nas páginas de categoria, inteira; a página inicial fica sem. */
+.zg-home .zg-product-info>p{display:none}
+.zg-wash .zg-catalog .zg-product-card{display:flex;flex-direction:column}
+.zg-wash .zg-catalog .zg-product-info{flex:1;display:flex;flex-direction:column}
+.zg-wash .zg-catalog .zg-product-info h3{margin-bottom:8px}
+.zg-wash .zg-catalog .zg-product-info>p{display:block;-webkit-line-clamp:none;overflow:visible;min-height:0;margin:0 0 16px;font-size:14px;line-height:1.55;color:var(--muted)}
+.zg-wash .zg-catalog .zg-product-bottom{margin-top:auto}
 .zg-wash .zg-product-info .zg-product-kicker,.zg-fan-kicker{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .zg-wash .zg-product-info h3{margin:5px 0 16px}
 .zg-wash .zg-product-bottom{font-size:14px}.zg-wash .zg-product-bottom a{font-size:14px}
 @media(max-width:760px){.zg-wash .zg-product-info .zg-product-kicker{font-size:10px}.zg-wash .zg-product-info h3{font-size:18px}.zg-wash .zg-product-bottom,.zg-wash .zg-product-bottom a{font-size:13px}}
+@media(max-width:760px){.zg-wash .zg-catalog .zg-product-info>p{font-size:13px;line-height:1.5;margin-bottom:12px}}
