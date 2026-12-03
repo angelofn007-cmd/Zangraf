@@ -52,7 +52,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 547.0,
+          "widthMm": 547,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -366,7 +366,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 547.0,
+          "widthMm": 547,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -392,7 +392,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 550.0,
+          "widthMm": 550,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -418,7 +418,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 553.0,
+          "widthMm": 553,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -444,7 +444,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 556.0,
+          "widthMm": 556,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -470,7 +470,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 559.0,
+          "widthMm": 559,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -496,7 +496,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 562.0,
+          "widthMm": 562,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -522,7 +522,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 565.0,
+          "widthMm": 565,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -548,7 +548,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 568.0,
+          "widthMm": 568,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -574,7 +574,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 571.0,
+          "widthMm": 571,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -600,7 +600,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 574.0,
+          "widthMm": 574,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -626,7 +626,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 577.0,
+          "widthMm": 577,
           "heightMm": 395,
           "bleedMm": 0,
           "dpi": 300,
@@ -1015,7 +1015,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 667.0,
+          "widthMm": 667,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -1041,7 +1041,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 670.0,
+          "widthMm": 670,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -1067,7 +1067,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 673.0,
+          "widthMm": 673,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -1093,7 +1093,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 676.0,
+          "widthMm": 676,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -1119,7 +1119,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 679.0,
+          "widthMm": 679,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -1145,7 +1145,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 682.0,
+          "widthMm": 682,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -1171,7 +1171,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 685.0,
+          "widthMm": 685,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -1197,7 +1197,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 688.0,
+          "widthMm": 688,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -1223,7 +1223,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 691.0,
+          "widthMm": 691,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -1249,7 +1249,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 694.0,
+          "widthMm": 694,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -1275,7 +1275,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 697.0,
+          "widthMm": 697,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -7884,13 +7884,13 @@
     "name": "Álbum 24 × 24 cm · PS",
     "productId": "album-24x24-ps",
     "sizeLabel": "24 × 24 cm",
-    "version": "2026-10-23T16:00:00.000Z",
+    "version": "2026-12-03T21:00:00.000Z",
     "coverMode": "front",
     "coverMargins": {
       "topMm": 0,
-      "rightMm": 0,
-      "bottomMm": 0,
-      "leftMm": 15
+      "leftMm": 0,
+      "rightMm": 15,
+      "bottomMm": 0
     },
     "insideMode": "spread",
     "variants": [
@@ -8473,13 +8473,13 @@
     "name": "Álbum 30 × 22 cm · PS",
     "productId": "album-30x22-ps",
     "sizeLabel": "30 × 22 cm",
-    "version": "2026-10-23T16:00:00.000Z",
+    "version": "2026-12-03T21:00:00.000Z",
     "coverMode": "front",
     "coverMargins": {
       "topMm": 0,
-      "rightMm": 0,
-      "bottomMm": 0,
-      "leftMm": 15
+      "leftMm": 0,
+      "rightMm": 15,
+      "bottomMm": 0
     },
     "insideMode": "spread",
     "variants": [
@@ -9062,13 +9062,13 @@
     "name": "Álbum 30 × 40 cm · PS",
     "productId": "album-30x40-ps",
     "sizeLabel": "30 × 40 cm",
-    "version": "2026-10-23T16:00:00.000Z",
+    "version": "2026-12-03T21:00:00.000Z",
     "coverMode": "front",
     "coverMargins": {
       "topMm": 0,
-      "rightMm": 0,
-      "bottomMm": 0,
-      "leftMm": 15
+      "leftMm": 0,
+      "rightMm": 15,
+      "bottomMm": 0
     },
     "insideMode": "spread",
     "variants": [
@@ -12644,7 +12644,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 507.0,
+          "widthMm": 507,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -12958,7 +12958,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 507.0,
+          "widthMm": 507,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -12984,7 +12984,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 510.0,
+          "widthMm": 510,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -13010,7 +13010,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 513.0,
+          "widthMm": 513,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -13036,7 +13036,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 516.0,
+          "widthMm": 516,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -13062,7 +13062,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 519.0,
+          "widthMm": 519,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -13088,7 +13088,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 522.0,
+          "widthMm": 522,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -13114,7 +13114,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 525.0,
+          "widthMm": 525,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -13140,7 +13140,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 528.0,
+          "widthMm": 528,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -13166,7 +13166,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 531.0,
+          "widthMm": 531,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -13192,7 +13192,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 534.0,
+          "widthMm": 534,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -13218,7 +13218,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 537.0,
+          "widthMm": 537,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -13293,7 +13293,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 547.0,
+          "widthMm": 547,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13607,7 +13607,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 547.0,
+          "widthMm": 547,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13633,7 +13633,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 550.0,
+          "widthMm": 550,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13659,7 +13659,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 553.0,
+          "widthMm": 553,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13685,7 +13685,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 556.0,
+          "widthMm": 556,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13711,7 +13711,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 559.0,
+          "widthMm": 559,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13737,7 +13737,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 562.0,
+          "widthMm": 562,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13763,7 +13763,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 565.0,
+          "widthMm": 565,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13789,7 +13789,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 568.0,
+          "widthMm": 568,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13815,7 +13815,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 571.0,
+          "widthMm": 571,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13841,7 +13841,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 574.0,
+          "widthMm": 574,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13867,7 +13867,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 577.0,
+          "widthMm": 577,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -13942,7 +13942,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 547.0,
+          "widthMm": 547,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14256,7 +14256,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 547.0,
+          "widthMm": 547,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14282,7 +14282,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 550.0,
+          "widthMm": 550,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14308,7 +14308,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 553.0,
+          "widthMm": 553,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14334,7 +14334,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 556.0,
+          "widthMm": 556,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14360,7 +14360,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 559.0,
+          "widthMm": 559,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14386,7 +14386,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 562.0,
+          "widthMm": 562,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14412,7 +14412,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 565.0,
+          "widthMm": 565,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14438,7 +14438,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 568.0,
+          "widthMm": 568,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14464,7 +14464,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 571.0,
+          "widthMm": 571,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14490,7 +14490,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 574.0,
+          "widthMm": 574,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14516,7 +14516,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 577.0,
+          "widthMm": 577,
           "heightMm": 355,
           "bleedMm": 0,
           "dpi": 300,
@@ -14591,7 +14591,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 667.0,
+          "widthMm": 667,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -14905,7 +14905,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 667.0,
+          "widthMm": 667,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -14931,7 +14931,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 670.0,
+          "widthMm": 670,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -14957,7 +14957,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 673.0,
+          "widthMm": 673,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -14983,7 +14983,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 676.0,
+          "widthMm": 676,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -15009,7 +15009,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 679.0,
+          "widthMm": 679,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -15035,7 +15035,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 682.0,
+          "widthMm": 682,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -15061,7 +15061,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 685.0,
+          "widthMm": 685,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -15087,7 +15087,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 688.0,
+          "widthMm": 688,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -15113,7 +15113,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 691.0,
+          "widthMm": 691,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -15139,7 +15139,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 694.0,
+          "widthMm": 694,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -15165,7 +15165,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 697.0,
+          "widthMm": 697,
           "heightMm": 275,
           "bleedMm": 0,
           "dpi": 300,
@@ -15240,7 +15240,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 667.0,
+          "widthMm": 667,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15554,7 +15554,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 667.0,
+          "widthMm": 667,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15580,7 +15580,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 670.0,
+          "widthMm": 670,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15606,7 +15606,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 673.0,
+          "widthMm": 673,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15632,7 +15632,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 676.0,
+          "widthMm": 676,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15658,7 +15658,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 679.0,
+          "widthMm": 679,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15684,7 +15684,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 682.0,
+          "widthMm": 682,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15710,7 +15710,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 685.0,
+          "widthMm": 685,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15736,7 +15736,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 688.0,
+          "widthMm": 688,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15762,7 +15762,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 691.0,
+          "widthMm": 691,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15788,7 +15788,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 694.0,
+          "widthMm": 694,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15814,7 +15814,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 697.0,
+          "widthMm": 697,
           "heightMm": 455,
           "bleedMm": 0,
           "dpi": 300,
@@ -15889,7 +15889,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 747.0,
+          "widthMm": 747,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16203,7 +16203,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 747.0,
+          "widthMm": 747,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16229,7 +16229,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 750.0,
+          "widthMm": 750,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16255,7 +16255,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 753.0,
+          "widthMm": 753,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16281,7 +16281,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 756.0,
+          "widthMm": 756,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16307,7 +16307,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 759.0,
+          "widthMm": 759,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16333,7 +16333,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 762.0,
+          "widthMm": 762,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16359,7 +16359,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 765.0,
+          "widthMm": 765,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16385,7 +16385,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 768.0,
+          "widthMm": 768,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16411,7 +16411,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 771.0,
+          "widthMm": 771,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16437,7 +16437,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 774.0,
+          "widthMm": 774,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16463,7 +16463,7 @@
           "exportMode": "page"
         },
         "front": {
-          "widthMm": 777.0,
+          "widthMm": 777,
           "heightMm": 295,
           "bleedMm": 0,
           "dpi": 300,
@@ -16484,5 +16484,2950 @@
       "bottomMm": 25,
       "leftMm": 25
     }
+  },
+  {
+    "id": "oficial-album-22x30-ps-capa",
+    "name": "Álbum 22 × 30 cm · PS",
+    "productId": "album-22x30-ps",
+    "sizeLabel": "22 × 30 cm",
+    "version": "2026-12-03T21:00:00.000Z",
+    "coverMode": "front",
+    "coverMargins": {
+      "topMm": 0,
+      "leftMm": 0,
+      "rightMm": 15,
+      "bottomMm": 0
+    },
+    "insideMode": "spread",
+    "variants": [
+      {
+        "id": "500-10",
+        "sheets": 10,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-15",
+        "sheets": 15,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-20",
+        "sheets": 20,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-25",
+        "sheets": 25,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-30",
+        "sheets": 30,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-35",
+        "sheets": 35,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-40",
+        "sheets": 40,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-45",
+        "sheets": 45,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-50",
+        "sheets": 50,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-55",
+        "sheets": 55,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-60",
+        "sheets": 60,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-10",
+        "sheets": 10,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-15",
+        "sheets": 15,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-20",
+        "sheets": 20,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-25",
+        "sheets": 25,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-30",
+        "sheets": 30,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-35",
+        "sheets": 35,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-40",
+        "sheets": 40,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-45",
+        "sheets": 45,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-50",
+        "sheets": 50,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-55",
+        "sheets": 55,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-60",
+        "sheets": 60,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 220,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 208,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oficial-album-24x30-ps-capa",
+    "name": "Álbum 24 × 30 cm · PS",
+    "productId": "album-24x30-ps",
+    "sizeLabel": "24 × 30 cm",
+    "version": "2026-12-03T21:00:00.000Z",
+    "coverMode": "front",
+    "coverMargins": {
+      "topMm": 0,
+      "leftMm": 0,
+      "rightMm": 15,
+      "bottomMm": 0
+    },
+    "insideMode": "spread",
+    "variants": [
+      {
+        "id": "500-10",
+        "sheets": 10,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-15",
+        "sheets": 15,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-20",
+        "sheets": 20,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-25",
+        "sheets": 25,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-30",
+        "sheets": 30,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-35",
+        "sheets": 35,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-40",
+        "sheets": 40,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-45",
+        "sheets": 45,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-50",
+        "sheets": 50,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-55",
+        "sheets": 55,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-60",
+        "sheets": 60,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-10",
+        "sheets": 10,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-15",
+        "sheets": 15,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-20",
+        "sheets": 20,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-25",
+        "sheets": 25,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-30",
+        "sheets": 30,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-35",
+        "sheets": 35,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-40",
+        "sheets": 40,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-45",
+        "sheets": 45,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-50",
+        "sheets": 50,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-55",
+        "sheets": 55,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-60",
+        "sheets": 60,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oficial-album-24x34-ps-capa",
+    "name": "Álbum 24 × 34 cm · PS",
+    "productId": "album-24x34-ps",
+    "sizeLabel": "24 × 34 cm",
+    "version": "2026-12-03T21:00:00.000Z",
+    "coverMode": "front",
+    "coverMargins": {
+      "topMm": 0,
+      "leftMm": 0,
+      "rightMm": 15,
+      "bottomMm": 0
+    },
+    "insideMode": "spread",
+    "variants": [
+      {
+        "id": "500-10",
+        "sheets": 10,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-15",
+        "sheets": 15,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-20",
+        "sheets": 20,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-25",
+        "sheets": 25,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-30",
+        "sheets": 30,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-35",
+        "sheets": 35,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-40",
+        "sheets": 40,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-45",
+        "sheets": 45,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-50",
+        "sheets": 50,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-55",
+        "sheets": 55,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-60",
+        "sheets": 60,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-10",
+        "sheets": 10,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-15",
+        "sheets": 15,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-20",
+        "sheets": 20,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-25",
+        "sheets": 25,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-30",
+        "sheets": 30,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-35",
+        "sheets": 35,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-40",
+        "sheets": 40,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-45",
+        "sheets": 45,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-50",
+        "sheets": 50,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-55",
+        "sheets": 55,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-60",
+        "sheets": 60,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 240,
+          "heightMm": 340,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 228,
+          "heightMm": 345,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oficial-album-30x30-ps-capa",
+    "name": "Álbum 30 × 30 cm · PS",
+    "productId": "album-30x30-ps",
+    "sizeLabel": "30 × 30 cm",
+    "version": "2026-12-03T21:00:00.000Z",
+    "coverMode": "front",
+    "coverMargins": {
+      "topMm": 0,
+      "leftMm": 0,
+      "rightMm": 15,
+      "bottomMm": 0
+    },
+    "insideMode": "spread",
+    "variants": [
+      {
+        "id": "500-10",
+        "sheets": 10,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-15",
+        "sheets": 15,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-20",
+        "sheets": 20,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-25",
+        "sheets": 25,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-30",
+        "sheets": 30,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-35",
+        "sheets": 35,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-40",
+        "sheets": 40,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-45",
+        "sheets": 45,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-50",
+        "sheets": 50,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-55",
+        "sheets": 55,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-60",
+        "sheets": 60,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-10",
+        "sheets": 10,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-15",
+        "sheets": 15,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-20",
+        "sheets": 20,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-25",
+        "sheets": 25,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-30",
+        "sheets": 30,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-35",
+        "sheets": 35,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-40",
+        "sheets": 40,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-45",
+        "sheets": 45,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-50",
+        "sheets": 50,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-55",
+        "sheets": 55,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-60",
+        "sheets": 60,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 300,
+          "heightMm": 300,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 288,
+          "heightMm": 305,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oficial-album-34x24-ps-capa",
+    "name": "Álbum 34 × 24 cm · PS",
+    "productId": "album-34x24-ps",
+    "sizeLabel": "34 × 24 cm",
+    "version": "2026-12-03T21:00:00.000Z",
+    "coverMode": "front",
+    "coverMargins": {
+      "topMm": 0,
+      "leftMm": 0,
+      "rightMm": 15,
+      "bottomMm": 0
+    },
+    "insideMode": "spread",
+    "variants": [
+      {
+        "id": "500-10",
+        "sheets": 10,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-15",
+        "sheets": 15,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-20",
+        "sheets": 20,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-25",
+        "sheets": 25,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-30",
+        "sheets": 30,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-35",
+        "sheets": 35,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-40",
+        "sheets": 40,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-45",
+        "sheets": 45,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-50",
+        "sheets": 50,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-55",
+        "sheets": 55,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "500-60",
+        "sheets": 60,
+        "stock": "500 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-10",
+        "sheets": 10,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-15",
+        "sheets": 15,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-20",
+        "sheets": 20,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-25",
+        "sheets": 25,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-30",
+        "sheets": 30,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-35",
+        "sheets": 35,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-40",
+        "sheets": 40,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-45",
+        "sheets": 45,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-50",
+        "sheets": 50,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-55",
+        "sheets": 55,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      },
+      {
+        "id": "800-60",
+        "sheets": 60,
+        "stock": "800 g",
+        "page": {
+          "widthMm": 340,
+          "heightMm": 240,
+          "bleedMm": 3,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "front": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        },
+        "back": {
+          "widthMm": 328,
+          "heightMm": 245,
+          "bleedMm": 0,
+          "dpi": 300,
+          "exportMode": "page"
+        }
+      }
+    ]
   }
 ]
