@@ -186,6 +186,12 @@ export function compareDimensions(site: SiteSpec, sax: Dimensoes | null | undefi
   const issues: string[] = [];
   const near = (a: number, b: number) => Math.abs(a - b) <= tolerance;
   const saxLabel = pair(sax.largura, sax.altura);
+  // O SAX manda: sem sangria separada, a medida dele já é a do arquivo inteiro (final + sangria do site).
+  const {superior, inferior, esquerda, direita} = sax.sangria;
+  if (site.bleedMm > 0 && !superior && !inferior && !esquerda && !direita) {
+    const totalW = site.widthMm + site.bleedMm * 2, totalH = site.heightMm + site.bleedMm * 2;
+    if (near(totalW, sax.largura) && near(totalH, sax.altura)) return {ok: true, issues: [], site: `${pair(totalW, totalH)} com sangria`, sax: saxLabel};
+  }
   if (!near(site.widthMm, sax.largura) || !near(site.heightMm, sax.altura)) {
     if (near(site.widthMm, sax.altura) && near(site.heightMm, sax.largura)) issues.push(`Orientação invertida: site ${siteLabel}, SAX ${saxLabel}.`);
     else issues.push(`Medida final diferente: site ${siteLabel}, SAX ${saxLabel}.`);

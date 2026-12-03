@@ -61,6 +61,9 @@ test('Conferência de medidas: igual, invertida, diferente, sangria e sem dimens
  assert.match(m.compareDimensions({widthMm:300,heightMm:600,bleedMm:3},sax(600,300)).issues[0],/invertida/);
  assert.match(m.compareDimensions({widthMm:300,heightMm:300,bleedMm:3},sax(306,306)).issues[0],/final diferente/);
  assert.match(m.compareDimensions({widthMm:600,heightMm:300,bleedMm:3},sax(600,300,0)).issues[0],/Sangria/);
+ // SAX sem sangria separada: a medida dele já é a do arquivo inteiro.
+ assert.equal(m.compareDimensions({widthMm:480,heightMm:300,bleedMm:3},sax(486,306,0)).ok,true);
+ assert.equal(m.compareDimensions({widthMm:480,heightMm:300,bleedMm:3},sax(490,306,0)).ok,false);
  assert.equal(m.compareDimensions({widthMm:1,heightMm:1,bleedMm:0},null).ok,false);
 });
 test('Medidas do site: lâmina aberta dobra a largura; capa aceita qualquer lombada',()=>{
