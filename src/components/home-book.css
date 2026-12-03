@@ -1,5 +1,5 @@
 /* Topo da página inicial: álbum que abre conforme a página rola (protótipo, isolado do topo antigo). */
-.zg-book-hero{--p-cover:0;--p-page:0;--p-shift:0;--p-lay:0;position:relative;height:270vh}
+.zg-book-hero{position:relative;height:300vh}
 .zg-book-stage{position:sticky;top:var(--book-top,84px);height:calc(100vh - var(--book-top,84px));height:calc(100svh - var(--book-top,84px));display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);align-items:center;gap:24px;max-width:1520px;margin:0 auto;padding:0 5%;overflow:clip}
 .zg-book-copy h1{font-size:clamp(38px,min(4.9vw,9.4vh),74px);line-height:1.02;margin:0 0 30px;text-wrap:balance}
 .zg-book-copy .zg-hero-actions{justify-content:flex-start}
@@ -9,27 +9,43 @@
 .zg-book-steps li::before{content:counter(passo);flex-shrink:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:1px solid #a39d8e;transition:background-color .3s,border-color .3s,transform .4s cubic-bezier(.34,1.5,.64,1)}
 .zg-book-steps li.is-on{color:var(--ink)}
 .zg-book-steps li.is-on::before{background:var(--yellow);border-color:var(--yellow);color:#242317;transform:scale(1.14)}
-.zg-book-scene{--w:min(26vw,410px,56vh);position:relative;display:grid;place-items:center;perspective:2100px;perspective-origin:50% 38%}
-.zg-book{position:relative;width:calc(var(--w)*2);height:var(--w);transform-style:preserve-3d;transform:translateX(calc((var(--p-shift) - 1)*var(--w)/2)) rotateX(calc(16deg - var(--my,0)*7deg)) rotateY(calc(var(--mx,0)*10deg)) rotateZ(calc((1 - var(--p-shift))*-3deg));transition:transform .18s linear}
-.zg-book::after{content:'';position:absolute;left:calc((1 - var(--p-lay))*50%);right:0;top:8%;bottom:-7%;background:#3a2d14;opacity:.38;filter:blur(30px);transform:translateZ(-24px)}
-.zg-book-base,.zg-leaf{position:absolute;left:50%;top:0;width:50%;height:100%}
-.zg-book-base{transform:translateZ(-6px);background:#17130f;border-radius:0 4px 4px 0;box-shadow:3px 4px 0 #17130f}
-.zg-book-base .zg-face{inset:3px 4px 3px 0}
-.zg-leaf{transform-origin:left center;transform-style:preserve-3d}
-/* Os dois lados da folha ficam separados por um fio, para não piscarem um por dentro do outro. */
-.zg-leaf-cover{transform:translateZ(2px) rotateY(calc(var(--p-cover)*-180deg - 6deg*(1 - var(--p-cover))))}
-.zg-leaf-page{transform:translateZ(calc(var(--p-page)*4px - 1px)) rotateY(calc(var(--p-page)*-180deg))}
-.zg-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fffdf8}
+.zg-book-scene{--w:min(26vw,410px,56vh);--u:calc(var(--w)/100);position:relative;display:grid;place-items:center;perspective:2100px;perspective-origin:50% 38%}
+/* Álbum de verdade em 3D: tem capa, lombada de couro, miolo e folhas rígidas com espessura.
+   --u é 1% da página. Alturas: miolo de 0 a 4.4, folha de 4.4 a 4.9, capa de 4.9 a 5.5.
+   Folha e capa giram no mesmo eixo (4.9), então aberto tudo se encaixa sem atravessar. */
+.zg-book{position:relative;width:calc(var(--w)*2);height:var(--w);transform-style:preserve-3d;will-change:transform;transform:translateX(-25%) rotateX(10deg) rotateY(24deg) rotateZ(-2deg)}
+.zg-block,.zg-hinge{position:absolute;left:50%;top:0;width:50%;height:100%;transform-style:preserve-3d}
+.zg-hinge{transform:translateZ(calc(var(--u)*4.9))}
+.zg-leaf{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform}
+.zg-face{position:absolute;inset:0;overflow:hidden;outline:1px solid #0000;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fffdf8}
 .zg-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.zg-face-back{transform:rotateY(180deg)}
-.zg-leaf-cover>.zg-face-front{border-radius:0 5px 5px 0;background:#17130f}
-.zg-leaf-cover>.zg-face-back{border-radius:5px 0 0 5px;background:#17130f;box-shadow:-3px 4px 0 #17130f}
-.zg-leaf-cover>.zg-face-back img{inset:3px 0 3px 4px;width:calc(100% - 4px);height:calc(100% - 6px)}
-.zg-leaf-page{top:3px;height:calc(100% - 6px);width:calc(50% - 4px)}
-.zg-face::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0006 0,#0000 9%)}
-.zg-face-back::after{background:linear-gradient(270deg,#0006 0,#0000 9%)}
-.zg-leaf-cover>.zg-face-front::after{background:linear-gradient(90deg,#0009 0,#0003 3%,#fff3 4.5%,#0000 8%,#0000 70%,#ffffff1c 100%)}
-html[data-theme=dark] .zg-book::after{background:#000;opacity:.7}
+.zg-face>i,.zg-cast{position:absolute;inset:0;background:#0b0906;opacity:0;will-change:opacity}
+/* Vinco da dobra, sempre do lado da lombada. */
+.zg-face::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0005 0,#0000 6%)}
+.zg-face-back::after{background:linear-gradient(270deg,#0005 0,#0000 6%)}
+.zg-leaf-cover>.zg-face-front{left:-1.5px;border-radius:0 3px 3px 0;background:#1b1815}
+.zg-leaf-cover>.zg-face-front::after{background:linear-gradient(105deg,#fff2 0,#fff0 34%,#fff0 70%,#ffffff14 100%)}
+.zg-block>.zg-face{transform:translateZ(calc(var(--u)*4.4))}
+.zg-cast{transform:translateZ(calc(var(--u)*4.4 + .3px));background:linear-gradient(90deg,#0b0906 0,#0b090600 90%)}
+.zg-leaf-page>.zg-face-front{transform:translateZ(0)}
+.zg-leaf-page>.zg-face-back{transform:translateZ(calc(var(--u)*-.5)) rotateY(180deg)}
+.zg-leaf-cover>.zg-face-front{transform:translateZ(calc(var(--u)*.6))}
+.zg-leaf-cover>.zg-face-back{transform:translateZ(.2px) rotateY(180deg)}
+/* Bordas. --t é a espessura e --z a altura em que a peça começa. */
+.zg-block{--t:calc(var(--u)*4.4);--z:0px;--lines:#17130f 0 16%,#f7f4ec 16% 34%,#c9c3b5 34% 37%,#f7f4ec 37% 56%,#c9c3b5 56% 59%,#f7f4ec 59% 78%,#c9c3b5 78% 81%,#f7f4ec 81%}
+.zg-leaf-page{--t:calc(var(--u)*.5);--z:calc(var(--u)*-.5);--lines:#ece7da 0 100%}
+.zg-leaf-cover{--t:calc(var(--u)*.6);--z:0px;--lines:#1b1815 0 100%}
+.zg-edge{position:absolute;display:block}
+.zg-edge-fore{left:100%;top:0;bottom:0;width:var(--t);background:linear-gradient(90deg,var(--lines));transform-origin:0 50%;transform:translateZ(var(--z)) rotateY(-90deg)}
+.zg-edge-bottom,.zg-edge-top{left:0;right:0;height:var(--t);background:linear-gradient(0deg,var(--lines));transform-origin:50% 0;transform:translateZ(calc(var(--z) + var(--t))) rotateX(-90deg)}
+.zg-edge-bottom{top:100%}.zg-edge-top{top:0;background:#1b1815}
+/* Fechado, o miolo fica escondido: nenhum fio de foto aparece entre a capa e a lombada. */
+.zg-book.is-closed :is(.zg-leaf-page,.zg-block)>.zg-face{visibility:hidden}
+.zg-spine{position:absolute;left:0;top:0;bottom:0;width:calc(var(--u)*5.5 + 1px);background:linear-gradient(#0007,#0007),url(/images/home-book/lombada.webp) 50%/100% 100% #1b1b1c;transform-origin:0 50%;transform:translateX(-.8px) rotateY(-90deg)}
+/* Sombras paradas: só a opacidade muda, então o desfoque é calculado uma vez. */
+.zg-shadow{--s:#3a2d1466;position:absolute;top:18%;bottom:1%;width:38%;background:var(--s);box-shadow:0 0 calc(var(--u)*7) calc(var(--u)*7) var(--s);transform:translateZ(calc(var(--u)*-3));will-change:opacity}
+.zg-shadow-right{left:56%}.zg-shadow-left{right:56%;opacity:0}
+html[data-theme=dark] .zg-shadow{--s:#000a}
 html[data-theme=dark] .zg-book-steps li{color:var(--muted)}html[data-theme=dark] .zg-book-steps li.is-on{color:var(--ink)}
 html[data-theme=dark] .zg-book-steps li.is-on::before{color:#242317}
 /* Leque de álbuns */
@@ -68,7 +84,7 @@ html[data-theme=dark] .zg-fan-card{background:var(--zg-surface);box-shadow:0 18p
  .zg-book-steps{order:2;margin-top:0}
 }
 @media(prefers-reduced-motion:reduce){
- .zg-book-hero{--p-cover:1;--p-shift:1;--p-lay:1;height:auto}
+ .zg-book-hero{height:auto}
  .zg-book-stage{position:static;height:auto;padding-top:48px;padding-bottom:56px}
  .zg-book-steps li{color:var(--ink)}
  .zg-fan{--fan:1!important;margin-top:0}
