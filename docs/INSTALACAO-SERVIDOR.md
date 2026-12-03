@@ -49,6 +49,8 @@ Crie `/srv/zangraf/shared/.env` a partir do `.env.example` (dono zangraf, `chmod
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | os mesmos de hoje |
 | `R2_...` | as quatro linhas do R2 |
 | `CRON_SECRET`, `PRODUCAO_WEBHOOK_SECRET` | um `openssl rand -hex 32` para cada |
+| `DATABASE_CONEXOES` | `30` |
+| `ARQUIVOS_LIMITE_GB` | `2000` (teto de todos os clientes no R2) |
 | `PRODUCAO_ENVIO_AUTOMATICO` | `nao` até o teste com a produção |
 | `PRODUCAO_...` | deixar vazio até a Zangraf passar a API e o FTP |
 

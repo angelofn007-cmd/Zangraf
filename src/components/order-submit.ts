@@ -4,6 +4,7 @@ import {readCart, writeCart, type CartItem} from '@/lib/cart';
 import {productPrice} from '@/lib/pricing';
 import {loadProject, type LayoutProject} from '@/lib/layout-projects';
 import {coverPageIndices} from '@/lib/cover-production';
+import {MAX_FILE_BYTES, MAX_FILE_MB} from '@/lib/file-limits';
 import {expectedPrintFiles} from '@/lib/order-rules';
 import {PERSONALIZED_NOTICE_VERSION} from '@/lib/personalized-notice';
 import {printWarnings, renderPrintJpeg} from './diagrammer-export';
@@ -92,7 +93,7 @@ export async function submitOrder({items, phone, notes, delivery, paymentMethod,
       if (!page && !numbered && !['capa-inteira.jpg', 'capa-frente.jpg', 'capa-verso.jpg'].includes(filename)) throw new Error('A lista de arquivos do pedido está inválida.');
       const kind = ['capa-inteira.jpg', 'capa-frente.jpg'].includes(filename) ? 'cover-front' : filename === 'capa-verso.jpg' ? 'cover-back' : page?.[1] === 'lamina' || numbered?.[1] === 'Lâminas' ? 'spread' : 'page';
       const blob = await renderPrintJpeg(project, kind, page ? Number(page[2]) - 1 : numbered ? Number(numbered[2]) - 1 : 0);
-      if (blob.size > 12 * 1024 * 1024) throw new Error(`${file.filename} ultrapassa 12 MB. Seu projeto está salvo. Fale com a equipe para combinar o envio deste álbum.`);
+      if (blob.size > MAX_FILE_BYTES) throw new Error(`${file.filename} ultrapassa ${MAX_FILE_MB} MB. Seu projeto está salvo. Fale com a equipe para combinar o envio deste álbum.`);
       try { await sendFile(file.id, blob); }
       catch { await post('/api/arquivos/verificar', {fileId: file.id}); continue; }
       await post('/api/arquivos/verificar', {fileId: file.id});

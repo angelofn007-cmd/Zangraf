@@ -1,10 +1,14 @@
 import {deleteObjects, getObject} from '@/lib/server/storage';
 import sharp from 'sharp';
+import {MAX_FILE_BYTES} from '@/lib/file-limits';
+import {verifyQueue} from '@/lib/server/image-queue';
 import {getDatabase} from '@/lib/server/db';
 import {requireCustomer, RequestError, requestError, jsonPrivate, readBody} from '@/lib/server/customer-access';
 
 export const runtime = 'nodejs';
-export async function POST(request: Request) {
+export async function POST(request: Request) { return verifyQueue(() => verify(request)); }
+
+async function verify(request: Request) {
   try {
     const session = await requireCustomer(request);
     const body = await readBody(request);
@@ -22,7 +26,7 @@ export async function POST(request: Request) {
     };
     const object = await getObject(file.pathname);
     if (!object) throw new RequestError('O JPG ainda não chegou. Tente retomar o envio.', 409);
-    if (object.size > Number(file.max_bytes) || object.size > 12 * 1024 * 1024 || object.contentType !== 'image/jpeg') {
+    if (object.size > Number(file.max_bytes) || object.size > MAX_FILE_BYTES || object.contentType !== 'image/jpeg') {
       await object.stream.cancel();
       await reject('O arquivo não corresponde ao JPG autorizado. Envie de novo.');
     }
@@ -35,7 +39,7 @@ export async function POST(request: Request) {
         const part = await reader.read();
         if (part.done) break;
         length += part.value.length;
-        if (length > Number(file.max_bytes) || length > 12 * 1024 * 1024) { tooLarge = true; break; }
+        if (length > Number(file.max_bytes) || length > MAX_FILE_BYTES) { tooLarge = true; break; }
         chunks.push(part.value);
       }
     } finally { await reader.cancel(); }

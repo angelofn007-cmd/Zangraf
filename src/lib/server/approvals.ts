@@ -90,7 +90,8 @@ export async function uploadApprovalPage(userId:string,shareId:string,position:n
  const client=await getDatabase().connect();let replaced:string|null=null;let pathname='';
  try{
   await client.query('BEGIN');
-  await client.query("SELECT GET_LOCK('zangraf-approval-budget',10)");
+  const lock=await client.query("SELECT GET_LOCK(CONCAT('zangraf-approval:',$1),10) AS ok",[userId]);
+  if(Number(lock.rows[0].ok)!==1)throw new AdminError('O envio está ocupado. Tente novamente em instantes.',503);
   const found=await client.query<ShareRow>("SELECT * FROM zangraf_album_shares WHERE id=$1 AND user_id=$2 AND pending IS NOT NULL AND expires_at>now() FOR UPDATE",[shareId,userId]);
   const row=found.rows[0];const pending=row?.pending;
   if(!row||!pending||!Number.isInteger(position)||position<0||position>=pending.pages.length)throw new AdminError('Envio de prévia não autorizado.',404);

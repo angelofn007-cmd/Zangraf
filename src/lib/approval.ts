@@ -12,8 +12,8 @@ export type OwnerApproval=PublicApproval&{id:string;token:string;updatedAt:strin
 
 export const APPROVAL_DAYS=30;
 /** Espaço total das prévias de aprovação (todas as contas) e o limite por conta. */
-export const APPROVAL_BUDGET_BYTES=150*1024*1024;
-export const APPROVAL_USER_BUDGET_BYTES=40*1024*1024;
+export const APPROVAL_BUDGET_BYTES=200*1024*1024*1024;
+export const APPROVAL_USER_BUDGET_BYTES=5*1024*1024*1024;
 export const MAX_APPROVAL_PAGES=120;
 export const MAX_PREVIEW_BYTES=1536*1024;
 export const MAX_PREVIEW_SIDE=2400;

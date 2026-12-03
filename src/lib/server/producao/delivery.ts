@@ -102,11 +102,12 @@ export async function deliverOrder(orderId: string, {userId = null, budgetMs = D
     if ([...albums.values()].reduce((sum, album) => sum + album.files.length, 0) !== files.length) throw new SyncError('Há arquivos que não pertencem a nenhum item do pedido.', 409);
 
     // 4. Envio ao FTP, arquivo por arquivo (o que já foi entregue não sobe de novo).
-    let sent = files.filter(file => file.delivered_at).length;
+    const before = files.filter(file => file.delivered_at).length;
+    let sent = before;
     for (const album of albums.values()) {
       for (const file of album.files) {
         if (file.delivered_at) continue;
-        if (Date.now() - started > budgetMs) return await partial(orderId, os, sent, files.length);
+        if (Date.now() - started > budgetMs) return await partial(orderId, os, sent, files.length, sent > before);
         if (file.blob_deleted_at) throw new SyncError(`A cópia temporária de ${file.filename} já foi apagada e o arquivo não consta como entregue. Peça ao cliente para reenviar o pedido.`, 409);
         const data = await readTemporary(file);
         const name = ftpFileName(file.filename);
@@ -178,9 +179,10 @@ async function readTemporary(file: FileRow): Promise<{bytes: Buffer; sha256: str
   return {bytes, sha256: createHash('sha256').update(bytes).digest('hex')};
 }
 
-async function partial(orderId: string, os: number | null, sent: number, total: number): Promise<DeliveryResult> {
+/** Parou no meio por tempo. Se algum arquivo chegou, não gasta tentativa: pedido grande continua até o fim. */
+async function partial(orderId: string, os: number | null, sent: number, total: number, progressed: boolean): Promise<DeliveryResult> {
   const message = `Enviados ${sent} de ${total} arquivos. O envio continua na próxima tentativa.`;
-  await getDatabase().query("UPDATE zangraf_orders SET delivery_status='parcial',delivery_error=$2,delivery_lock_until=NULL,delivery_at=now(3) WHERE id=$1", [orderId, message]);
+  await getDatabase().query("UPDATE zangraf_orders SET delivery_status='parcial',delivery_attempts=GREATEST(delivery_attempts-$3,0),delivery_error=$2,delivery_lock_until=NULL,delivery_at=now(3) WHERE id=$1", [orderId, message, progressed ? 1 : 0]);
   return {status: 'parcial', message, os, enviados: sent, total};
 }
 
@@ -197,13 +199,14 @@ async function finish(orderId: string, os: number | null, count: number, userId:
 
 /**
  * Pedidos que precisam de (nova) tentativa: pagos e ainda sem entrega, com erro ou parcial.
+ * Parcial continua na rotina seguinte; erro espera 20 horas, para as 12 tentativas durarem dias.
  * Pedidos que a equipe já levou à produção antes desta função existir (status production sem
  * nenhuma tentativa) ficam de fora.
  */
 export async function pendingDeliveries(limit = 5): Promise<string[]> {
   const result = await getDatabase().query(`SELECT id FROM zangraf_orders
     WHERE (delivery_lock_until IS NULL OR delivery_lock_until < now(3)) AND delivery_attempts < 12
-      AND ((status='paid' AND delivery_status IS NULL) OR (status IN ('paid','production') AND delivery_status IN ('erro','parcial','enviando')))
+      AND ((status='paid' AND delivery_status IS NULL) OR (status IN ('paid','production') AND (delivery_status IN ('parcial','enviando') OR (delivery_status='erro' AND delivery_at < now(3) - INTERVAL 20 HOUR))))
     ORDER BY delivery_at IS NULL DESC, delivery_at LIMIT $1`, [limit]);
   return result.rows.map(row => String(row.id));
 }

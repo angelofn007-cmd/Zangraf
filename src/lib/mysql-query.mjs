@@ -69,6 +69,9 @@ function sslOption(value) {
 // conexões por usuário (às vezes 15-30), e cada instância do site na Vercel tem o seu pool.
 export function mysqlPoolOptions(url, extra = {}) {
   const parsed = new URL(url);
+  // Servidor próprio: DATABASE_CONEXOES=30. Sem a variável fica 5, seguro para hospedagem compartilhada.
+  const wanted = Number(process.env.DATABASE_CONEXOES);
+  const connections = Number.isInteger(wanted) && wanted >= 1 && wanted <= 100 ? wanted : 5;
   if (!/^mysql2?:$/.test(parsed.protocol)) throw new Error('DATABASE_URL precisa começar com mysql://');
   return {
     host: parsed.hostname, port: Number(parsed.port || 3306),
@@ -76,7 +79,7 @@ export function mysqlPoolOptions(url, extra = {}) {
     database: decodeURIComponent(parsed.pathname.replace(/^\//, '')),
     charset: 'utf8mb4_0900_ai_ci', timezone: 'Z', dateStrings: false, decimalNumbers: true,
     supportBigNumbers: true, bigNumberStrings: false, typeCast,
-    waitForConnections: true, connectionLimit: 5, maxIdle: 1, idleTimeout: 10_000, connectTimeout: 5_000,
+    waitForConnections: true, connectionLimit: connections, maxIdle: connections > 5 ? 5 : 1, idleTimeout: 10_000, connectTimeout: 5_000,
     enableKeepAlive: true, ...sslOption(parsed.searchParams.get('ssl')), ...extra,
   };
 }
