@@ -19,3 +19,32 @@ test('Entrada inválida devolve o mesmo retângulo',()=>{
  const rect={x:0,y:0,w:1,h:1};
  assert.equal(fitFrameToPhoto(rect,0,spec,true),rect);
 });
+
+{
+ const {fitPhotoInSpread,frameImageAspect:aspectOf}=load('src/lib/frame-fit.ts');
+ const {frameGeometry}=load('src/lib/layout-projects.ts');
+ const pages=[{x:0,y:0,w:.5,h:1},{x:.5,y:0,w:.5,h:1}],spacing={marginMm:4,gapMm:2};
+ test('Duas fotos lado a lado: a mais larga fica inteira, apoiada embaixo e encostada na outra',()=>{
+  const out=fitPhotoInSpread(pages,1,1.4,spec,true,spacing);
+  assert.equal(out.spacing.gapMm,0);assert.equal(out.spacing.marginMm,4);
+  const [a,b]=out.frames;
+  assert.deepEqual(a,pages[0]);
+  assert.ok(Math.abs(b.y+b.h-1)<1e-9,'apoiada embaixo');assert.ok(b.y>.05,'sobra só em cima');
+  const ga=frameGeometry(a,spec,true,out.spacing).trim,gb=frameGeometry(b,spec,true,out.spacing).trim;
+  assert.ok(Math.abs(ga.x+ga.w-gb.x)<.01,'sem espaço entre as fotos');
+  assert.ok(Math.abs(ga.y+ga.h-(gb.y+gb.h))<.01,'mesma base');
+  assert.ok(within(aspectOf(b,spec,true,out.spacing),1.4));
+ });
+ test('Duas fotos lado a lado: a estreita encosta na dobra, do lado da outra foto',()=>{
+  const out=fitPhotoInSpread(pages,0,.4,spec,true,spacing);
+  const a=out.frames[0];
+  assert.ok(Math.abs(a.x+a.w-.5)<1e-9);assert.equal(a.h,1);
+  assert.ok(within(aspectOf(a,spec,true,out.spacing),.4));
+ });
+ test('Outros layouts continuam com o quadro centralizado e o espaço entre fotos',()=>{
+  const three=[{x:0,y:0,w:.5,h:1},{x:.5,y:0,w:.5,h:.5},{x:.5,y:.5,w:.5,h:.5}];
+  const out=fitPhotoInSpread(three,0,1.4,spec,true,spacing);
+  assert.equal(out.spacing,spacing);
+  const f=out.frames[0];assert.ok(Math.abs(f.y-(1-f.h)/2)<1e-9);
+ });
+}

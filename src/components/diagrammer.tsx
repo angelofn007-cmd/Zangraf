@@ -14,7 +14,7 @@ import {ALBUM_THEMES,applyThemeBackground,applyThemeCover} from '@/lib/album-the
 import {DecorativeIcon} from './diagrammer-decoration';
 import {AlbumFlipbook} from './diagrammer-flipbook';
 import {PhotoFocus} from './diagrammer-focus';
-import {fitFrameToPhoto} from '@/lib/frame-fit';
+import {fitPhotoInSpread} from '@/lib/frame-fit';
 import {BuildShow,type BuildShowState} from './diagrammer-build-show';
 import {CoverFinishingGuides} from './cover-finishing-guides';
 import {PHOTO_EFFECTS,isNeutralAdjust,photoFilterCss,photoWarmthLayer,type PhotoAdjust} from '@/lib/photo-adjust';
@@ -775,8 +775,8 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   if(!fit||!spread||!photo?.width||!photo.height){updateSlot(patch);return;}
   const rect=spreadRectangles(spread)[slotIndex];if(!rect){updateSlot(patch);return;}
   const spec={...currentSpec,widthMm:currentSpec.widthMm*(activePage<0?.5:1)};
-  const frames=spreadRectangles(spread).map((r,i)=>i===slotIndex?fitFrameToPhoto(rect,photo.width!/photo.height!,spec,activePage>=0,spread.spacing):r);
-  replaceSpread({...spread,layout:'livre',frames,slots:spread.slots.map((s,i)=>i===slotIndex?{...s,...patch}:s)});
+  const {frames,spacing}=fitPhotoInSpread(spreadRectangles(spread),slotIndex,photo.width!/photo.height!,spec,activePage>=0,spread.spacing);
+  replaceSpread({...spread,layout:'livre',frames,spacing,slots:spread.slots.map((s,i)=>i===slotIndex?{...s,...patch}:s)});
  }
  function assignPhoto(id: string, frame = slotIndex) {
   if (!project!.photos.some(photo => photo.id === id)) return;

@@ -1,6 +1,6 @@
 import {photoLayouts,rankLayoutsForPhotos,fitFaces,type HeadsBox,fillsBothPages,DEFAULT_SPACING,type PhotoLayout,type LayoutFit} from './album-layouts';
-import {fitFrameToPhoto} from './frame-fit';
-import {emptySlot,type LayoutProject,type PrintSpec,type Slot,type Spread} from './layout-projects';
+import {fitPhotoInSpread} from './frame-fit';
+import {emptySlot,type LayoutProject,type LayoutSpacing,type PrintSpec,type Slot,type Spread} from './layout-projects';
 
 /**
  * Uma foto como o "Montar o álbum para mim" enxerga: formato (largura ÷ altura), quando foi tirada,
@@ -369,9 +369,10 @@ export function autoLayoutProject(project:LayoutProject,takenAt:Record<string,nu
   if(!ids.length){previousName=undefined;return {...base,layout:'dupla',slots:[emptySlot(),emptySlot()]};}
   const fit=pick(ids,previousName)!;
   previousName=fit.layout.name;placed+=ids.length;
-  const spacing=layoutSpacing(fit.layout,spec);
   // Quadro que mostra a foto inteira: acerta a medida já com a margem e o espaço entre fotos.
-  const frames=fit.layout.frames.map((rect,k)=>fit.fitted?.includes(k)?fitFrameToPhoto(rect,aspectOf.get(ids[fit.order[k]])??1.5,spec,true,spacing):rect);
+  // Duas fotos lado a lado ficam encostadas (fitPhotoInSpread), com a sobra só em cima da que não cobre a página.
+  let spacing:LayoutSpacing|undefined=layoutSpacing(fit.layout,spec),frames=fit.layout.frames;
+  for(const k of fit.fitted||[])({frames,spacing}=fitPhotoInSpread(frames,k,aspectOf.get(ids[fit.order[k]])??1.5,spec,true,spacing));
   const slots=fit.order.map((photoIndex,frameIndex)=>{
    const slot={...emptySlot(),photoId:ids[photoIndex]};
    const rect=frames[frameIndex];
