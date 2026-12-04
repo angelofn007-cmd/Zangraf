@@ -10,6 +10,8 @@ const money = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'
 
 /** No cartão cabe só a primeira frase (formato e capa); o texto completo fica na página do produto. */
 const firstSentence = (text: string) => text.split(/(?<=\.)\s+/)[0];
+/** A medida ("22 × 30 cm") nunca se parte entre duas linhas. */
+const keepMeasure = (name: string) => name.replace(/(\d+(?:,\d+)?) × (\d+(?:,\d+)?) cm/g, '$1\u00a0×\u00a0$2\u00a0cm');
 
 export function ProductVisual({product}: {product: Product}) {
  const kind = product.kind ?? 'album';
@@ -27,6 +29,6 @@ export function ProductCard({product, index = 0}: {product: Product; index?: num
  const price=minimumProductPrice(product);const hasPrice=price!==null;
  return <article className="zg-product-card" style={{'--i': Math.min(index, 12)} as CSSProperties}>
   <Link href={href} className="zg-product-picture" aria-label={'Conhecer ' + product.name}><ProductVisual product={product}/><span className="zg-product-arrow"><ArrowUpRight size={19}/></span></Link>
-  <div className="zg-product-info"><div className="zg-product-kicker"><span>{product.category}</span>{product.isDemo && <span>Modelo conceitual</span>}</div><h3><Link href={href} aria-label={product.name}>{shortProductName(product)}</Link></h3><p>{firstSentence(product.description)}</p><div className="zg-product-bottom"><span>{hasPrice ? (product.albumPricing?.length?'A partir de ':'')+money.format(price! / 100) : 'Sob consulta'}</span><Link href={href}>Conhecer <ArrowUpRight size={15} strokeWidth={1.5}/></Link></div></div>
+  <div className="zg-product-info"><div className="zg-product-kicker"><span>{product.category}</span>{product.isDemo && <span>Modelo conceitual</span>}</div><h3><Link href={href} aria-label={product.name}>{keepMeasure(shortProductName(product))}</Link></h3><p>{firstSentence(product.description)}</p><div className="zg-product-bottom"><span>{hasPrice ? (product.albumPricing?.length?'A partir de ':'')+money.format(price! / 100) : 'Sob consulta'}</span><Link href={href}>Conhecer <ArrowUpRight size={15} strokeWidth={1.5}/></Link></div></div>
  </article>;
 }

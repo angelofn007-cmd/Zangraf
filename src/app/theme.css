@@ -48,8 +48,8 @@ html[data-theme=dark] :is(.back,.text-link,.zg-quiet-link,.zg-cart-quantity butt
 html[data-theme=dark] .google-sign-in{background:var(--zg-surface);color:var(--ink);border-color:#5a574c}
 html[data-theme=dark] .google-sign-in:hover:not(:disabled){background:var(--zg-elevated)}
 @media(max-width:1000px){.zg-header{gap:18px}.zg-navigation{gap:20px}.zg-header-actions{gap:16px}}
-@media(max-width:760px){.zg-header-actions{gap:12px}.zg-header .zg-theme-toggle{width:36px;height:40px}.zg-account-link span{display:none}}
-@media(max-width:370px){.zg-header-actions{gap:7px}.zg-header{gap:10px}}
+@media(max-width:760px){.zg-header-actions{gap:12px}.zg-header .zg-theme-toggle{width:36px;height:40px}.zg-account-link span{display:none}.zg-header .zg-account-link{position:relative;min-height:40px}.zg-header .zg-account-link:after,.zg-header .cart-link:after{content:"";position:absolute;inset:-2px -8px}}
+@media(max-width:370px){.zg-header-actions{gap:7px}.zg-header{gap:10px;padding-left:14px;padding-right:14px}.zg-header .zg-logo img{width:94px}}
 @media(prefers-reduced-motion:reduce){.zg-theme-toggle .zg-theme-icon{transition:opacity .2s ease!important;transform:none!important}html::view-transition-group(*),html::view-transition-new(*),html::view-transition-old(*){animation:none!important}}
 /* Sem faixa clara abaixo do rodapé: o fundo da página termina escuro como o rodapé
    e a rolagem não "estica" além do fim (efeito elástico do navegador). */
@@ -98,3 +98,10 @@ body:has(.auth-shell) main{padding-bottom:40px}
    que deixava as pontas com outra cor. */
 .zg-header{max-width:none;margin:0;background:var(--beige);backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(min-width:761px){.zg-header{padding-left:max(6%,calc((100% - 1440px) / 2 + 86.4px));padding-right:max(6%,calc((100% - 1440px) / 2 + 86.4px))}}
+/* Celular: alvos de toque confortáveis (≥ 36–44 px) sem mudar o desenho — a área extra é invisível. */
+@media(max-width:760px){
+ .zg-foot-legal{gap:0 16px}
+ .zg-foot-legal a,.zg-foot-legal button{display:inline-flex;align-items:center;min-height:36px}
+ .zg-product-bottom>a{position:relative}
+ .zg-product-bottom>a:after{content:"";position:absolute;inset:-12px -8px}
+}
