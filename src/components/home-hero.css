@@ -1,0 +1,131 @@
+/* Entrada da loja (página inicial): texto à esquerda, vitrine com três álbuns de verdade à direita.
+   Movimento só na chegada: o texto sobe em cascata, o título palavra por palavra e as fotos se revelam de baixo para cima. */
+.zg-vitrine{
+  --vt-radius:26px;
+  --vt-ease:cubic-bezier(.16,1,.3,1);
+  --vt-glass:rgba(255,253,247,.8);
+  --vt-olive:#5a5c38;
+  max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5.5fr) minmax(0,6fr);align-items:center;gap:clamp(36px,5vw,92px);
+  min-height:min(calc(100svh - 84px),900px);padding:clamp(28px,5vh,64px) 6% clamp(40px,7vh,84px)
+}
+
+/* Texto */
+.zg-vitrine-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.zg-vitrine-eyebrow{display:inline-flex;align-items:center;gap:11px;margin:0 0 clamp(18px,3vh,28px);padding:8px 15px 8px 12px;border:1px solid #e1dbcd;border-radius:99px;background:rgba(255,253,247,.7);font-size:10.5px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:#5f5d55}
+.zg-vitrine-dots{display:inline-flex;gap:3px}
+.zg-vitrine-dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.zg-vitrine-dots i:nth-child(1){--c:#e8221e}.zg-vitrine-dots i:nth-child(2){--c:#19b33a}.zg-vitrine-dots i:nth-child(3){--c:#f5d90a}.zg-vitrine-dots i:nth-child(4){--c:#1aa8e8}.zg-vitrine-dots i:nth-child(5){--c:#e81aa5}
+.zg-vitrine h1{margin:0;font-size:clamp(44px,min(4.7vw,8.6vh),72px);line-height:.98;letter-spacing:-.055em}
+.zg-vitrine h1 em{display:block;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;letter-spacing:-.035em;color:var(--vt-olive)}
+.zg-vitrine-lead{margin:clamp(18px,3vh,26px) 0 0;max-width:44ch;font-size:clamp(16px,1.2vw,18px);line-height:1.65;color:#5f5d55}
+.zg-vitrine-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 30px;margin-top:clamp(24px,4vh,36px)}
+.zg-vitrine-actions .zg-button{gap:16px;min-height:56px;padding:0 30px;font-size:16px}
+.zg-vitrine-actions .zg-button svg,.zg-vitrine-more svg{transition:transform .35s var(--vt-ease)}
+.zg-vitrine-actions .zg-button:hover svg{transform:translateX(4px)}
+.zg-vitrine-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;color:var(--ink);background:linear-gradient(currentColor,currentColor) no-repeat 0 calc(100% - 8px)/100% 1px;transition:background-size .4s var(--vt-ease)}
+.zg-vitrine-more:hover{background-size:0 1px;background-position:100% calc(100% - 8px)}
+.zg-vitrine-more:hover svg{transform:translateY(3px)}
+
+/* Números do catálogo */
+.zg-vitrine-facts{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:0;margin:clamp(30px,5vh,52px) 0 0;padding:0}
+.zg-vitrine-facts li{display:flex;flex-direction:column;gap:3px;padding:2px clamp(18px,2.4vw,36px) 2px 0}
+.zg-vitrine-facts li+li{padding-left:clamp(18px,2.4vw,36px);border-left:1px solid #d9d3c4}
+.zg-vitrine-facts strong{font-size:clamp(28px,2.6vw,38px);font-weight:650;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.zg-vitrine-facts li>span{font-size:13px;color:#6d6a60}
+
+/* Vitrine: uma foto grande e duas menores, cada uma é um link para o álbum */
+.zg-vitrine-show{display:grid;grid-template-columns:1.12fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(10px,1.1vw,16px);height:min(76svh,720px);min-height:460px}
+.zg-vitrine-show.is-1{grid-template-columns:1fr}
+.zg-vitrine-show.is-2{grid-template-rows:1fr}
+.zg-vitrine-tile{position:relative;display:block;min-height:0;border-radius:var(--vt-radius);overflow:hidden;background:#efe6b8;color:var(--ink);isolation:isolate;transition:opacity .45s ease,transform .6s var(--vt-ease)}
+.zg-vitrine-tile.is-0{grid-row:1/-1}
+.zg-vitrine-photo{position:absolute;inset:0}
+.zg-vitrine-photo img{object-fit:cover;transition:transform 1s var(--vt-ease)}
+.zg-vitrine-tile:is(:hover,:focus-visible) .zg-vitrine-photo img{transform:scale(1.045)}
+/* Quem não está em foco recua um pouco */
+.zg-vitrine-show:has(.zg-vitrine-tile:is(:hover,:focus-visible)) .zg-vitrine-tile:not(:hover,:focus-visible){opacity:.78}
+.zg-vitrine-tile:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* Cartão do álbum principal, em vidro fosco */
+.zg-vitrine-card{position:absolute;left:clamp(12px,1.4vw,20px);right:clamp(12px,1.4vw,20px);bottom:clamp(12px,1.4vw,20px);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 14px 14px 20px;border-radius:20px;background:var(--vt-glass);border:1px solid rgba(255,255,255,.65);box-shadow:0 18px 40px -22px rgba(40,30,10,.55),inset 0 1px 0 rgba(255,255,255,.7);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+.zg-vitrine-card>span{display:grid;gap:2px;min-width:0}
+.zg-vitrine-card small{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#6d6a60}
+.zg-vitrine-card :is(strong,em){white-space:nowrap}
+.zg-vitrine-card strong{font-size:clamp(17px,1.4vw,21px);font-weight:650;letter-spacing:-.025em}
+.zg-vitrine-card em{font-style:normal;font-size:14px;color:#4d4b44}
+.zg-vitrine-card b{display:grid;place-items:center;flex-shrink:0;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fffdf7;transition:transform .45s var(--vt-ease),background-color .3s}
+.zg-vitrine-tile:is(:hover,:focus-visible) .zg-vitrine-card b{transform:rotate(45deg);background:#414635}
+.zg-vitrine-chip{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 24px);padding:8px 14px;border-radius:99px;background:var(--vt-glass);border:1px solid rgba(255,255,255,.65);font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+.zg-vitrine-chip i{font-style:normal;color:#8a8576}
+
+/* Chegada: só depois da abertura do site (pausada enquanto ela toca) */
+.zg-vt-in{animation:zg-vt-in .9s var(--vt-ease) both}
+.zg-vitrine-lead.zg-vt-in{animation-delay:.42s}
+.zg-vitrine-actions.zg-vt-in{animation-delay:.52s}
+.zg-vitrine-facts.zg-vt-in{animation-delay:.64s}
+@keyframes zg-vt-in{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
+.zg-vitrine .zg-w{display:inline-block;clip-path:inset(-.3em -.14em -.22em -.14em)}
+.zg-vitrine .zg-w>span{display:inline-block;transform-origin:0 100%;animation:zg-vt-word 1s var(--vt-ease) both;animation-delay:calc(.08s + var(--i,0) * .07s)}
+@keyframes zg-vt-word{from{transform:translateY(120%) rotate(5deg)}}
+.zg-vitrine-tile{animation:zg-vt-tile 1.25s var(--vt-ease) both;animation-delay:calc(.2s + var(--i,0) * .14s)}
+.zg-vitrine-tile .zg-vitrine-photo{animation:zg-vt-photo 1.6s var(--vt-ease) both;animation-delay:calc(.2s + var(--i,0) * .14s)}
+.zg-vitrine-card,.zg-vitrine-chip{animation:zg-vt-in .8s var(--vt-ease) both;animation-delay:calc(.85s + var(--i,0) * .12s)}
+.zg-vitrine-tile.is-1 .zg-vitrine-chip{--i:1}.zg-vitrine-tile.is-2 .zg-vitrine-chip{--i:2}
+@keyframes zg-vt-tile{from{clip-path:inset(100% 0 0 0 round var(--vt-radius))}to{clip-path:inset(0 0 0 0 round var(--vt-radius))}}
+@keyframes zg-vt-photo{from{transform:scale(1.18)}}
+html.zg-intro-play .zg-vitrine :is(.zg-vt-in,.zg-w>span,.zg-vitrine-tile,.zg-vitrine-photo,.zg-vitrine-card,.zg-vitrine-chip){animation-play-state:paused}
+
+/* Tema escuro */
+html[data-theme=dark] .zg-vitrine{--vt-glass:rgba(36,36,33,.78);--vt-olive:#c4bc9f}
+html[data-theme=dark] .zg-vitrine-eyebrow{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--muted)}
+html[data-theme=dark] :is(.zg-vitrine-lead,.zg-vitrine-facts li>span,.zg-vitrine-card small,.zg-vitrine-card em){color:var(--muted)}
+html[data-theme=dark] .zg-vitrine-facts li+li{border-color:var(--line)}
+html[data-theme=dark] :is(.zg-vitrine-card,.zg-vitrine-chip){border-color:rgba(255,255,255,.1);box-shadow:0 18px 40px -22px #000}
+html[data-theme=dark] .zg-vitrine-card b{background:#f2eee6;color:#1d1e20}
+html[data-theme=dark] .zg-vitrine-tile{background:#2c2a1e;color:var(--ink)}
+
+/* Telas médias: a vitrine ganha espaço e o cartão fica mais compacto */
+@media(min-width:901px) and (max-width:1180px){
+  .zg-vitrine{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:40px}
+  .zg-vitrine-show{grid-template-columns:1.25fr 1fr}
+  .zg-vitrine-card{padding:12px 12px 12px 16px;gap:10px}
+  .zg-vitrine-card strong{font-size:16px}
+  .zg-vitrine-card em{font-size:13px}
+  .zg-vitrine-card b{width:38px;height:38px}
+  .zg-vitrine-chip{font-size:11.5px;padding:7px 11px}
+}
+/* Tablet e celular: texto em cima, vitrine embaixo */
+@media(max-width:900px){
+  .zg-vitrine{grid-template-columns:1fr;min-height:0;gap:34px;padding-top:36px;padding-bottom:24px}
+  .zg-vitrine-show{height:auto;min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .zg-vitrine-tile.is-0{grid-row:auto;grid-column:1/-1;aspect-ratio:5/4}
+  .zg-vitrine-tile:not(.is-0){aspect-ratio:1}
+  .zg-vitrine-show.is-1 .zg-vitrine-tile.is-0,.zg-vitrine-show.is-2 .zg-vitrine-tile{grid-column:auto}
+}
+@media(max-width:560px){
+  .zg-vitrine{padding-top:26px;gap:28px}
+  .zg-vitrine-eyebrow{font-size:9.5px;letter-spacing:.14em;margin-bottom:18px}
+  .zg-vitrine h1{font-size:clamp(40px,12.4vw,54px)}
+  .zg-vitrine-lead{font-size:16px}
+  .zg-vitrine-actions{width:100%;flex-direction:column;align-items:stretch;gap:8px}
+  .zg-vitrine-actions .zg-button{justify-content:center}
+  .zg-vitrine-more{align-self:center}
+  .zg-vitrine-facts{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px}
+  .zg-vitrine-facts li{padding-right:10px}
+  .zg-vitrine-facts li+li{padding-left:14px}
+  .zg-vitrine-facts strong{font-size:27px}
+  .zg-vitrine-facts li>span{font-size:12px}
+  .zg-vitrine-tile.is-0{aspect-ratio:1}
+  .zg-vitrine-show{gap:10px}
+  .zg-vitrine{--vt-radius:20px}
+  .zg-vitrine-card{padding:12px 12px 12px 16px;border-radius:16px}
+  .zg-vitrine-card b{width:40px;height:40px}
+  .zg-vitrine-chip{left:8px;bottom:8px;max-width:calc(100% - 16px);padding:6px 10px;font-size:11px}
+  .zg-vitrine-chip i,.zg-vitrine-chip i+*{display:none}
+}
+
+/* Movimento reduzido: tudo já no lugar */
+@media(prefers-reduced-motion:reduce){
+  .zg-vitrine :is(.zg-vt-in,.zg-w>span,.zg-vitrine-tile,.zg-vitrine-photo,.zg-vitrine-card,.zg-vitrine-chip){animation:none}
+  .zg-vitrine :is(.zg-vitrine-tile,.zg-vitrine-photo img,.zg-vitrine-card b){transition:none}
+}

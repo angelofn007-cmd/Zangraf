@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import {Fragment, type CSSProperties} from 'react';
-import {ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Gift, Sparkles} from 'lucide-react';
+import {ArrowUpRight, BookOpen, Gift, Sparkles} from 'lucide-react';
 import {connection} from 'next/server';
-import {HomeBook} from '@/components/home-book';
+import {HomeHero} from '@/components/home-hero';
 import {HomeFan} from '@/components/home-fan';
 import {ProductCard} from '@/components/product-card';
 import {Reveal} from '@/components/reveal';
@@ -10,9 +9,7 @@ import {shortProductName} from '@/lib/products';
 import {getProducts} from '@/lib/server/catalog';
 import {getSiteContent} from '@/lib/server/content';
 import '@/components/wash.css';
-
-/** Cada palavra do título sobe de dentro de uma máscara, uma depois da outra (o texto continua inteiro para leitores de tela). */
-const heroWords = (text: string, from = 0) => text.split(/\s+/).filter(Boolean).map((word, index) => <Fragment key={index}>{index > 0 && ' '}<span className="zg-w"><span style={{'--i': from + index} as CSSProperties}>{word}</span></span></Fragment>);
+import '@/components/home.css';
 
 export default async function Home() {
   await connection();
@@ -21,19 +18,8 @@ export default async function Home() {
   const preferred=['album-24x34-antirrisco','album-24x30-acrilico','album-24x24-tecido'];
   const albums=[...preferred.map(id=>availableAlbums.find(product=>product.id===id)).filter((product):product is NonNullable<typeof product>=>!!product),...availableAlbums].filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,9);
   const featured=albums.slice(0,3), collection=albums.slice(3);
-  // A última frase do título fica em itálico ("A vida acontece. *O álbum fica.*"); o título vem do painel.
-  const [heroLead, ...heroSentences] = content.heroTitle.split(/(?<=[.!?])\s+/);
-  const heroRest = heroSentences.join(' ');
   return <div className="zg-home zg-wash">
-    <HomeBook>
-      <p className="zg-hero-eyebrow zg-rise"><span className="zg-hero-dots" aria-hidden="true"><i/><i/><i/><i/><i/></span>Álbuns fotográficos</p>
-      <h1 id="hero-title">{heroWords(heroLead)}{heroRest && <> <em>{heroWords(heroRest, heroLead.split(/\s+/).length)}<svg className="zg-hero-mark" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12.5C48 7.5 118 15.5 197 8.5" pathLength={1}/></svg></em></>}</h1>
-      <p className="zg-hero-lead zg-rise">Você monta online. Nós imprimimos e entregamos.</p>
-      <div className="zg-hero-actions zg-rise">
-        <Link className="button zg-button" href="/albuns">Criar meu álbum<ArrowRight size={18} strokeWidth={1.8} aria-hidden="true"/></Link>
-        <a className="zg-hero-more" href="#colecoes">Ver a coleção<ArrowDown size={16} strokeWidth={1.8} aria-hidden="true"/></a>
-      </div>
-    </HomeBook>
+    <HomeHero albums={availableAlbums} eyebrow={content.heroEyebrow} title={content.heroTitle} description={content.heroDescription}/>
 
     <HomeFan albums={featured.map(album => ({id: album.id, name: shortProductName(album), category: album.category, imageUrl: album.imageUrl}))}/>
 
