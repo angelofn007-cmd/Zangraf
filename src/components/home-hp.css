@@ -85,7 +85,7 @@ html.zg-intro-play body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .z
 .zg-home .zg-fan-card{background:#fff;box-shadow:0 18px 44px -10px rgba(10,10,20,.16)}
 .zg-home .zg-fan-card:is(:hover,:focus-visible){box-shadow:0 30px 60px -14px rgba(26,138,232,.32)}
 .zg-home .zg-fan-card:is(:hover,:focus-visible) svg{color:var(--hp-blue)}
-html[data-theme=dark] .zg-home .zg-fan-card{background:#111114;box-shadow:0 18px 44px #000}
+html[data-theme=dark] .zg-home .zg-fan-card{background:#111114;box-shadow:0 22px 44px -14px rgba(0,0,0,.8)}
 
 /* Coleções: cada uma com a sua tinta (álbuns azul, acessórios rosa, estojos amarelo) */
 .zg-home .zg-category-strip>a{--c:var(--hp-blue);--t:#e8f3fd;--on:#fff;background:#fff;border-color:#ececf0}

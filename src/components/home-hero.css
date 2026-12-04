@@ -9,7 +9,8 @@
   position:relative;isolation:isolate;max-width:1440px;margin:0 auto;padding:clamp(48px,8vh,96px) 5% clamp(100px,13vh,150px);text-align:center;overflow-x:clip;color:var(--hp-ink)
 }
 /* Luz ambiente azul, rosa e amarela atrás da impressora */
-.zg-press-glow{position:absolute;z-index:-1;inset:30% 0 0;pointer-events:none;background:radial-gradient(38% 46% at 28% 62%,rgba(26,138,232,.16),transparent 70%),radial-gradient(36% 44% at 72% 60%,rgba(232,26,165,.13),transparent 70%),radial-gradient(26% 30% at 50% 86%,rgba(245,226,26,.16),transparent 70%)}
+/* A máscara apaga a luz antes do fim do topo; sem ela, a mancha amarela era cortada reta na divisa com os cartões */
+.zg-press-glow{position:absolute;z-index:-1;inset:30% 0 0;pointer-events:none;-webkit-mask-image:linear-gradient(#000 0,#000 52%,transparent 92%);mask-image:linear-gradient(#000 0,#000 52%,transparent 92%);background:radial-gradient(38% 46% at 28% 62%,rgba(26,138,232,.16),transparent 70%),radial-gradient(36% 44% at 72% 60%,rgba(232,26,165,.13),transparent 70%),radial-gradient(26% 30% at 50% 86%,rgba(245,226,26,.16),transparent 70%)}
 
 .zg-press-eyebrow{display:inline-flex;align-items:center;gap:11px;margin:0;padding:7px 14px 7px 12px;border:1px solid var(--hp-line);border-radius:99px;background:#fff;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
 .zg-press-dots{display:inline-flex;gap:4px}

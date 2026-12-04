@@ -1,6 +1,6 @@
 /* Página inicial: leque dos três álbuns em destaque e ajustes das seções de baixo (sem mudança). */
 /* Leque de álbuns */
-.zg-fan{--fan:1;--c:min(27vw,400px);position:relative;height:calc(var(--c)*1.16 + 110px);max-width:1440px;margin:0 auto;overflow:clip;overflow-clip-margin:60px}
+.zg-fan{--fan:1;--c:min(27vw,400px);position:relative;height:calc(var(--c)*1.16 + 110px);max-width:1440px;margin:0 auto;overflow:clip;overflow-clip-margin:120px}
 .zg-fan-card{position:absolute;left:50%;top:46px;width:var(--c);margin-left:calc(var(--c)/-2);padding:10px;border-radius:24px;background:#fffdf8;box-shadow:0 18px 44px #302d1824;transform:translate(calc(var(--x)*var(--fan)*var(--c)*1.07),calc(var(--d)*var(--fan)*22px)) rotate(calc(var(--x)*(var(--fan)*4.5deg + 1.5deg)));transition:box-shadow .3s}
 .zg-fan-card.fan-0{--x:-1;--d:1}.zg-fan-card.fan-1{--x:0;--d:0;z-index:1}.zg-fan-card.fan-2{--x:1;--d:1}
 .zg-fan-card>div{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden}
