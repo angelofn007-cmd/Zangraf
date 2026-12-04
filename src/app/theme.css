@@ -105,3 +105,4 @@ body:has(.auth-shell) main{padding-bottom:40px}
  .zg-product-bottom>a{position:relative}
  .zg-product-bottom>a:after{content:"";position:absolute;inset:-12px -8px}
 }
+.zg-navigation a{white-space:nowrap}

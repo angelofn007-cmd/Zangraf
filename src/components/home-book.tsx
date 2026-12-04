@@ -130,11 +130,8 @@ export function HomeBook({children}: {children: ReactNode}) {
 
   return <section ref={section} className="zg-book-hero" aria-labelledby="hero-title">
     <div className="zg-book-stage">
-      <div className="zg-book-copy">
-        {children}
-        <ol className="zg-book-steps">{STEPS.map((title, index) => <li key={title} className={index === step ? 'is-on' : undefined}>{title}</li>)}</ol>
-      </div>
-      <div ref={scene} className="zg-book-scene" role="img" aria-label="Álbum de casamento da Zangraf, com capa fotográfica e páginas que abrem por inteiro">
+      <div className="zg-book-copy">{children}</div>
+      <div ref={scene} className="zg-book-scene zg-rise" role="img" aria-label="Álbum de casamento da Zangraf, com capa fotográfica e páginas que abrem por inteiro">
         <div className="zg-book is-closed" aria-hidden="true">
           <div className="zg-shadow zg-shadow-left"/><div className="zg-shadow zg-shadow-right"/>
           <div className="zg-block">
@@ -147,6 +144,8 @@ export function HomeBook({children}: {children: ReactNode}) {
           </div>
         </div>
       </div>
+      {/* Os três passos acompanham o álbum: fechado (escolha), abrindo (fotos) e folheando (entrega). */}
+      <ol className="zg-book-steps zg-rise" aria-label="Como funciona">{STEPS.map((title, index) => <li key={title} className={index === step ? 'is-on' : index < step ? 'is-done' : undefined} aria-current={index === step ? 'step' : undefined}><span>{title}</span></li>)}</ol>
     </div>
   </section>;
 }

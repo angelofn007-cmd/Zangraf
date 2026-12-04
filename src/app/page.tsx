@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ArrowUpRight, BookOpen, Gift, Sparkles} from 'lucide-react';
+import {ArrowDown, ArrowUpRight, BookOpen, Gift, Sparkles} from 'lucide-react';
 import {connection} from 'next/server';
 import {HomeBook} from '@/components/home-book';
 import {HomeFan} from '@/components/home-fan';
@@ -17,10 +17,18 @@ export default async function Home() {
   const preferred=['album-24x34-antirrisco','album-24x30-acrilico','album-24x24-tecido'];
   const albums=[...preferred.map(id=>availableAlbums.find(product=>product.id===id)).filter((product):product is NonNullable<typeof product>=>!!product),...availableAlbums].filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,9);
   const featured=albums.slice(0,3), collection=albums.slice(3);
+  // A última frase do título fica em itálico ("A vida acontece. *O álbum fica.*"); o título vem do painel.
+  const [heroLead, ...heroSentences] = content.heroTitle.split(/(?<=[.!?])\s+/);
+  const heroRest = heroSentences.join(' ');
   return <div className="zg-home zg-wash">
     <HomeBook>
-      <h1 id="hero-title">{content.heroTitle}</h1>
-      <div className="zg-hero-actions"><Link className="button zg-button" href="/albuns">Criar meu álbum</Link></div>
+      <p className="zg-hero-eyebrow zg-rise"><span className="zg-hero-dots" aria-hidden="true"><i/><i/><i/><i/><i/></span>Álbuns fotográficos</p>
+      <h1 id="hero-title" className="zg-rise">{heroLead}{heroRest && <> <em>{heroRest}</em></>}</h1>
+      <p className="zg-hero-lead zg-rise">Você monta online. Nós imprimimos e entregamos.</p>
+      <div className="zg-hero-actions zg-rise">
+        <Link className="button zg-button" href="/albuns">Criar meu álbum</Link>
+        <a className="zg-hero-more" href="#colecoes">Ver a coleção<ArrowDown size={16} strokeWidth={1.8} aria-hidden="true"/></a>
+      </div>
     </HomeBook>
 
     <HomeFan albums={featured.map(album => ({id: album.id, name: shortProductName(album), category: album.category, imageUrl: album.imageUrl}))}/>

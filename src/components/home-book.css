@@ -1,15 +1,48 @@
 /* Topo da página inicial: álbum que abre conforme a página rola (protótipo, isolado do topo antigo). */
+/* Topo da página inicial: o álbum é o protagonista, no centro; abre e vira a página conforme a pessoa rola.
+   Em cima, só o essencial (rótulo, título, uma linha e as ações); embaixo, os três passos acompanham o álbum. */
 .zg-book-hero{position:relative;height:300vh}
-.zg-book-stage{position:sticky;top:var(--book-top,84px);height:calc(100vh - var(--book-top,84px));height:calc(100svh - var(--book-top,84px));display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);align-items:center;gap:24px;max-width:1520px;margin:0 auto;padding:0 5%;overflow:clip}
-.zg-book-copy h1{font-size:clamp(38px,min(4.9vw,9.4vh),74px);line-height:1.02;margin:0 0 30px;text-wrap:balance}
-.zg-book-copy .zg-hero-actions{justify-content:flex-start}
-.zg-book-copy .zg-hero-actions .zg-button{font-size:17px;min-height:60px;padding:0 34px}
-.zg-book-steps{list-style:none;margin:clamp(22px,4.6vh,48px) 0 0;padding:0;max-width:470px;counter-reset:passo}
-.zg-book-steps li{counter-increment:passo;display:flex;align-items:center;gap:14px;padding:8px 0;font-size:18px;font-weight:600;color:#6b685f;transition:color .3s}
-.zg-book-steps li::before{content:counter(passo);flex-shrink:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:1px solid #a39d8e;transition:background-color .3s,border-color .3s,transform .4s cubic-bezier(.34,1.5,.64,1)}
-.zg-book-steps li.is-on{color:var(--ink)}
-.zg-book-steps li.is-on::before{background:var(--yellow);border-color:var(--yellow);color:#242317;transform:scale(1.14)}
-.zg-book-scene{--w:min(26vw,410px,56vh);--u:calc(var(--w)/100);position:relative;display:grid;place-items:center;perspective:2100px;perspective-origin:50% 38%}
+.zg-book-stage{position:sticky;top:var(--book-top,84px);height:calc(100vh - var(--book-top,84px));height:calc(100svh - var(--book-top,84px));
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;gap:clamp(8px,2vh,20px);
+ max-width:1520px;margin:0 auto;padding:clamp(26px,5.5vh,60px) 5% clamp(18px,3.4vh,34px);overflow:clip;text-align:center}
+.zg-book-copy{display:flex;flex-direction:column;align-items:center;max-width:880px}
+.zg-hero-eyebrow{display:inline-flex;align-items:center;gap:12px;margin:0 0 clamp(12px,2.2vh,20px);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#6b685f}
+.zg-hero-dots{display:inline-flex;gap:4px}
+.zg-hero-dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.zg-hero-dots i:nth-child(1){--c:#e8221e}.zg-hero-dots i:nth-child(2){--c:#19b33a}.zg-hero-dots i:nth-child(3){--c:#f5d90a}.zg-hero-dots i:nth-child(4){--c:#1aa8e8}.zg-hero-dots i:nth-child(5){--c:#e81aa5}
+.zg-book-copy h1{margin:0;font-size:clamp(40px,min(4.6vw,8.2vh),74px);line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
+.zg-book-copy h1 em{display:inline-block;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;letter-spacing:-.035em;color:#5a5c38}
+.zg-hero-lead{margin:clamp(12px,2vh,18px) 0 0;text-wrap:balance;font-size:clamp(16px,1.25vw,19px);line-height:1.5;color:#5f5d55}
+.zg-book-copy .zg-hero-actions{justify-content:center;gap:12px 28px;margin-top:clamp(18px,3.2vh,30px)}
+.zg-book-copy .zg-hero-actions .zg-button{font-size:16px;min-height:56px;padding:0 32px}
+.zg-hero-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;color:var(--ink);border-bottom:1px solid #a39d8e}
+.zg-hero-more svg{transition:transform .35s cubic-bezier(.34,1.5,.64,1)}
+.zg-hero-more:hover svg{transform:translateY(3px)}
+/* O álbum ocupa o meio; o tamanho acompanha a altura livre da tela, para nunca ficar cortado. */
+.zg-book-scene{--w:min(24vw,400px,calc((100svh - var(--book-top,84px) - 380px) * .9));--u:calc(var(--w)/100);position:relative;display:grid;place-items:center;align-self:stretch;width:100%;perspective:2100px;perspective-origin:50% 38%}
+/* Luz de estúdio atrás do álbum: um halo claro e quieto, sem cor nem movimento. */
+.zg-book-scene::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--w) * 3.2);height:calc(var(--w) * 1.9);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#fffdf7f0,#fffdf700);pointer-events:none}
+/* Passos: linha fina que se preenche conforme o álbum abre. */
+.zg-book-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(560px,100%);margin:0;padding:0;counter-reset:passo}
+.zg-book-steps li{position:relative;counter-increment:passo;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#8a867b;transition:color .3s}
+.zg-book-steps li::before{content:counter(passo);position:relative;z-index:1;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--beige);border:1px solid #b9b3a4;transition:background-color .3s,border-color .3s,color .3s,transform .4s cubic-bezier(.34,1.5,.64,1)}
+.zg-book-steps li+li::after{content:'';position:absolute;top:13px;right:calc(50% + 17px);width:calc(100% - 34px);height:1px;background:linear-gradient(90deg,var(--ink) 0 50%,#cfc9ba 50% 100%) 100% 0/200% 100%;transition:background-position .6s cubic-bezier(.4,0,.2,1)}
+.zg-book-steps li:is(.is-on,.is-done)::after{background-position:0 0}
+.zg-book-steps li:is(.is-on,.is-done){color:var(--ink)}
+.zg-book-steps li.is-done::before{background:var(--ink);border-color:var(--ink);color:var(--beige)}
+.zg-book-steps li.is-on::before{background:var(--yellow);border-color:var(--yellow);color:#242317;transform:scale(1.15)}
+/* Entrada: cada parte sobe de leve, uma depois da outra (só transform e opacity); espera a abertura do site terminar. */
+.zg-rise{animation:zg-rise .9s cubic-bezier(.2,.8,.2,1) both}
+.zg-book-copy>.zg-rise:nth-child(2){animation-delay:.08s}.zg-book-copy>.zg-rise:nth-child(3){animation-delay:.18s}.zg-book-copy>.zg-rise:nth-child(4){animation-delay:.26s}
+.zg-book-scene.zg-rise{animation:zg-rise-book 1.3s cubic-bezier(.2,.75,.2,1) .22s both}
+.zg-book-steps.zg-rise{animation-delay:.55s}
+@keyframes zg-rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes zg-rise-book{from{opacity:0;transform:translateY(56px) scale(.94)}}
+html.zg-intro-play .zg-rise{animation-play-state:paused}
+html[data-theme=dark] .zg-hero-eyebrow,html[data-theme=dark] .zg-hero-lead{color:var(--muted)}
+html[data-theme=dark] .zg-book-copy h1 em{color:#c4bc9f}
+html[data-theme=dark] .zg-book-scene::before{background:radial-gradient(closest-side,#ffffff12,#ffffff00)}
+html[data-theme=dark] .zg-book-steps li::before{background:var(--zg-surface,#1f201b)}
 /* Álbum de verdade em 3D: tem capa, lombada de couro, miolo e folhas rígidas com espessura.
    --u é 1% da página. Alturas: miolo de 0 a 4.4, folha de 4.4 a 4.9, capa de 4.9 a 5.5.
    Folha e capa giram no mesmo eixo (4.9), então aberto tudo se encaixa sem atravessar. */
@@ -59,7 +92,7 @@ html[data-theme=dark] .zg-book-steps li.is-on::before{color:#242317}
 .zg-fan-card:is(:hover,:focus-visible){z-index:3;box-shadow:0 28px 60px #302d1840}
 .zg-fan-card:is(:hover,:focus-visible) img{transform:scale(1.05)}.zg-fan-card:is(:hover,:focus-visible) svg{transform:rotate(45deg)}
 html[data-theme=dark] .zg-fan-card{background:var(--zg-surface);box-shadow:0 18px 44px #0008}
-@media(min-width:901px) and (min-height:620px){.zg-fan{margin-top:-11vh}}
+@media(min-width:901px) and (min-height:620px){.zg-fan{margin-top:clamp(12px,3vh,32px)}}
 /* Só o essencial nos cartões da página inicial: foto, nome, preço e botão. */
 .zg-home .zg-category-strip>a{min-height:128px}
 .zg-home .zg-collection .zg-section-heading{align-items:end}
@@ -73,19 +106,25 @@ html[data-theme=dark] .zg-fan-card{background:var(--zg-surface);box-shadow:0 18p
 /* Celular, tablet e telas baixas: sem prender a tela; o álbum abre enquanto passa. */
 @media(max-width:900px),(max-height:619px){
  .zg-book-hero{height:auto}
- .zg-book-stage{position:static;height:auto;padding-top:36px;padding-bottom:44px;overflow:clip}
+ .zg-book-stage{position:static;height:auto;grid-template-rows:none;padding-top:44px;padding-bottom:40px;overflow:clip}
+ .zg-book-scene{--w:min(34vw,300px);padding:clamp(40px,8vw,64px) 0 clamp(34px,7vw,52px)}
 }
 @media(max-width:900px){
- .zg-book-stage{grid-template-columns:minmax(0,1fr);gap:8px}
- .zg-book-copy{display:contents}
- .zg-book-copy h1{font-size:clamp(38px,9.6vw,60px);margin-bottom:14px}
- 
- .zg-book-scene{--w:min(43vw,340px);padding:34px 0 40px;order:1}
- .zg-book-steps{order:2;margin-top:0}
+ .zg-book-scene{--w:min(43vw,330px)}
+}
+@media(max-width:560px){
+ .zg-book-stage{padding-top:34px;gap:4px}
+ .zg-hero-eyebrow{font-size:10px;letter-spacing:.18em}
+ .zg-book-copy h1{font-size:clamp(36px,11vw,48px)}
+ .zg-hero-lead{font-size:16px;max-width:30ch}
+ .zg-book-copy .zg-hero-actions{flex-direction:column;width:100%;gap:6px}
+ .zg-book-copy .zg-hero-actions .zg-button{width:100%;justify-content:center}
+ .zg-book-steps li{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){
  .zg-book-hero{height:auto}
  .zg-book-stage{position:static;height:auto;padding-top:48px;padding-bottom:56px}
+ .zg-rise,.zg-book-scene.zg-rise{animation:none}
  .zg-book-steps li{color:var(--ink)}
  .zg-fan{--fan:1!important;margin-top:0}
 }
