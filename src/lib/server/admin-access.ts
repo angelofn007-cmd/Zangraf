@@ -22,6 +22,8 @@ export function adminResponse(data: unknown, status = 200) {
 }
 
 export function adminError(error: unknown) {
+  // Erro inesperado (banco, armazenamento, imagem): a pessoa vê uma mensagem genérica, e o motivo fica no registro do servidor.
+  if (!(error instanceof AdminError)) console.error('Erro inesperado na requisição:', error);
   return adminResponse({message: error instanceof AdminError ? error.message : 'Não foi possível acessar a administração. Tente novamente em instantes.'}, error instanceof AdminError ? error.status : 503);
 }
 

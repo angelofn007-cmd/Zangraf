@@ -8,7 +8,9 @@ export type ApprovalComment={id:string;version:number;page:number;author:string;
 /** O que o cliente final vê pelo link. */
 export type PublicApproval={albumName:string;version:number;status:ApprovalStatus;approvedBy:string|null;approvedAt:string|null;expiresAt:string;pages:ApprovalPage[];comments:ApprovalComment[]};
 /** O que o fotógrafo vê no Diagramador. */
-export type OwnerApproval=PublicApproval&{id:string;token:string;updatedAt:string};
+export type OwnerApproval=PublicApproval&{id:string;token:string;updatedAt:string;
+ /** Versão subindo: quantas prévias já chegaram. */ pending:{done:number;total:number}|null;
+ /** Para onde vão os avisos (e-mail mascarado); null quando o e-mail do site não está configurado. */ notifyTo:string|null};
 
 export const APPROVAL_DAYS=30;
 /** Espaço total das prévias de aprovação (todas as contas) e o limite por conta. */
@@ -59,14 +61,18 @@ export function validatePages(value:unknown):{index:number;label:string;photos:P
  });
 }
 
-/** Status depois de um comentário: um pedido de ajuste reabre um álbum que ainda não foi aprovado. */
-export function statusAfterComment(status:ApprovalStatus):ApprovalStatus{
- return status==='waiting'?'changes':status;
-}
+/**
+ * O cliente anota ajustes à vontade (o status não muda) e, no fim, decide:
+ * "Enviar ajustes" (status changes) ou "Aprovar álbum" (approved). Só a decisão avisa o fotógrafo.
+ * approved_by/approved_at guardam quem decidiu e quando, nos dois casos.
+ */
+export function canSubmitChanges(status:ApprovalStatus,changes:number){return changes>0&&(status==='waiting'||status==='changes');}
+/** O cliente pode anotar e desfazer anotações até aprovar. */
+export function canEditNotes(status:ApprovalStatus){return status==='waiting'||status==='changes';}
 
 /** Link de WhatsApp com a mensagem pronta para o cliente. */
 export function whatsappShareUrl(link:string,albumName:string){
- const text=`Oi! Seu álbum "${albumName}" está pronto para você ver. Folheie, deixe comentários nas lâminas e aprove por aqui: ${link}`;
+ const text=`Oi! O álbum "${albumName}" está pronto para você ver. Folheie, marque o que quiser mudar e aprove por aqui: ${link}`;
  return 'https://wa.me/?text='+encodeURIComponent(text);
 }
 
@@ -89,6 +95,32 @@ export function encodePhoto(photo:unknown):string{
 }
 /** Como o pedido aparece para quem vai arrumar: "Foto 3 · Trocar esta foto: quero com a vovó". */
 export function requestTitle(parsed:ParsedComment){return parsed.photo?`Foto ${parsed.photo}`:parsed.pin?'Ponto marcado':'Lâmina toda';}
+
+/** Separa "Trocar esta foto: com a vovó" em ação e detalhe. Texto livre ("Outro") fica todo no detalhe. */
+export function splitRequest(text:string):{action:string;detail:string}{
+ for(const action of [...REQUEST_ACTIONS,...PAGE_REQUEST_ACTIONS]){
+  if(action==='Outro')continue;
+  if(text===action)return {action,detail:''};
+  if(text.startsWith(action+': '))return {action,detail:text.slice(action.length+2).trim()};
+ }
+ return {action:'Outro',detail:text.trim()};
+}
+
+export type RequestItem={id:string;photo:number|null;action:string;detail:string;author:string;createdAt:string};
+export type RequestGroup={page:number;position:number;label:string;photos:PhotoBox[];items:RequestItem[]};
+/** Pedidos de ajuste da versão atual, por lâmina, na ordem do álbum (e por número de foto dentro da lâmina). */
+export function groupRequests(approval:Pick<PublicApproval,'pages'|'comments'|'version'>):RequestGroup[]{
+ const groups:RequestGroup[]=[];
+ approval.pages.forEach((page,position)=>{
+  const items=approval.comments.filter(c=>c.page===page.index&&c.version===approval.version).map(c=>({c,parsed:parseComment(c.body)})).filter(({parsed})=>!parsed.like)
+   .map(({c,parsed})=>({id:c.id,photo:parsed.photo,...splitRequest(parsed.text),author:c.author,createdAt:c.createdAt}))
+   .sort((a,b)=>(a.photo??0)-(b.photo??0));
+  if(items.length)groups.push({page:page.index,position,label:page.label,photos:page.photos||[],items});
+ });
+ return groups;
+}
+export const countRequests=(groups:RequestGroup[])=>groups.reduce((sum,g)=>sum+g.items.length,0);
+
 export function encodePin(pin:unknown):string{
  const p=pin as {x?:unknown;y?:unknown}|null;
  if(!p||typeof p.x!=='number'||typeof p.y!=='number'||!(p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1))return '';

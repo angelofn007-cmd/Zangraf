@@ -11,9 +11,9 @@ export default async function Page({params}: {params: Promise<{token: string}>})
   await connection();
   const {token} = await params;
   const approval = databaseConfigured() ? await publicApproval(token).catch(() => null) : null;
-  if (!approval) return <section className="ap-page ap-missing">
-    <h1>Este link não está mais disponível</h1>
-    <p>Os links de aprovação ficam no ar por 30 dias. Peça ao seu fotógrafo para enviar um link novo.</p>
+  if (!approval) return <section className="ap ap-center ap-missing">
+    <h1>Este link <em>terminou</em></h1>
+    <p>Os links de aprovação ficam no ar por 30 dias. Peça ao seu fotógrafo um link novo.</p>
   </section>;
   return <ApprovalViewer token={token} initial={approval}/>;
 }

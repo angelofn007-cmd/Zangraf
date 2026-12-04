@@ -5,7 +5,9 @@ import sharp from 'sharp';
 import {getDatabase} from './db';
 import {AdminError} from './admin-access';
 import {recordLayoutApproval} from './acceptances';
-import {APPROVAL_BUDGET_BYTES, APPROVAL_USER_BUDGET_BYTES, APPROVAL_DAYS, MAX_COMMENTS, MAX_COMMENT_LENGTH, MAX_NAME_LENGTH, MAX_PREVIEW_BYTES, MAX_PREVIEW_SIDE, cleanText, encodePin, encodePhoto, statusAfterComment, validatePages, type ApprovalComment, type ApprovalStatus, type PhotoBox, type OwnerApproval, type PublicApproval} from '@/lib/approval';
+import {emailConfigured, sendEmail} from './email';
+import {decisionEmail} from '@/lib/approval-email';
+import {APPROVAL_BUDGET_BYTES, APPROVAL_USER_BUDGET_BYTES, APPROVAL_DAYS, MAX_COMMENTS, MAX_COMMENT_LENGTH, MAX_NAME_LENGTH, MAX_PREVIEW_BYTES, MAX_PREVIEW_SIDE, canEditNotes, canSubmitChanges, cleanText, countRequests, encodePin, encodePhoto, groupRequests, validatePages, type ApprovalComment, type ApprovalStatus, type PhotoBox, type OwnerApproval, type PublicApproval} from '@/lib/approval';
 
 type StoredPage={index:number;label:string;pathname:string|null;width:number;height:number;size:number;photos?:PhotoBox[]};
 /** Versão que está subindo: só substitui a publicada quando todas as prévias chegam (publishApproval). */
@@ -42,7 +44,17 @@ export async function purgeExpiredApprovals(){
 export async function ownerApproval(userId:string,projectId:string):Promise<OwnerApproval|null>{
  const found=await getDatabase().query<ShareRow>('SELECT * FROM zangraf_album_shares WHERE user_id=$1 AND project_id=$2 AND expires_at>now()',[userId,projectId]);
  const row=found.rows[0];if(!row)return null;
- return {...toPublic(row,await commentsOf(row.id)),id:row.id,token:row.token,updatedAt:row.updated_at.toISOString()};
+ const pending=row.pending?{done:row.pending.pages.filter(p=>p.pathname).length,total:row.pending.pages.length}:null;
+ return {...toPublic(row,await commentsOf(row.id)),id:row.id,token:row.token,updatedAt:row.updated_at.toISOString(),pending,notifyTo:emailConfigured()?maskEmail(await ownerEmail(row.user_id)):null};
+}
+async function ownerEmail(userId:string):Promise<string|null>{
+ const found=await getDatabase().query('SELECT email FROM `user` WHERE id=$1',[userId]);
+ return found.rows[0]?.email||null;
+}
+/** "angelo@gmail.com" → "an•••@gmail.com": o painel mostra para onde vão os avisos sem expor o endereço inteiro. */
+function maskEmail(email:string|null){
+ if(!email)return null;const [name,domain]=email.split('@');if(!domain)return null;
+ return `${name.slice(0,2)}•••@${domain}`;
 }
 
 /**
@@ -144,49 +156,99 @@ export async function publicApproval(token:string):Promise<PublicApproval|null>{
 }
 
 /** Prévia de uma lâmina da versão publicada e o número dessa versão (as prévias de uma versão nunca mudam). */
-export async function publicApprovalImage(token:string,position:number){
+export async function publicApprovalImage(token:string,position:number,highlight:number[]=[]){
  const row=await publicRow(token);
  if(!row||row.status==='uploading'||!Number.isInteger(position)||!row.pages[position]?.pathname)return null;
  const object=await getObject(row.pages[position].pathname!);
- return object?{stream:object.stream,version:row.version}:null;
+ if(!object)return null;
+ const boxes=(row.pages[position].photos||[]).filter(b=>highlight.includes(b.n));
+ if(!boxes.length)return {stream:object.stream as ReadableStream,version:row.version};
+ const bytes=Buffer.from(await new Response(object.stream as ReadableStream).arrayBuffer());
+ return {stream:new Blob([new Uint8Array(await highlightPhotos(bytes,boxes))]).stream(),version:row.version};
 }
 
-/** Comentário ou aprovação do cliente final. */
-export async function clientAction(token:string,body:Record<string,unknown>):Promise<PublicApproval>{
+/** Escurece a lâmina e destaca as fotos pedidas, com o número de cada uma (imagem do e-mail do fotógrafo). */
+async function highlightPhotos(bytes:Buffer,boxes:PhotoBox[]){
+ const base=sharp(bytes).resize({width:1120,withoutEnlargement:true});
+ const {data,info}=await base.toBuffer({resolveWithObject:true});
+ const W=info.width,H=info.height,line=Math.max(4,Math.round(W/190)),r=Math.max(15,Math.round(W/46));
+ const rect=(b:PhotoBox)=>({x:Math.round(b.x*W),y:Math.round(b.y*H),w:Math.round(b.w*W),h:Math.round(b.h*H)});
+ const holes=boxes.map(b=>{const q=rect(b);return `M${q.x} ${q.y}h${q.w}v${q.h}h${-q.w}Z`;}).join('');
+ const marks=boxes.map(b=>{const q=rect(b),cx=q.x+line+r+6,cy=q.y+line+r+6;
+  return `<rect x="${q.x+line/2}" y="${q.y+line/2}" width="${Math.max(0,q.w-line)}" height="${Math.max(0,q.h-line)}" fill="none" stroke="#fdf153" stroke-width="${line}"/>`+
+   `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e81aa5" stroke="#fff" stroke-width="${Math.max(2,line/2)}"/>`+
+   `<text x="${cx}" y="${cy}" dy=".36em" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${Math.round(r*1.1)}" fill="#fff">${b.n}</text>`;}).join('');
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><path fill-rule="evenodd" fill="#1d1e20" fill-opacity=".5" d="M0 0H${W}V${H}H0Z${holes}"/>${marks}</svg>`;
+ return sharp(data).composite([{input:Buffer.from(svg)}]).jpeg({quality:82,mozjpeg:true}).toBuffer();
+}
+
+export type ClientDecision={shareId:string;kind:'approved'|'changes'};
+
+/**
+ * O que o cliente final faz pelo link: anotar (comment), desfazer uma anotação (remove),
+ * enviar os ajustes (submit) ou aprovar (approve). As duas decisões devolvem o aviso a mandar ao fotógrafo.
+ */
+export async function clientAction(token:string,body:Record<string,unknown>):Promise<{approval:PublicApproval;decision:ClientDecision|null}>{
  const author=cleanText(body.name,MAX_NAME_LENGTH);
- if(!author)throw new AdminError('Escreva seu nome para continuar.',400);
- const client=await getDatabase().connect();
+ const client=await getDatabase().connect();let decision:ClientDecision|null=null;
  try{
   await client.query('BEGIN');
   const found=await client.query<ShareRow>("SELECT * FROM zangraf_album_shares WHERE token=$1 AND expires_at>now() FOR UPDATE",[token]);
   const row=found.rows[0];
   if(!row)throw new AdminError('Este link não está mais disponível.',404);
-  if(row.status==='uploading')throw new AdminError('O fotógrafo está enviando uma versão nova. Atualize a página em alguns minutos.',409);
+  if(row.status==='uploading')throw new AdminError('O fotógrafo está enviando uma versão nova. Esta página atualiza sozinha em instantes.',409);
+  const decide=body.action==='approve'||body.action==='submit';
+  if(decide&&!author)throw new AdminError('Escreva seu nome para continuar.',400);
+  if(decide&&Number(body.version)!==row.version)throw new AdminError('Há uma versão mais nova deste álbum. Atualize a página.',409);
   if(body.action==='approve'){
-   if(Number(body.version)!==row.version)throw new AdminError('Há uma versão mais nova deste álbum. Atualize a página antes de aprovar.',409);
    if(row.status!=='approved'){
     await client.query("UPDATE zangraf_album_shares SET status='approved',approved_by=$2,approved_at=now(),updated_at=now() WHERE id=$1",[row.id,author]);
     // Registro permanente: continua depois que o link de 30 dias vence.
     await recordLayoutApproval(client,{origin:'link',userId:row.user_id,projectId:row.project_id,version:String(row.version),approvedBy:author,reference:{link:row.id,files:blobPaths(row.pages)}});
+    decision={shareId:row.id,kind:'approved'};
    }
+  }else if(body.action==='submit'){
+   const changes=countRequests(groupRequests(toPublic(row,await commentsOf(row.id))));
+   if(!canSubmitChanges(row.status,changes))throw new AdminError(changes?'Este álbum já foi aprovado.':'Marque pelo menos um ajuste antes de enviar.',409);
+   await client.query("UPDATE zangraf_album_shares SET status='changes',approved_by=$2,approved_at=now(),updated_at=now() WHERE id=$1",[row.id,author]);
+   decision={shareId:row.id,kind:'changes'};
+  }else if(body.action==='remove'){
+   if(!canEditNotes(row.status))throw new AdminError('Este álbum já foi aprovado.',409);
+   if(typeof body.comment!=='string'||!/^[a-f0-9-]{36}$/i.test(body.comment))throw new AdminError('Anotação inválida.',400);
+   await client.query('DELETE FROM zangraf_album_comments WHERE id=$1 AND share_id=$2 AND version=$3',[body.comment,row.id,row.version]);
   }else if(body.action==='comment'){
+   if(!canEditNotes(row.status))throw new AdminError('Este álbum já foi aprovado.',409);
    const like=body.like===true;
-   const note=cleanText(body.body,MAX_COMMENT_LENGTH).replace(/^@(like|pin:)/,'');
-   if(!like&&!note)throw new AdminError('Escreva o comentário antes de enviar.',400);
+   const note=cleanText(body.body,MAX_COMMENT_LENGTH).replace(/^@(like|pin:|foto:)/,'');
+   if(!like&&!note)throw new AdminError('Escreva o pedido antes de enviar.',400);
    if(!Number.isInteger(body.page)||!row.pages.some(p=>p.index===body.page))throw new AdminError('Lâmina inválida.',400);
    // Pedido sobre uma foto numerada da lâmina (1 a 10): o número precisa existir nessa lâmina.
    const photos=row.pages.find(p=>p.index===body.page)?.photos?.length||0;
    const photo=Number.isInteger(body.photo)&&Number(body.photo)>=1&&Number(body.photo)<=photos?encodePhoto(body.photo):'';
    const text=like?('@like '+note).trim():(photo||encodePin(body.pin))+note;
    const count=await client.query('SELECT count(*) AS n FROM zangraf_album_comments WHERE share_id=$1',[row.id]);
-   if(count.rows[0].n>=MAX_COMMENTS)throw new AdminError('Este álbum já recebeu o máximo de comentários. Fale direto com o fotógrafo.',429);
-   await client.query('INSERT INTO zangraf_album_comments(id,share_id,version,page,author,body) VALUES($1,$2,$3,$4,$5,$6)',[randomUUID(),row.id,row.version,body.page,author,text]);
-   const next=like?row.status:statusAfterComment(row.status);
-   if(next!==row.status)await client.query('UPDATE zangraf_album_shares SET status=$2,updated_at=now() WHERE id=$1',[row.id,next]);
+   if(Number(count.rows[0].n)>=MAX_COMMENTS)throw new AdminError('Este álbum já recebeu o máximo de anotações. Fale direto com o fotógrafo.',429);
+   await client.query('INSERT INTO zangraf_album_comments(id,share_id,version,page,author,body) VALUES($1,$2,$3,$4,$5,$6)',[randomUUID(),row.id,row.version,body.page,author||'Cliente',text]);
   }else throw new AdminError('Ação inválida.',400);
   await client.query('COMMIT');
  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
- return (await publicApproval(token))!;
+ return {approval:(await publicApproval(token))!,decision};
+}
+
+/**
+ * Avisa o fotógrafo da decisão do cliente, por e-mail. Roda depois da resposta (after):
+ * uma falha no envio nunca desfaz a decisão, que continua visível no painel de aprovação.
+ */
+export async function notifyDecision({shareId,kind}:ClientDecision){
+ if(!emailConfigured()||!process.env.BETTER_AUTH_URL)return;
+ const found=await getDatabase().query<ShareRow&{email:string}>('SELECT s.*,u.email FROM zangraf_album_shares s JOIN `user` u ON u.id=s.user_id WHERE s.id=$1',[shareId]);
+ const row=found.rows[0];if(!row?.email||row.status==='uploading')return;
+ const base=new URL(process.env.BETTER_AUTH_URL).origin;
+ const approval=toPublic(row,await commentsOf(row.id));
+ const email=decisionEmail({kind,albumName:row.album_name,decidedBy:row.approved_by||'',decidedAt:row.approved_at||new Date(),totalPages:row.pages.length,groups:groupRequests(approval),
+  pageImage:(position,photos)=>`${base}/api/aprovar/${row.token}/pagina/${position}?v=${row.version}${photos?.length?`&fotos=${photos.join(',')}`:''}`,
+  editorUrl:/^[a-f0-9-]{36}$/i.test(row.project_id)?`${base}/diagramador?projeto=${row.project_id}`:`${base}/diagramador`,logoUrl:`${base}/brand/zangraf-660.png`});
+ await sendEmail({to:row.email,...email});
 }
 
 /** O fotógrafo encerra o link antes do prazo. */
