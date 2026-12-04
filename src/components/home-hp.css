@@ -107,8 +107,8 @@ html[data-theme=dark] .zg-home .zg-category-strip>a>.zg-cat-icon{background:colo
 html[data-theme=dark] .zg-home .zg-category-strip>a:hover>.zg-cat-icon{background:var(--c);color:var(--on)}
 html[data-theme=dark] .zg-home .zg-category-strip>a:hover svg{background:#fff;border-color:#fff;color:#000}
 
-/* Coleção: segunda linha do título no degradê azul-rosa, seta azul nos cartões */
-.zg-home .zg-collection h2 em{font-family:Arial,Helvetica,sans-serif;font-style:normal;font-weight:700;letter-spacing:-.055em;color:var(--hp-blue);background:var(--hp-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.05em}
+/* Coleção: segunda linha do título na fonte de antes (Georgia itálico) com o degradê azul-rosa, seta azul nos cartões */
+.zg-home .zg-collection h2 em{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;letter-spacing:-.03em;color:var(--hp-blue);background:var(--hp-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.12em}
 html[data-theme=dark] .zg-home .zg-collection h2 em{color:var(--hp-blue)}
 .zg-home .zg-collection .zg-section-heading .zg-quiet-link:hover{color:var(--hp-blue)}
 .zg-home.zg-wash .zg-product-card{background:#fff;border-color:#ececf0}
