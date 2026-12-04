@@ -23,6 +23,11 @@ html[data-theme=dark] body:has(.zg-home){background:#000}
 
 /* Cabeçalho da página inicial (claro e escuro): preto, com uma faixa fina nas cores da HP embaixo, as mesmas do rodapé */
 html body:has(.zg-home) .zg-header{background:#0a0a0b;color:#fff;border-bottom:0;box-shadow:none}
+/* Cabeçalho mais baixo na página inicial, para o topo respirar (era 88 px; logo de 112 para 96 px) */
+html body:has(.zg-home) .zg-header{min-height:68px;padding-top:6px;padding-bottom:9px}
+body:has(.zg-home) .zg-header .zg-logo img{width:96px}
+@media(max-width:760px){html body:has(.zg-home) .zg-header{min-height:62px;padding-top:5px;padding-bottom:8px}body:has(.zg-home) .zg-header .zg-logo img{width:88px}}
+@media(max-width:370px){body:has(.zg-home) .zg-header .zg-logo img{width:80px}}
 html[data-theme=dark] body:has(.zg-home.zg-wash) .zg-header{background:#0a0a0b}
 html body:has(.zg-home) .zg-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;pointer-events:none;background:linear-gradient(90deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0)}
 html body:has(.zg-home) .zg-header .zg-logo-day{display:none!important}
