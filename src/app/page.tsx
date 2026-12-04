@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import {ArrowDown, ArrowUpRight, BookOpen, Gift, Sparkles} from 'lucide-react';
+import {Fragment, type CSSProperties} from 'react';
+import {ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Gift, Sparkles} from 'lucide-react';
 import {connection} from 'next/server';
 import {HomeBook} from '@/components/home-book';
 import {HomeFan} from '@/components/home-fan';
@@ -9,6 +10,9 @@ import {shortProductName} from '@/lib/products';
 import {getProducts} from '@/lib/server/catalog';
 import {getSiteContent} from '@/lib/server/content';
 import '@/components/wash.css';
+
+/** Cada palavra do título sobe de dentro de uma máscara, uma depois da outra (o texto continua inteiro para leitores de tela). */
+const heroWords = (text: string, from = 0) => text.split(/\s+/).filter(Boolean).map((word, index) => <Fragment key={index}>{index > 0 && ' '}<span className="zg-w"><span style={{'--i': from + index} as CSSProperties}>{word}</span></span></Fragment>);
 
 export default async function Home() {
   await connection();
@@ -23,10 +27,10 @@ export default async function Home() {
   return <div className="zg-home zg-wash">
     <HomeBook>
       <p className="zg-hero-eyebrow zg-rise"><span className="zg-hero-dots" aria-hidden="true"><i/><i/><i/><i/><i/></span>Álbuns fotográficos</p>
-      <h1 id="hero-title" className="zg-rise">{heroLead}{heroRest && <> <em>{heroRest}</em></>}</h1>
+      <h1 id="hero-title">{heroWords(heroLead)}{heroRest && <> <em>{heroWords(heroRest, heroLead.split(/\s+/).length)}<svg className="zg-hero-mark" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12.5C48 7.5 118 15.5 197 8.5" pathLength={1}/></svg></em></>}</h1>
       <p className="zg-hero-lead zg-rise">Você monta online. Nós imprimimos e entregamos.</p>
       <div className="zg-hero-actions zg-rise">
-        <Link className="button zg-button" href="/albuns">Criar meu álbum</Link>
+        <Link className="button zg-button" href="/albuns">Criar meu álbum<ArrowRight size={18} strokeWidth={1.8} aria-hidden="true"/></Link>
         <a className="zg-hero-more" href="#colecoes">Ver a coleção<ArrowDown size={16} strokeWidth={1.8} aria-hidden="true"/></a>
       </div>
     </HomeBook>

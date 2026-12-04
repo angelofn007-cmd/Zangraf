@@ -39,6 +39,7 @@ export function HomeBook({children}: {children: ReactNode}) {
     const find = (selector: string) => stage?.querySelector<HTMLElement>(selector) ?? null;
     const book = find('.zg-book'), cover = find('.zg-leaf-cover'), page = find('.zg-leaf-page');
     const shadowLeft = find('.zg-shadow-left'), castRight = find('.zg-cast');
+    const steps = root?.querySelector<HTMLElement>('.zg-book-steps') ?? null;
     if (!root || !stage || !book || !cover || !page || !shadowLeft || !castRight) return;
     const coverShades = cover.querySelectorAll<HTMLElement>('[data-shade]');
     const pageShades = page.querySelectorAll<HTMLElement>('[data-shade]');
@@ -66,6 +67,10 @@ export function HomeBook({children}: {children: ReactNode}) {
 
     const draw = (progress: number, mx: number, my: number) => {
       const opening = part(progress, 0.03, 0.44), turning = part(progress, 0.54, 0.9);
+      // As marcas da prova fecham no álbum enquanto ele abre; a linha dos passos se preenche com a rolagem.
+      stage.style.setProperty('--open', opening.toFixed(3));
+      steps?.style.setProperty('--f1', clamp(progress / 0.24).toFixed(3));
+      steps?.style.setProperty('--f2', clamp((progress - 0.24) / 0.48).toFixed(3));
       book.classList.toggle('is-closed', opening < 0.0005);
       const open = part(progress, 0.03, 0.38);
       book.style.transform = `translateX(${(open - 1) * 25}%) rotateX(${(10 + open * 8 - my * 6).toFixed(3)}deg) rotateY(${((1 - open) * 24 + mx * 9).toFixed(3)}deg) rotateZ(${((1 - open) * -2).toFixed(3)}deg)`;
@@ -132,6 +137,12 @@ export function HomeBook({children}: {children: ReactNode}) {
     <div className="zg-book-stage">
       <div className="zg-book-copy">{children}</div>
       <div ref={scene} className="zg-book-scene zg-rise" role="img" aria-label="Álbum de casamento da Zangraf, com capa fotográfica e páginas que abrem por inteiro">
+        {/* Prova de gráfica: mesa de luz com grade, marcas de corte e de registro e a barra de cor da marca. */}
+        <div className="zg-proof" aria-hidden="true">
+          <i className="zg-proof-crop is-tl"/><i className="zg-proof-crop is-tr"/><i className="zg-proof-crop is-bl"/><i className="zg-proof-crop is-br"/>
+          <i className="zg-proof-reg is-left"/><i className="zg-proof-reg is-right"/>
+          <span className="zg-proof-bar"><i/><i/><i/><i/><i/></span>
+        </div>
         <div className="zg-book is-closed" aria-hidden="true">
           <div className="zg-shadow zg-shadow-left"/><div className="zg-shadow zg-shadow-right"/>
           <div className="zg-block">
