@@ -185,7 +185,6 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
     </div>
 
     <aside className="zg-order-summary zg-pay-summary">
-      <span className="zg-eyebrow">O PRÓXIMO CAPÍTULO</span>
       <h2>Seu pedido.</h2>
       <ul className="zg-pay-items">
         {entries.map(({item, product}, i) => {

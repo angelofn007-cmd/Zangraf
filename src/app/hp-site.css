@@ -183,7 +183,35 @@ body:not(:has(.ss,.diagrammer-page)) .zp-slider input{accent-color:var(--hp-blue
 
 /* ---------- Carrinho e pagamento ---------- */
 body:not(:has(.ss,.diagrammer-page)) .zg-empty-collection>svg{color:var(--hp-blue)}
-body:not(:has(.ss,.diagrammer-page)) .zg-cart-page:before{background:radial-gradient(ellipse at 75% 25%,rgba(26,138,232,.12),rgba(232,26,165,.05) 40%,transparent 66%)}
+/* Fundo do carrinho e do pagamento: o mesmo degradê da página inicial (do branco a um cinza que puxa para o preto) com os
+   brilhos azul, rosa e amarelo. Vai no body, para cobrir a tela inteira sem emenda; a mancha antiga do canto sai. */
+body:not(:has(.ss,.diagrammer-page)):has(.zg-cart-page){background:
+  radial-gradient(640px 520px at 8% 260px,rgba(26,138,232,.16),transparent 70%) no-repeat,
+  radial-gradient(620px 540px at 94% 480px,rgba(232,26,165,.14),transparent 70%) no-repeat,
+  radial-gradient(600px 500px at 30% 980px,rgba(245,226,26,.2),transparent 70%) no-repeat,
+  radial-gradient(560px 460px at 82% 1320px,rgba(26,138,232,.12),transparent 70%) no-repeat,
+  linear-gradient(90deg,#fff 0,#f8f8f9 22%,#e3e3e7 46%,#c3c3c9 72%,#a3a3ab 100%)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)):has(.zg-cart-page){background:
+  radial-gradient(640px 520px at 8% 260px,rgba(26,138,232,.2),transparent 70%) no-repeat,
+  radial-gradient(620px 540px at 94% 480px,rgba(232,26,165,.17),transparent 70%) no-repeat,
+  radial-gradient(600px 500px at 30% 980px,rgba(245,226,26,.12),transparent 70%) no-repeat,
+  radial-gradient(560px 460px at 82% 1320px,rgba(26,138,232,.14),transparent 70%) no-repeat,
+  linear-gradient(90deg,#000 0,#050506 24%,#101013 48%,#1c1c20 74%,#29292e 100%)}
+body:not(:has(.ss,.diagrammer-page)) .zg-cart-page:before{content:none}
+/* Sobre o degradê, os cartões ficam brancos e sólidos (pretos à noite), como os da página inicial */
+body:not(:has(.ss,.diagrammer-page)) .zg-cart-page :is(.zg-cart-item,.zg-pay-card){background:#fff;border-color:#ececf0;backdrop-filter:none}
+body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-order-summary{border-color:#ececf0}
+body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-cart-item:hover{border-color:#d6e8fa;box-shadow:0 24px 48px -18px rgba(26,138,232,.3)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-cart-page :is(.zg-cart-item,.zg-pay-card,.zg-order-summary){background:#0e0e11;border-color:#232328}
+body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-cart-head .zg-eyebrow{background:rgba(255,255,255,.85)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-cart-head .zg-eyebrow{background:#0e0e11}
+/* Avisos ("Personalize este álbum…"): rosa claro com a borda no rosa da HP; no modo noturno, um fundo escuro com letra clara */
+body:not(:has(.ss,.diagrammer-page)) .zg-config-error{background:#fdeef6;color:#9c1468;border-left-color:var(--hp-pink)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-config-error{background:rgba(232,26,165,.12);color:#ffb3df;border-left-color:var(--hp-pink)}
+/* "Personalizar no diagramador": preto com sublinhado neutro, azul ao passar o mouse */
+body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-cart-diagram{color:var(--ink);border-bottom-color:#b9b9c1}
+body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-cart-diagram:hover{color:var(--hp-blue);border-bottom-color:var(--hp-blue)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-cart-diagram:hover{color:#5fb0f5;border-bottom-color:#5fb0f5}
 body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-cart-quantity button:hover:not(:disabled){background:var(--hp-blue);color:#fff}
 body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary,.zg-pay-done){background:#fff}
 html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary,.zg-pay-done){background:var(--zg-surface)}
