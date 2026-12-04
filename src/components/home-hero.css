@@ -28,7 +28,8 @@
 @keyframes zg-press-head{0%{transform:translateX(-100%);opacity:0}6%{opacity:1}90%{opacity:1}100%{transform:translateX(0);opacity:0}}
 /* O ponto final de cada frase é uma gota de tinta que cai no lugar */
 .zg-press-drop{display:inline-block;font-weight:inherit;transform-origin:50% 90%;animation:zg-press-drop .6s cubic-bezier(.34,1.7,.6,1) both;animation-delay:calc(.95s + var(--l) * .85s)}
-.zg-press-drop.is-0{color:var(--hp-blue)}.zg-press-drop.is-1{color:var(--hp-pink)}.zg-press-drop.is-2{color:var(--hp-yellow)}
+/* Pontos na mesma cor do título (preto; branco no tema escuro) */
+.zg-press-drop{color:var(--hp-ink)}
 @keyframes zg-press-drop{from{opacity:0;transform:translateY(-.6em) scale(.4)}}
 
 .zg-press-lead{margin:clamp(20px,3.2vh,30px) auto 0;max-width:42ch;font-size:clamp(15px,1.15vw,18px);line-height:1.5;color:var(--hp-soft);text-wrap:balance}
@@ -48,21 +49,32 @@
 .zg-press-brand{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.01em;color:#c3c4ca}
 .zg-press-brand img{width:26px;height:26px;border-radius:50%}
 .zg-press-slot{position:absolute;left:24%;right:24%;bottom:13px;height:6px;border-radius:6px;background:#000;box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.08);overflow:hidden}
-.zg-press-scan{position:absolute;top:0;bottom:0;left:0;width:16%;border-radius:6px;background:linear-gradient(90deg,var(--hp-blue),var(--hp-pink),var(--hp-yellow));box-shadow:0 0 12px rgba(232,26,165,.8);opacity:0;animation:zg-press-scan .75s ease-in-out .75s 4 alternate both,zg-press-life 3s linear .75s both}
-@keyframes zg-press-scan{0%{transform:translateX(0)}100%{transform:translateX(525%)}}
-@keyframes zg-press-life{0%{opacity:0}3%{opacity:1}95%{opacity:1}100%{opacity:0}}
+.zg-press-scan{position:absolute;top:0;bottom:0;left:0;width:16%;border-radius:6px;background:linear-gradient(90deg,var(--hp-blue),var(--hp-pink),var(--hp-yellow));box-shadow:0 0 12px rgba(232,26,165,.8);opacity:0;animation:zg-press-scan 18s ease-in-out .75s infinite both}
+/* Mesmo ciclo de 18 s das fotos: a luz corre de um lado ao outro enquanto as três saem e depois se apaga */
+@keyframes zg-press-scan{0%{opacity:0;transform:translateX(0)}1.5%{opacity:1}8%{transform:translateX(525%)}16%{transform:translateX(0)}24%{transform:translateX(525%)}30%{opacity:1}32%{opacity:0;transform:translateX(0)}100%{opacity:0;transform:translateX(0)}}
 .zg-press-leds{display:inline-flex;gap:9px}
-.zg-press-leds i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:zg-press-led .75s ease-in-out 4 alternate;animation-delay:.75s}
-.zg-press-leds i:nth-child(1){--c:var(--hp-blue)}.zg-press-leds i:nth-child(2){--c:var(--hp-pink);animation-delay:1s}.zg-press-leds i:nth-child(3){--c:var(--hp-yellow);animation-delay:1.25s}
-@keyframes zg-press-led{to{opacity:.3}}
+.zg-press-leds i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:zg-press-led 1.8s ease-in-out .75s infinite alternate}
+.zg-press-leds i:nth-child(1){--c:var(--hp-blue)}.zg-press-leds i:nth-child(2){--c:var(--hp-pink);animation-delay:1.35s}.zg-press-leds i:nth-child(3){--c:var(--hp-yellow);animation-delay:1.95s}
+@keyframes zg-press-led{to{opacity:.35}}
 
 /* Bandeja: as fotos saem da fenda (o corte de cima esconde o que ainda está dentro da impressora) */
 .zg-press-tray{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-start;margin-top:-16px;padding-top:16px;clip-path:inset(0 -100vw -100vh -100vw)}
-.zg-press-print{--w:calc(var(--s) * .8);position:relative;width:var(--w);flex-shrink:0;animation:zg-press-feed 1.7s var(--hp-feed) both}
-.zg-press-print.is-1{--w:var(--s);z-index:2;--rest:translateY(14px) rotate(-1.5deg);--fix:1.5deg;animation-delay:.75s}
-.zg-press-print.is-0{margin-right:calc(var(--s) * -.1);--rest:translateY(46px) rotate(-7deg);--fix:7deg;animation-delay:1.55s}
-.zg-press-print.is-2{margin-left:calc(var(--s) * -.1);--rest:translateY(52px) rotate(6deg);--fix:-6deg;animation-delay:2.3s}
-@keyframes zg-press-feed{0%{transform:translateY(-104%);opacity:0}2%{opacity:1}62%{transform:translateY(0)}100%{transform:var(--rest);opacity:1}}
+/* A impressora não para: num ciclo de 18 s cada foto sai devagar pela fenda (2,7 s), assenta inclinada, fica à mostra
+   uns 11 s flutuando de leve, some aos poucos e volta a ser impressa. As três saem em sequência (centro, esquerda, direita). */
+.zg-press-print{--w:calc(var(--s) * .8);position:relative;width:var(--w);flex-shrink:0;animation:zg-press-cycle 18s linear infinite both,zg-press-float 4.6s ease-in-out infinite alternate both}
+.zg-press-print.is-1{--w:var(--s);z-index:2;--rest:translateY(14px) rotate(-1.5deg);--fix:1.5deg;animation-delay:.75s,-1s}
+.zg-press-print.is-0{margin-right:calc(var(--s) * -.1);--rest:translateY(46px) rotate(-7deg);--fix:7deg;animation-delay:2.1s,-2.6s;animation-duration:18s,5.2s}
+.zg-press-print.is-2{margin-left:calc(var(--s) * -.1);--rest:translateY(52px) rotate(6deg);--fix:-6deg;animation-delay:3.45s,-.2s;animation-duration:18s,4.9s}
+@keyframes zg-press-cycle{
+  0%{transform:translateY(-104%);opacity:0;animation-timing-function:cubic-bezier(.45,0,.3,1)}
+  1%{opacity:1}
+  15%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}
+  22%{transform:var(--rest)}
+  84%{transform:var(--rest);opacity:1}
+  90%{transform:var(--rest);opacity:0}
+  100%{transform:translateY(-104%);opacity:0}
+}
+@keyframes zg-press-float{from{translate:0 0}to{translate:0 -6px}}
 .zg-press-paper{position:relative;display:block;padding:5.5% 5.5% 17%;border-radius:4px;background:#fff;box-shadow:0 34px 50px -30px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.08);transition:transform .55s var(--hp-ease),box-shadow .4s}
 .zg-press-paper img{display:block;width:100%;height:auto;aspect-ratio:1;max-width:none;object-fit:cover;border-radius:1px}
 /* Barra de cor no rodapé da foto do meio, como numa prova de impressão */
@@ -124,6 +136,7 @@ html[data-theme=dark] .zg-press-machine{background:linear-gradient(180deg,#34353
 @media(prefers-reduced-motion:reduce){
   .zg-press :is(.zg-press-in,.zg-press-ink,.zg-press-head,.zg-press-drop,.zg-press-scan,.zg-press-leds i){animation:none}
   .zg-press-head,.zg-press-scan{display:none}
-  .zg-press-print{animation:none;transform:var(--rest)}
+  .zg-press-print{animation:none;transform:var(--rest);translate:none}
+  .zg-press-leds i{opacity:1}
   .zg-press-paper,.zg-press-finder,.zg-press-cta,.zg-press-more{transition:none}
 }

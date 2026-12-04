@@ -38,7 +38,7 @@ body:has(.zg-home) .zg-header .zg-theme-toggle:hover{background:rgba(255,255,255
 body:has(.zg-home) .cart-count{background:var(--hp-pink);color:#fff}
 @media(max-width:760px){html body:has(.zg-home) .zg-header .zg-navigation{background:#0a0a0b;border-bottom:1px solid #222226;box-shadow:0 14px 24px rgba(0,0,0,.35)}}
 
-/* Diagramador (cabeçalho) e "Criar meu álbum" (rodapé): botão branco com um anel de luz azul, rosa e amarelo que gira
+/* Diagramador (cabeçalho) e "Criar meu álbum" (topo, em preto, e rodapé): botão branco com um anel de luz azul, rosa e amarelo que gira
    devagar e um brilho que respira em volta. Ao passar o mouse (ou focar pelo teclado), o anel gira mais rápido e o brilho
    cresce, sem trocar a cor do botão. --zg-k vai de 0 a 1 com transição, então a aceleração entra e sai sem salto.
    O brilho fica atrás do botão (z-index -1), por isso o botão não pode ganhar transform nem z-index, e o rodapé isola a
@@ -50,32 +50,35 @@ body:has(.zg-home) .cart-count{background:var(--hp-pink);color:#fff}
 @keyframes zg-studio-spin{to{--zg-spin:360deg}}
 @keyframes zg-studio-fast{to{--zg-fast:360deg}}
 @keyframes zg-studio-breathe{from{transform:scale(.94)}to{transform:scale(1.08)}}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta){position:relative;color:#0a0a0b;border:2px solid transparent;box-shadow:none;
-  background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8) border-box;
+body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta){position:relative;color:var(--zg-on,#0a0a0b);border:2px solid transparent;box-shadow:none;
+  background:linear-gradient(var(--zg-fill,#fff),var(--zg-fill,#fff)) padding-box,conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8) border-box;
   transition:--zg-k .6s cubic-bezier(.22,1,.36,1);animation:zg-studio-spin 5s linear infinite,zg-studio-fast 1.6s linear infinite}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta)::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;pointer-events:none;
+body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;pointer-events:none;
   background:conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8);
   filter:blur(10px);opacity:calc(.5 + .4 * var(--zg-k));scale:calc(1 + .12 * var(--zg-k));animation:zg-studio-breathe 2.6s ease-in-out infinite alternate}
 body:has(.zg-home) .zg-header .zg-studio-link{padding:9px 17px}
 body:has(.zg-home) .zg-foot .zg-foot-cta{padding:14px 22px}
 body:has(.zg-home) .zg-foot .zg-foot-cta::before{inset:-5px;filter:blur(14px)}
 body:has(.zg-home) .zg-foot-hero{isolation:isolate}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta) svg{transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):hover{transform:none;box-shadow:none}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):focus-visible{--zg-k:1}
+/* "Criar meu álbum" do topo: o mesmo anel, mas o botão é preto com letra branca */
+body:has(.zg-home) .zg-press .zg-press-cta{--zg-fill:#0a0a0b;--zg-on:#fff;padding:0 24px}
+body:has(.zg-home) .zg-press .zg-press-cta::before{inset:-5px;filter:blur(14px)}
+body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta) svg{transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta):hover{transform:none;box-shadow:none}
+body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta):focus-visible{--zg-k:1}
 body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):focus-visible svg:first-child{transform:rotate(20deg) scale(1.15)}
 body:has(.zg-home) .zg-foot .zg-foot-cta:focus-visible svg:last-child{transform:translate(3px,-3px)}
 @media(hover:hover){
-  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):hover{--zg-k:1}
+  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta):hover{--zg-k:1}
   body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):hover svg:first-child{transform:rotate(20deg) scale(1.15)}
   body:has(.zg-home) .zg-foot .zg-foot-cta:hover svg:last-child{transform:translate(3px,-3px)}
 }
 @media(max-width:760px){body:has(.zg-home) .zg-header .zg-studio-link{padding:0}}
-html.zg-intro-play body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta),html.zg-intro-play body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta)::before{animation-play-state:paused}
+html.zg-intro-play body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta),html.zg-intro-play body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
-  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta),body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta)::before{animation:none}
-  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta)::before{scale:none}
-  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta) svg{transition:none;transform:none!important}
+  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta),body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{animation:none}
+  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{scale:none}
+  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta) svg{transition:none;transform:none!important}
 }
 
 /* Leque: sombra neutra e seta azul */
