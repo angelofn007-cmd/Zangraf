@@ -58,7 +58,7 @@ export function SiteIntro() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="zg-intro-logo zg-logo-day" src="/brand/zangraf-660.png" alt="" decoding="async" width={220} height={119}/>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="zg-intro-logo zg-logo-night" src="/brand/zangraf-noturno-660.png" alt="" decoding="async" width={220} height={119}/>
+      <img className="zg-intro-logo zg-logo-night" src="/brand/zangraf-noite-660.png" alt="" decoding="async" width={220} height={119}/>
       <span className="zg-intro-rays"><i/><i/><i/><i/><i/></span>
       <span className="zg-intro-tagline">Histórias para guardar</span>
     </div>
