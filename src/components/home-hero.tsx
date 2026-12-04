@@ -2,11 +2,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type {CSSProperties} from 'react';
 import {ArrowDown, ArrowRight} from 'lucide-react';
-import type {Product} from '@/lib/products';
-import {HeroCount} from './hero-count';
 import './home-hero.css';
 
-const MEASURE = /(\d+(?:,\d+)?)\s*×\s*(\d+(?:,\d+)?)\s*cm/;
 /** As fotos que saem da impressora, da esquerda para a direita (a do meio é a maior). */
 const PRINTS = [
   {src: '/images/home-book/pagina-1a.webp', focus: '50% 55%'},
@@ -16,15 +13,10 @@ const PRINTS = [
 
 /**
  * Entrada da página inicial (teste com as cores da HP): o título centralizado é "impresso" linha por linha por uma
- * cabeça de impressão nas cores da HP; embaixo, uma impressora solta três fotos e, por fim, os números do catálogo.
+ * cabeça de impressão nas cores da HP; embaixo, uma impressora que fica imprimindo três fotos em ciclo lento.
  * Só transform, opacity e clip-path; tudo espera a abertura do site e fica parado com movimento reduzido.
  */
-export function HomeHero({albums, title}: {albums: Product[]; title: string}) {
-  const facts = [
-    {value: albums.length, label: 'modelos de álbum'},
-    {value: new Set(albums.map(album => album.name.match(MEASURE)?.slice(1, 3).join('x')).filter(Boolean)).size, label: 'tamanhos'},
-    {value: new Set(albums.map(album => album.category.trim().toLowerCase())).size, label: 'tipos de capa'},
-  ].filter(fact => fact.value > 1);
+export function HomeHero({title}: {title: string}) {
   // Uma linha por frase ("A vida acontece." / "O álbum fica."); o ponto final de cada uma vira uma gota de tinta colorida.
   const lines = title.split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 3);
 
@@ -64,8 +56,5 @@ export function HomeHero({albums, title}: {albums: Product[]; title: string}) {
       </div>
     </div>
 
-    {facts.length > 0 && <ul className="zg-press-facts zg-press-in" aria-label="O catálogo em números">
-      {facts.map((fact, index) => <li key={fact.label} className={'is-' + index}><strong><HeroCount value={fact.value}/></strong><span>{fact.label}</span></li>)}
-    </ul>}
   </section>;
 }

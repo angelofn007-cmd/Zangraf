@@ -20,7 +20,7 @@ export default async function Home() {
   const albums=[...preferred.map(id=>availableAlbums.find(product=>product.id===id)).filter((product):product is NonNullable<typeof product>=>!!product),...availableAlbums].filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,9);
   const featured=albums.slice(0,3), collection=albums.slice(3);
   return <div className="zg-home zg-wash">
-    <HomeHero albums={availableAlbums} title={content.heroTitle}/>
+    <HomeHero title={content.heroTitle}/>
 
     <HomeFan albums={featured.map(album => ({id: album.id, name: shortProductName(album), category: album.category, imageUrl: album.imageUrl}))}/>
 
