@@ -1,0 +1,271 @@
+/* Tema HP do site inteiro (04/12/2026), no lugar do bege e do amarelo da Zangraf, seguindo a página inicial.
+   Preto e branco como base; azul #1A8AE8, rosa #E81AA5 e amarelo #F5E21A nos destaques; a faixa de cinco cores do logo
+   em detalhes. Só cores e animações leves (transform e opacity): nenhuma página muda de estrutura.
+   O DIAGRAMADOR FICA DE FORA: a tela de início (.ss) e o estúdio (.diagrammer-page) continuam com as cores antigas,
+   por isso tudo que mexe em cores de página vem preso a body:not(:has(.ss,.diagrammer-page)).
+   O cabeçalho e o rodapé (html:root body) são do site e ficam iguais em todas as páginas. */
+
+/* ---------- Variáveis ---------- */
+:root{--hp-blue:#1a8ae8;--hp-pink:#e81aa5;--hp-yellow:#f5e21a;--hp-black:#0a0a0b;
+  --hp-stripe:linear-gradient(90deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0);
+  --hp-stripe-v:linear-gradient(180deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0)}
+body:not(:has(.ss,.diagrammer-page)){--beige:#fff;--ink:#0a0a0b;--muted:#5e5e66;--line:#e6e6ea;--yellow:#f5e21a}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)){--beige:#0a0a0b;--ink:#f5f5f7;--muted:#a3a3ab;--line:#26262b;--zg-surface:#111114;--zg-elevated:#17171b}
+
+/* Fundo das páginas: branco com dois brilhos suaves (azul e rosa) no alto; no modo noturno, preto */
+body:not(:has(.ss,.diagrammer-page)){background:radial-gradient(720px 520px at 4% 0,rgba(26,138,232,.08),transparent 70%) no-repeat,radial-gradient(680px 520px at 98% 6%,rgba(232,26,165,.06),transparent 70%) no-repeat,#fff}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)){background:radial-gradient(720px 520px at 4% 0,rgba(26,138,232,.12),transparent 70%) no-repeat,radial-gradient(680px 520px at 98% 6%,rgba(232,26,165,.09),transparent 70%) no-repeat,#000}
+
+/* ---------- Cabeçalho (todas as páginas) ---------- */
+/* Modo dia: barra branca, logo normal, texto e ícones pretos. Modo noturno: barra preta, logo noturno, texto e ícones brancos.
+   80 px de altura (logo de 106 px), com a faixa fina nas cores da HP embaixo. */
+html:root body .zg-header{background:#fff;color:#0a0a0b;border-bottom:0;box-shadow:none;min-height:80px;padding-top:8px;padding-bottom:11px}
+html:root body .zg-header .zg-logo img{width:106px}
+@media(max-width:760px){html:root body .zg-header{min-height:72px;padding-top:7px;padding-bottom:10px}html:root body .zg-header .zg-logo img{width:98px}}
+@media(max-width:370px){html:root body .zg-header .zg-logo img{width:88px}}
+html[data-theme=dark]:root body .zg-header{background:#0a0a0b;color:#fff}
+html:root body .zg-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;pointer-events:none;background:var(--hp-stripe)}
+html:root body .zg-header .zg-navigation a::after{background:linear-gradient(90deg,var(--hp-blue),var(--hp-pink),var(--hp-yellow))}
+html:root body .zg-header :is(.zg-theme-toggle,.zg-menu-toggle,.zg-account-link,.zg-admin-link,.cart-link){color:#0a0a0b}
+html:root body .zg-header .zg-theme-toggle:hover{background:rgba(0,0,0,.06)}
+html[data-theme=dark]:root body .zg-header :is(.zg-theme-toggle,.zg-menu-toggle,.zg-account-link,.zg-admin-link,.cart-link){color:#fff}
+html[data-theme=dark]:root body .zg-header .zg-theme-toggle:hover{background:rgba(255,255,255,.12)}
+html:root body .cart-count{background:var(--hp-pink);color:#fff}
+html[data-theme=dark]:root body .cart-count{background:var(--hp-pink);color:#fff}
+/* Ícones do cabeçalho: um pulinho ao passar o mouse */
+html:root body .zg-header :is(.zg-account-link,.zg-admin-link,.cart-link) svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+@media(hover:hover){html:root body .zg-header :is(.zg-account-link,.zg-admin-link,.cart-link):hover svg{transform:translateY(-2px) scale(1.08)}}
+@media(max-width:760px){html:root body .zg-header .zg-navigation{background:#fff;border-bottom:1px solid #ececf0;box-shadow:0 14px 24px rgba(0,0,0,.08)}html[data-theme=dark]:root body .zg-header .zg-navigation{background:#0a0a0b;border-bottom-color:#222226;box-shadow:0 14px 24px rgba(0,0,0,.35)}}
+/* Pular para o conteúdo: preto com letra branca */
+html:root body .skip-link{background:#0a0a0b;color:#fff}
+
+/* ---------- Botões com anel de luz ----------
+   Diagramador (cabeçalho), "Criar meu álbum" (rodapé e topo da página inicial): um anel azul, rosa e amarelo que gira
+   devagar e um brilho que respira em volta. Ao passar o mouse (ou focar pelo teclado), o anel gira mais rápido e o brilho
+   cresce, sem trocar a cor do botão. --zg-k vai de 0 a 1 com transição, então a aceleração entra e sai sem salto.
+   O brilho fica atrás do botão (z-index -1), por isso o botão não pode ganhar transform nem z-index, e o rodapé isola a
+   área dele para o brilho não cair atrás do fundo preto. Para durante a abertura do site e fica parado (com as cores)
+   para quem pede menos movimento. */
+@property --zg-spin{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --zg-fast{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --zg-k{syntax:'<number>';inherits:true;initial-value:0}
+@keyframes zg-studio-spin{to{--zg-spin:360deg}}
+@keyframes zg-studio-fast{to{--zg-fast:360deg}}
+@keyframes zg-studio-breathe{from{transform:scale(.94)}to{transform:scale(1.08)}}
+html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta){position:relative;color:var(--zg-on,#0a0a0b);border:2px solid transparent;box-shadow:none;
+  background:linear-gradient(var(--zg-fill,#fff),var(--zg-fill,#fff)) padding-box,conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8) border-box;
+  transition:--zg-k .6s cubic-bezier(.22,1,.36,1);animation:zg-studio-spin 5s linear infinite,zg-studio-fast 1.6s linear infinite}
+html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8);
+  filter:blur(10px);opacity:calc(.5 + .4 * var(--zg-k));scale:calc(1 + .12 * var(--zg-k));animation:zg-studio-breathe 2.6s ease-in-out infinite alternate}
+/* Diagramador: preto na barra branca (modo dia) e branco na barra preta (modo noturno) */
+html:root body .zg-header .zg-studio-link{padding:9px 17px;--zg-fill:#0a0a0b;--zg-on:#fff}
+html[data-theme=dark]:root body .zg-header .zg-studio-link{--zg-fill:#fff;--zg-on:#0a0a0b}
+html:root body .zg-header .zg-studio-link[aria-current=page]{box-shadow:none}
+html:root body .zg-foot .zg-foot-cta{padding:14px 22px}
+html:root body .zg-foot .zg-foot-cta::before{inset:-5px;filter:blur(14px)}
+html:root body .zg-foot-hero{isolation:isolate}
+/* "Criar meu álbum" do topo da página inicial: o mesmo anel, com o botão preto e a letra branca */
+html:root body .zg-press .zg-press-cta{--zg-fill:#0a0a0b;--zg-on:#fff;padding:0 24px}
+html:root body .zg-press .zg-press-cta::before{inset:-5px;filter:blur(14px)}
+html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta) svg{transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta):hover{transform:none;box-shadow:none}
+html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta):focus-visible{--zg-k:1}
+html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):focus-visible svg:first-child{transform:rotate(20deg) scale(1.15)}
+html:root body .zg-foot .zg-foot-cta:focus-visible svg:last-child{transform:translate(3px,-3px)}
+@media(hover:hover){
+  html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta):hover{--zg-k:1}
+  html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):hover svg:first-child{transform:rotate(20deg) scale(1.15)}
+  html:root body .zg-foot .zg-foot-cta:hover svg:last-child{transform:translate(3px,-3px)}
+}
+@media(max-width:760px){html:root body .zg-header .zg-studio-link{padding:0}}
+html.zg-intro-play body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta),html.zg-intro-play body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta),html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{animation:none}
+  html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{scale:none}
+  html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta) svg{transition:none;transform:none!important}
+}
+
+/* ---------- Rodapé (todas as páginas): preto, com azul, rosa e amarelo ---------- */
+html:root body .zg-foot{background:#000}
+html:root body .zg-foot::before{background:radial-gradient(circle,rgba(26,138,232,.22) 0%,rgba(232,26,165,.1) 40%,transparent 66%)}
+/* "folhear e guardar.": branco, na mesma fonte, com a faixa nas cores da HP atrás, no pé das letras */
+html:root body .zg-foot-tagline em{color:#fff;-webkit-text-fill-color:currentColor;padding:0 .02em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:var(--hp-stripe) no-repeat 0 80%/100% max(3px,.07em)}
+html:root body .zg-foot-columns>:nth-child(1) h2{color:var(--hp-blue)}
+html:root body .zg-foot-columns>:nth-child(2) h2{color:var(--hp-pink)}
+html:root body .zg-foot-columns>:nth-child(3) h2{color:var(--hp-yellow)}
+html:root body .zg-foot-columns a:hover{color:#fff}
+
+/* ---------- Títulos: a palavra em destaque fica na cor do texto, com a faixa da HP no pé das letras ----------
+   Como "próximo álbum." na página inicial. A faixa se desenha da esquerda para a direita quando a página abre. */
+@keyframes hp-ink{from{background-size:0 max(3px,.07em)}}
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-shop-top h1,.zg-catalog-intro h1,.zg-cart-head h1,.auth-panel h1,.ap h1,.ap h2) em{color:var(--ink);-webkit-text-fill-color:currentColor;padding:0 .04em 0 .02em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:var(--hp-stripe) no-repeat 0 80%/100% max(3px,.07em);animation:hp-ink .9s cubic-bezier(.22,1,.36,1) .35s backwards}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.zg-shop-top h1,.zg-catalog-intro h1,.zg-cart-head h1,.auth-panel h1,.ap h1,.ap h2) em{color:var(--ink)}
+/* Subtítulo do produto (tamanho e acabamento): cinza neutro */
+body:not(:has(.ss,.diagrammer-page)) .zp-head h1 em{color:var(--muted)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zp-head h1 em{color:var(--muted)}
+/* Pontinho dos rótulos (eyebrow): azul, com um halo leve */
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-catalog-intro .zg-eyebrow:before,.zg-cart-head .zg-eyebrow>i){background:var(--hp-blue);box-shadow:0 0 0 4px rgba(26,138,232,.16)}
+body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-order-summary .zg-eyebrow{color:var(--hp-blue)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-order-summary .zg-eyebrow{color:#5fb0f5}
+/* Linha à esquerda dos textos de abertura: a faixa da HP na vertical */
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-catalog-intro p,.zg-cart-head p){border-image:var(--hp-stripe-v) 1}
+
+/* ---------- Botões principais: pretos com letra branca (brancos com letra preta no modo noturno) ----------
+   Ao passar o mouse, um brilho azul e rosa por baixo. A forma de cada botão continua a mesma. */
+body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button){background:#0a0a0b;color:#fff;border-color:transparent;box-shadow:0 10px 24px -14px rgba(10,10,20,.55)}
+body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button):hover{background:#0a0a0b;color:#fff}
+body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button):is(:hover,:focus-visible):not(:disabled){background:#0a0a0b;color:#fff;box-shadow:-8px 12px 26px -12px rgba(26,138,232,.75),8px 12px 26px -12px rgba(232,26,165,.6)}
+body:not(:has(.ss,.diagrammer-page)) .ca-button:active{box-shadow:0 4px 12px -6px rgba(10,10,20,.5)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button){background:#fff;color:#0a0a0b;box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button):hover{background:#fff;color:#0a0a0b}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button):is(:hover,:focus-visible):not(:disabled){background:#fff;color:#0a0a0b;box-shadow:-8px 12px 28px -12px rgba(26,138,232,.85),8px 12px 28px -12px rgba(232,26,165,.7)}
+/* Botões que já tinham uma sombra amarela própria */
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary .zg-button,.zg-pay-actions .zg-button,.auth-submit){box-shadow:0 12px 28px -14px rgba(10,10,20,.6)}
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary .zg-button,.zg-pay-actions .zg-button,.auth-submit):hover:not(:disabled){box-shadow:-10px 16px 30px -14px rgba(26,138,232,.8),10px 16px 30px -14px rgba(232,26,165,.65)}
+body:not(:has(.ss,.diagrammer-page)) .zg-pay-actions .zg-button:is(:disabled,[aria-disabled=true]){box-shadow:none}
+/* O reflexo que passa pelo botão fica mais discreto sobre o preto */
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary .zg-button,.auth-submit)::after{opacity:.35}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary .zg-button,.auth-submit)::after{opacity:.9;background:linear-gradient(100deg,transparent,rgba(26,138,232,.22),transparent)}
+body:not(:has(.ss,.diagrammer-page)) .zg-button-dark.button{background:#0a0a0b;color:#fff}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-button-dark.button{background:#fff;color:#0a0a0b}
+/* Ícones dentro dos botões: a seta anda um pouco ao passar o mouse */
+body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button) svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+@media(hover:hover){body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button):hover:not(:disabled) svg:last-child{transform:translateX(3px)}}
+/* Link discreto: sublinhado neutro, azul ao passar o mouse */
+body:not(:has(.ss,.diagrammer-page)) .zg-quiet-link{border-bottom-color:#b9b9c1}
+body:not(:has(.ss,.diagrammer-page)) .zg-quiet-link:hover{color:var(--hp-blue);border-bottom-color:var(--hp-blue)}
+
+/* ---------- Loja: categorias, filtros e cartões ---------- */
+/* Degradê e brilhos das páginas de categoria: em wash.css (o mesmo da página inicial) */
+body:not(:has(.ss,.diagrammer-page)) .zg-catalog:before{background:radial-gradient(ellipse at 70% 30%,rgba(26,138,232,.12),transparent 65%)}
+body:not(:has(.ss,.diagrammer-page)) .zg-catalog-nav a{background:rgba(255,255,255,.7);border-color:#e2e2e6}
+body:not(:has(.ss,.diagrammer-page)) .zg-catalog-nav a:not([aria-current=page]):hover{background:#fff;border-color:var(--hp-blue);box-shadow:0 10px 22px -12px rgba(26,138,232,.5)}
+body:not(:has(.ss,.diagrammer-page)) .zg-catalog-nav a[aria-current=page]{background:#0a0a0b;color:#fff;border-color:#0a0a0b;box-shadow:-6px 10px 22px -12px rgba(26,138,232,.6),6px 10px 22px -12px rgba(232,26,165,.5)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-catalog-nav a{background:rgba(255,255,255,.04);border-color:#2a2a30;color:var(--ink)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-catalog-nav a:not([aria-current=page]):hover{background:#141418;border-color:#5fb0f5}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-catalog-nav a[aria-current=page]{background:#fff;color:#0a0a0b;border-color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .zg-filters button.selected{background:#0a0a0b;border-color:#0a0a0b;color:#fff}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-filters button.selected{background:#fff;border-color:#fff;color:#0a0a0b}
+/* Tipo escolhido: a faixa da HP no lugar do traço amarelo */
+body:not(:has(.ss,.diagrammer-page)) .zg-shop-types button::after{background:var(--hp-stripe)}
+/* Fotos do leque e campos de busca e ordem: brancos, sombra neutra, foco azul */
+body:not(:has(.ss,.diagrammer-page)) .zg-shop-fan>div{border-color:#fff;background:#fff;box-shadow:0 18px 44px -10px rgba(10,10,20,.2)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-shop-fan>div{border-color:#111114;background:#111114;box-shadow:0 22px 44px -14px rgba(0,0,0,.8)}
+body:not(:has(.ss,.diagrammer-page)) .zg-shop-tools :is(select,.zg-search){border-color:#e2e2e6;background-color:#fff}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-shop-tools :is(select,.zg-search){border-color:#2a2a30;background-color:#111114}
+body:not(:has(.ss,.diagrammer-page)) .zg-shop-tools :is(select,.zg-search):hover{border-color:#c9c9d0}
+body:not(:has(.ss,.diagrammer-page)) .zg-shop-tools :is(select:focus-visible,.zg-search:focus-within){border-color:var(--hp-blue);box-shadow:0 0 0 4px rgba(26,138,232,.2)}
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-catalog-toolbar .zg-search:focus-within,.zg-catalog-toolbar .zg-filter-field select:focus){box-shadow:0 0 0 4px rgba(26,138,232,.2)}
+body:not(:has(.ss,.diagrammer-page)) .zg-catalog-toolbar .zg-size-filter>button{background:#0a0a0b;color:#fff}
+/* Cartões de produto: brancos, sobem com um brilho azul e a seta fica azul */
+body:not(:has(.ss,.diagrammer-page)) .zg-product-card{background:#fff;border-color:#ececf0}
+body:not(:has(.ss,.diagrammer-page)) .zg-product-card:hover{border-color:#d6e8fa;box-shadow:0 24px 48px -18px rgba(26,138,232,.3)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-product-card{background:#0e0e11;border-color:#232328}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-product-card:hover{border-color:#1f3a55;box-shadow:0 24px 48px -18px rgba(26,138,232,.35)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-product-arrow{background:rgba(10,10,11,.8);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-product-card:hover .zg-product-arrow,.zg-product-picture:hover .zg-product-arrow){background:var(--hp-blue);color:#fff}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.zg-product-card:hover .zg-product-arrow,.zg-product-picture:hover .zg-product-arrow){background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .zg-product-bottom a:hover{color:var(--hp-blue)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-product-bottom a:hover{color:#5fb0f5}
+
+/* ---------- Página do produto ---------- */
+body:not(:has(.ss,.diagrammer-page)) .zp{--zp-card:#fff;--zp-soft:#f3f3f5;--zp-edge:#e2e2e6;--zp-pick:#eaf4fd;--zp-pick-edge:var(--hp-blue)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zp{--zp-card:#111114;--zp-soft:#17171b;--zp-edge:#2a2a30;--zp-pick:#0f2236;--zp-pick-edge:#5fb0f5}
+body:not(:has(.ss,.diagrammer-page)) :is(.zp-photo-expand,.zp-photo-nav,.zp-dialog-close){background:rgba(255,255,255,.92);color:#0a0a0b}
+body:not(:has(.ss,.diagrammer-page)) :is(.zp-photo-open:hover .zp-photo-expand,.zp-photo-nav button:hover,.zp-dialog-close:hover){background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .zp-slider button:hover:not(:disabled){background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .zp-slider input::-webkit-slider-thumb{background:var(--hp-blue)}
+body:not(:has(.ss,.diagrammer-page)) .zp-slider input::-moz-range-thumb{background:var(--hp-blue)}
+body:not(:has(.ss,.diagrammer-page)) .zp-slider input{accent-color:var(--hp-blue)}
+
+/* ---------- Carrinho e pagamento ---------- */
+body:not(:has(.ss,.diagrammer-page)) .zg-empty-collection>svg{color:var(--hp-blue)}
+body:not(:has(.ss,.diagrammer-page)) .zg-cart-page:before{background:radial-gradient(ellipse at 75% 25%,rgba(26,138,232,.12),rgba(232,26,165,.05) 40%,transparent 66%)}
+body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-cart-quantity button:hover:not(:disabled){background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary,.zg-pay-done){background:#fff}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary,.zg-pay-done){background:var(--zg-surface)}
+body:not(:has(.ss,.diagrammer-page)) .zg-pay-steps li.is-done>span{background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-pay-card h2 svg,.zg-pay-method-icon,.zg-pay-progress svg){color:var(--hp-blue)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.zg-pay-card h2 svg,.zg-pay-method-icon,.zg-pay-progress svg){color:#5fb0f5}
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-pay-fields :is(input,textarea,select):focus){border-color:var(--hp-blue);box-shadow:0 0 0 4px rgba(26,138,232,.2)}
+body:not(:has(.ss,.diagrammer-page)) .zg-pay-method.is-active{border-color:var(--hp-blue);box-shadow:0 0 0 3px rgba(26,138,232,.2)}
+body:not(:has(.ss,.diagrammer-page)) .zg-pay-method.is-active .zg-pay-method-icon{background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .zg-pay-method.is-active .zg-pay-radio{border-color:var(--hp-blue);box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 10px var(--hp-blue)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-pay-method.is-active .zg-pay-radio{box-shadow:inset 0 0 0 4px var(--zg-surface),inset 0 0 0 10px var(--hp-blue)}
+body:not(:has(.ss,.diagrammer-page)) .zg-pay-done-icon{box-shadow:0 0 0 8px rgba(26,138,232,.18)}
+body:not(:has(.ss,.diagrammer-page)) .zg-pay-approve input{accent-color:var(--hp-blue)}
+
+/* ---------- Entrar, criar conta e recuperar senha ---------- */
+body:not(:has(.ss,.diagrammer-page)) :is(.auth-shell,.auth-panel.auth-recover){background:#fff;border-color:#ececf0;box-shadow:0 30px 70px -30px rgba(10,10,20,.28),0 0 0 1px rgba(10,10,20,.02)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.auth-shell,.auth-panel.auth-recover){background:#0e0e11;border-color:#232328;box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
+/* A frase sobre a foto ganha um brilho que passa nas cores da HP */
+body:not(:has(.ss,.diagrammer-page)) .auth-visual-copy em{background:linear-gradient(100deg,#fff 30%,#8cc8ff 42%,#ff8fd6 50%,#fff07a 58%,#fff 70%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+body:not(:has(.ss,.diagrammer-page)) .auth-visual-tag>span{background:var(--hp-pink)}
+body:not(:has(.ss,.diagrammer-page)) .auth-panel input:is(:focus,:focus-visible){border-color:var(--hp-blue);box-shadow:0 0 0 4px rgba(26,138,232,.2)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .auth-panel input:is(:focus,:focus-visible){border-color:#5fb0f5;box-shadow:0 0 0 4px rgba(26,138,232,.3)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.form-panel,.zg-catalog-tools,.zg-results-meta,.zg-size-filter) :is(input,select,textarea),html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .google-sign-in{border-color:#2f2f36}
+body:not(:has(.ss,.diagrammer-page)) .google-sign-in{color:#0a0a0b}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .google-sign-in{color:var(--ink)}
+
+/* ---------- Área do cliente ---------- */
+body:not(:has(.ss,.diagrammer-page)) .customer-area{--ca-surface:#fff}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .customer-area{--ca-surface:#111114}
+body:not(:has(.ss,.diagrammer-page)) .ca-hero h1 em{font-style:normal}
+body:not(:has(.ss,.diagrammer-page)) .ca-new-icon{background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .ca-new:hover{border-color:var(--hp-blue);background:rgba(26,138,232,.05)}
+body:not(:has(.ss,.diagrammer-page)) .ca-book-open{background:#0a0a0b;color:#fff}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .ca-book-open{background:#fff;color:#0a0a0b}
+body:not(:has(.ss,.diagrammer-page)) .ca-rename button[type=submit]{background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .cp-kind label.is-active{border-color:var(--hp-blue);background:rgba(26,138,232,.08)}
+
+/* ---------- Termos, privacidade e aviso de cookies ---------- */
+body:not(:has(.ss,.diagrammer-page)) .zg-legal a:not(.button):hover{color:var(--hp-blue)}
+body:not(:has(.ss,.diagrammer-page)) .zg-form :is(input:not([type=checkbox]),textarea,select):focus{outline:none;border-color:var(--hp-blue);box-shadow:0 0 0 4px rgba(26,138,232,.2)}
+body:not(:has(.ss,.diagrammer-page)) .zg-check input{accent-color:var(--hp-blue)}
+body:not(:has(.ss,.diagrammer-page)) .zg-consent{background:var(--hp-stripe) no-repeat 0 0/100% 3px,#fff;color:#0a0a0b;border-color:#ececf0;box-shadow:0 24px 60px -18px rgba(10,10,20,.35);animation:hp-rise .6s cubic-bezier(.22,1,.36,1) .4s backwards}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-consent{background:var(--hp-stripe) no-repeat 0 0/100% 3px,#0e0e11;color:#f5f5f7;border-color:#232328}
+body:not(:has(.ss,.diagrammer-page)) .zg-consent-actions button{transition:background .2s,color .2s,border-color .2s}
+body:not(:has(.ss,.diagrammer-page)) .zg-consent-actions button:hover{background:#0a0a0b;color:#fff;border-color:#0a0a0b}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-consent-actions button:hover{background:#fff;color:#0a0a0b;border-color:#fff}
+
+/* ---------- Página de aprovação do álbum (o cliente do fotógrafo) ---------- */
+body:not(:has(.ss,.diagrammer-page)) .ap{--bg:#fff;--paper:#fff;--ink:#0a0a0b;--muted:#5e5e66;--line:#e6e6ea;--olive:#0a0a0b;--yellow:#0a0a0b;--yellow-h:#0a0a0b}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .ap{--bg:#000;--paper:#0e0e11;--ink:#f5f5f7;--muted:#a3a3ab;--line:#26262b;--olive:#f5f5f7;--yellow:#fff;--yellow-h:#fff}
+body:not(:has(.ss,.diagrammer-page)) .ap{background:radial-gradient(720px 520px at 4% 0,rgba(26,138,232,.08),transparent 70%) no-repeat,radial-gradient(680px 520px at 98% 6%,rgba(232,26,165,.06),transparent 70%) no-repeat,var(--bg)}
+/* Ação principal: preta com letra branca (branca com letra preta à noite), com o brilho azul e rosa */
+body:not(:has(.ss,.diagrammer-page)) .ap-btn{background:var(--yellow);color:#fff}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .ap-btn{color:#0a0a0b}
+body:not(:has(.ss,.diagrammer-page)) .ap-btn:hover:not(:disabled){box-shadow:-8px 12px 26px -12px rgba(26,138,232,.75),8px 12px 26px -12px rgba(232,26,165,.6)}
+body:not(:has(.ss,.diagrammer-page)) .ap-btn:after{opacity:.35}
+body:not(:has(.ss,.diagrammer-page)) .ap-btn.dark{background:var(--hp-blue);color:#fff;box-shadow:0 8px 20px -8px rgba(26,138,232,.6)}
+body:not(:has(.ss,.diagrammer-page)) .ap-btn.dark:hover:not(:disabled){background:#1479cf}
+body:not(:has(.ss,.diagrammer-page)) :is(.ap-hint,.ap-choices button[aria-pressed=true],.ap-dialog-cover span){background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .ap-choices button[aria-pressed=true] svg{color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .ap-arrow:hover:not(:disabled){background:var(--hp-blue);border-color:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .ap-album.is-picking .ab-overlay{box-shadow:0 0 0 3px var(--hp-blue)}
+body:not(:has(.ss,.diagrammer-page)) .ap .ab-mode-knob{background:var(--hp-blue)}
+body:not(:has(.ss,.diagrammer-page)) .ap .ab-mode>button[aria-pressed=true]{color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .ap .ab-photo.is-selected{box-shadow:inset 0 0 0 4px var(--hp-blue),0 0 0 9999px #00000040}
+body:not(:has(.ss,.diagrammer-page)) .ap :is(.ab-photo.is-selected b,.ab-numbers.is-picking .ab-photo b){background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) .ap .ab-numbers.is-picking :is(.ab-photo:hover,.ab-photo:focus-visible){background:rgba(26,138,232,.15);box-shadow:inset 0 0 0 3px var(--hp-blue)}
+
+/* ---------- Abertura do site (só na página inicial, na primeira visita) ---------- */
+html.zg-intro-play body:not(:has(.ss,.diagrammer-page)) .zg-intro{background:#fff}
+html[data-theme=dark].zg-intro-play body:not(:has(.ss,.diagrammer-page)) .zg-intro{background:#000}
+body:not(:has(.ss,.diagrammer-page)) .zg-intro-tagline{color:var(--ink)}
+
+/* ---------- Animações leves de entrada ----------
+   Só opacity e translate (sem transform, para não brigar com o hover de quem já usa transform), com preenchimento
+   "backwards": depois de entrar, o elemento volta ao estado normal. O carrinho, o pagamento, o login, as categorias e a
+   área do cliente já entram com animação própria; aqui só o que faltava. */
+@keyframes hp-rise{from{opacity:0;translate:0 14px}}
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-legal>h1,.zp-head){animation:hp-rise .7s cubic-bezier(.22,1,.36,1) .05s backwards}
+
+@media(prefers-reduced-motion:reduce){
+  body:not(:has(.ss,.diagrammer-page)) :is(.zg-shop-top h1,.zg-catalog-intro h1,.zg-cart-head h1,.auth-panel h1,.ap h1,.ap h2) em{animation:none}
+  body:not(:has(.ss,.diagrammer-page)) :is(.zg-legal>h1,.zp-head,.zg-consent){animation:none}
+  body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button) svg,html:root body .zg-header :is(.zg-account-link,.zg-admin-link,.cart-link) svg{transition:none;transform:none!important}
+}

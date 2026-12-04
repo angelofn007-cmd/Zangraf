@@ -1,14 +1,24 @@
-/* Degradê branco e amarelo das páginas da loja, do cabeçalho ao rodapé.
-   É horizontal, então não há emendas entre as seções. */
-.zg-wash,body:has(.zg-wash) .zg-header{background:linear-gradient(90deg,#f4eee2 0,#fcf9f2 42%,#faefa6 100%)}
-html[data-theme=dark] .zg-wash,html[data-theme=dark] body:has(.zg-wash) .zg-header{background:linear-gradient(90deg,#221f1a 0,#191918 45%,#34311a 100%)}
-body:has(.zg-wash) .zg-header{border-bottom-color:#0000;backdrop-filter:none}
+/* Degradê das páginas da loja (página inicial e categorias), do cabeçalho ao rodapé, nas cores da HP: do branco a um cinza
+   que puxa para o preto, sem chegar nele, para o texto preto continuar legível, com brilhos suaves azul, rosa e amarelo.
+   É horizontal, então não há emendas entre as seções. O cabeçalho é o do site inteiro (src/app/hp-site.css). */
+.zg-wash{--hp-wash:linear-gradient(90deg,#fff 0,#f8f8f9 22%,#e3e3e7 46%,#c3c3c9 72%,#a3a3ab 100%);background:
+  radial-gradient(640px 520px at 8% 31%,rgba(26,138,232,.16),transparent 70%),
+  radial-gradient(620px 540px at 94% 47%,rgba(232,26,165,.14),transparent 70%),
+  radial-gradient(600px 500px at 22% 66%,rgba(245,226,26,.2),transparent 70%),
+  radial-gradient(560px 460px at 82% 84%,rgba(26,138,232,.12),transparent 70%),
+  var(--hp-wash)}
+html[data-theme=dark] .zg-wash{--hp-wash:linear-gradient(90deg,#000 0,#050506 24%,#101013 48%,#1c1c20 74%,#29292e 100%);background:
+  radial-gradient(640px 520px at 8% 31%,rgba(26,138,232,.2),transparent 70%),
+  radial-gradient(620px 540px at 94% 47%,rgba(232,26,165,.17),transparent 70%),
+  radial-gradient(600px 500px at 22% 66%,rgba(245,226,26,.12),transparent 70%),
+  radial-gradient(560px 460px at 82% 84%,rgba(26,138,232,.14),transparent 70%),
+  var(--hp-wash)}
 /* O vão antes do rodapé passa a fazer parte da página, para o degradê chegar até ele. */
 .zg-wash{padding-bottom:40px}
 body:has(.zg-wash) .zg-foot{margin-top:0}
 /* Cartão de produto: tipo em pequeno, nome e tamanho, preço e botão. */
-.zg-wash .zg-product-card{background:#fffdf8}
-html[data-theme=dark] .zg-wash .zg-product-card{background:var(--zg-surface)}
+.zg-wash .zg-product-card{background:#fff;border-color:#ececf0}
+html[data-theme=dark] .zg-wash .zg-product-card{background:#0e0e11;border-color:#232328}
 /* Descrição: só nas páginas de categoria, inteira; a página inicial fica sem. */
 .zg-home .zg-product-info>p{display:none}
 .zg-wash .zg-catalog .zg-product-card{display:flex;flex-direction:column}

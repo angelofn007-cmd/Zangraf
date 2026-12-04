@@ -1,88 +1,12 @@
-/* TESTE (04/12): página inicial com as cores da HP no lugar do amarelo da Zangraf.
-   Só vale na página inicial (tudo preso a .zg-home ou a body:has(.zg-home)). Para voltar: apagar este arquivo e o import em page.tsx.
+/* Página inicial com as cores da HP (04/12). O tema do site inteiro saiu daqui e está em src/app/hp-site.css;
+   aqui ficam só as partes da página inicial (leque, coleções e cartões).
    Ordem de uso: azul, rosa, amarelo e preto; vermelho e verde (as cores do logo) só em detalhes raros. */
 body:has(.zg-home){--hp-blue:#1a8ae8;--hp-pink:#e81aa5;--hp-yellow:#f5e21a;--hp-black:#0a0a0b;--hp-grad:linear-gradient(90deg,#1a8ae8,#e81aa5)}
 
-/* Fundo: o mesmo degradê horizontal de antes (que ia para o amarelo), agora do branco a um cinza que puxa para o preto,
-   sem chegar nele, para o texto preto continuar legível. No meio da página, brilhos suaves nas três tintas da HP. */
-body:has(.zg-home){--hp-wash:linear-gradient(90deg,#fff 0,#f8f8f9 22%,#e3e3e7 46%,#c3c3c9 72%,#a3a3ab 100%)}
-.zg-home.zg-wash{background:
-  radial-gradient(640px 520px at 8% 31%,rgba(26,138,232,.16),transparent 70%),
-  radial-gradient(620px 540px at 94% 47%,rgba(232,26,165,.14),transparent 70%),
-  radial-gradient(600px 500px at 22% 66%,rgba(245,226,26,.2),transparent 70%),
-  radial-gradient(560px 460px at 82% 84%,rgba(26,138,232,.12),transparent 70%),
-  var(--hp-wash)}
-html[data-theme=dark] body:has(.zg-home){--hp-wash:linear-gradient(90deg,#000 0,#050506 24%,#101013 48%,#1c1c20 74%,#29292e 100%)}
-html[data-theme=dark] .zg-home.zg-wash{background:
-  radial-gradient(640px 520px at 8% 31%,rgba(26,138,232,.2),transparent 70%),
-  radial-gradient(620px 540px at 94% 47%,rgba(232,26,165,.17),transparent 70%),
-  radial-gradient(600px 500px at 22% 66%,rgba(245,226,26,.12),transparent 70%),
-  radial-gradient(560px 460px at 82% 84%,rgba(26,138,232,.14),transparent 70%),
-  var(--hp-wash)}
+/* Fundo (degradê do branco ao cinza com brilhos azul, rosa e amarelo): em wash.css, o mesmo das páginas de categoria */
 html[data-theme=dark] body:has(.zg-home){background:#000}
 
-/* Cabeçalho da página inicial (claro e escuro): preto, com uma faixa fina nas cores da HP embaixo, as mesmas do rodapé */
-/* Modo dia: barra branca, logo normal, texto e ícones pretos. Modo noturno: barra preta, logo noturno, texto e ícones brancos. */
-html body:has(.zg-home) .zg-header{background:#fff;color:#0a0a0b;border-bottom:0;box-shadow:none}
-/* Cabeçalho da página inicial um pouco mais baixo que o do resto do site (80 px em vez de 88; logo de 112 para 106 px) */
-html body:has(.zg-home) .zg-header{min-height:80px;padding-top:8px;padding-bottom:11px}
-body:has(.zg-home) .zg-header .zg-logo img{width:106px}
-@media(max-width:760px){html body:has(.zg-home) .zg-header{min-height:72px;padding-top:7px;padding-bottom:10px}body:has(.zg-home) .zg-header .zg-logo img{width:98px}}
-@media(max-width:370px){body:has(.zg-home) .zg-header .zg-logo img{width:88px}}
-html[data-theme=dark] body:has(.zg-home.zg-wash) .zg-header{background:#0a0a0b;color:#fff}
-html body:has(.zg-home) .zg-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;pointer-events:none;background:linear-gradient(90deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0)}
-body:has(.zg-home) .zg-header .zg-navigation a::after{background:linear-gradient(90deg,var(--hp-blue),var(--hp-pink),var(--hp-yellow))}
-body:has(.zg-home) .zg-header :is(.zg-theme-toggle,.zg-menu-toggle){color:#0a0a0b}
-body:has(.zg-home) .zg-header .zg-theme-toggle:hover{background:rgba(0,0,0,.06)}
-html[data-theme=dark] body:has(.zg-home) .zg-header :is(.zg-theme-toggle,.zg-menu-toggle){color:#fff}
-html[data-theme=dark] body:has(.zg-home) .zg-header .zg-theme-toggle:hover{background:rgba(255,255,255,.12)}
-body:has(.zg-home) .cart-count{background:var(--hp-pink);color:#fff}
-@media(max-width:760px){html body:has(.zg-home) .zg-header .zg-navigation{background:#fff;border-bottom:1px solid #ececf0;box-shadow:0 14px 24px rgba(0,0,0,.08)}html[data-theme=dark] body:has(.zg-home) .zg-header .zg-navigation{background:#0a0a0b;border-bottom-color:#222226;box-shadow:0 14px 24px rgba(0,0,0,.35)}}
-
-/* Diagramador (cabeçalho) e "Criar meu álbum" (topo, em preto, e rodapé): botão branco com um anel de luz azul, rosa e amarelo que gira
-   devagar e um brilho que respira em volta. Ao passar o mouse (ou focar pelo teclado), o anel gira mais rápido e o brilho
-   cresce, sem trocar a cor do botão. --zg-k vai de 0 a 1 com transição, então a aceleração entra e sai sem salto.
-   O brilho fica atrás do botão (z-index -1), por isso o botão não pode ganhar transform nem z-index, e o rodapé isola a
-   área dele para o brilho não cair atrás do fundo preto. Para durante a abertura do site e fica parado (com as cores)
-   para quem pede menos movimento. */
-@property --zg-spin{syntax:'<angle>';inherits:true;initial-value:0deg}
-@property --zg-fast{syntax:'<angle>';inherits:true;initial-value:0deg}
-@property --zg-k{syntax:'<number>';inherits:true;initial-value:0}
-@keyframes zg-studio-spin{to{--zg-spin:360deg}}
-@keyframes zg-studio-fast{to{--zg-fast:360deg}}
-@keyframes zg-studio-breathe{from{transform:scale(.94)}to{transform:scale(1.08)}}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta){position:relative;color:var(--zg-on,#0a0a0b);border:2px solid transparent;box-shadow:none;
-  background:linear-gradient(var(--zg-fill,#fff),var(--zg-fill,#fff)) padding-box,conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8) border-box;
-  transition:--zg-k .6s cubic-bezier(.22,1,.36,1);animation:zg-studio-spin 5s linear infinite,zg-studio-fast 1.6s linear infinite}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;pointer-events:none;
-  background:conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8);
-  filter:blur(10px);opacity:calc(.5 + .4 * var(--zg-k));scale:calc(1 + .12 * var(--zg-k));animation:zg-studio-breathe 2.6s ease-in-out infinite alternate}
-/* Diagramador: preto na barra branca (modo dia) e branco na barra preta (modo noturno), com o mesmo anel de luz */
-body:has(.zg-home) .zg-header .zg-studio-link{padding:9px 17px;--zg-fill:#0a0a0b;--zg-on:#fff}
-html[data-theme=dark] body:has(.zg-home) .zg-header .zg-studio-link{--zg-fill:#fff;--zg-on:#0a0a0b}
-body:has(.zg-home) .zg-foot .zg-foot-cta{padding:14px 22px}
-body:has(.zg-home) .zg-foot .zg-foot-cta::before{inset:-5px;filter:blur(14px)}
-body:has(.zg-home) .zg-foot-hero{isolation:isolate}
-/* "Criar meu álbum" do topo: o mesmo anel, mas o botão é preto com letra branca */
-body:has(.zg-home) .zg-press .zg-press-cta{--zg-fill:#0a0a0b;--zg-on:#fff;padding:0 24px}
-body:has(.zg-home) .zg-press .zg-press-cta::before{inset:-5px;filter:blur(14px)}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta) svg{transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta):hover{transform:none;box-shadow:none}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta):focus-visible{--zg-k:1}
-body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):focus-visible svg:first-child{transform:rotate(20deg) scale(1.15)}
-body:has(.zg-home) .zg-foot .zg-foot-cta:focus-visible svg:last-child{transform:translate(3px,-3px)}
-@media(hover:hover){
-  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta):hover{--zg-k:1}
-  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):hover svg:first-child{transform:rotate(20deg) scale(1.15)}
-  body:has(.zg-home) .zg-foot .zg-foot-cta:hover svg:last-child{transform:translate(3px,-3px)}
-}
-@media(max-width:760px){body:has(.zg-home) .zg-header .zg-studio-link{padding:0}}
-html.zg-intro-play body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta),html.zg-intro-play body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){
-  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta),body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{animation:none}
-  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{scale:none}
-  body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta) svg{transition:none;transform:none!important}
-}
+/* Cabeçalho, rodapé e os botões com anel de luz (Diagramador e "Criar meu álbum"): em src/app/hp-site.css, que vale para o site inteiro */
 
 /* Leque: sombra neutra e seta azul */
 .zg-home .zg-fan-card{background:#fff;box-shadow:0 18px 44px -10px rgba(10,10,20,.16)}
@@ -118,14 +42,3 @@ html[data-theme=dark] .zg-home .zg-collection h2 em{color:#fff}
 .zg-home .zg-collection .zg-product-card:hover .zg-product-arrow,.zg-home .zg-product-picture:hover .zg-product-arrow{background:var(--hp-blue);color:#fff}
 .zg-home .zg-product-bottom a:hover{color:var(--hp-blue)}
 html[data-theme=dark] .zg-home.zg-wash .zg-product-card{background:#0e0e11;border-color:#232328}
-
-/* Rodapé da página inicial: preto, com azul, rosa e amarelo no lugar do amarelo claro */
-body:has(.zg-home) .zg-foot{background:#000}
-body:has(.zg-home) .zg-foot::before{background:radial-gradient(circle,rgba(26,138,232,.22) 0%,rgba(232,26,165,.1) 40%,transparent 66%)}
-/* "folhear e guardar.": branco (o rodapé é preto nos dois modos), na mesma fonte, com a faixa nas cores da HP atrás, no pé das letras */
-body:has(.zg-home) .zg-foot-tagline em{color:#fff;-webkit-text-fill-color:currentColor;padding:0 .02em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
-  background:linear-gradient(90deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0) no-repeat 0 80%/100% max(3px,.07em)}
-body:has(.zg-home) .zg-foot-columns>:nth-child(1) h2{color:var(--hp-blue)}
-body:has(.zg-home) .zg-foot-columns>:nth-child(2) h2{color:var(--hp-pink)}
-body:has(.zg-home) .zg-foot-columns>:nth-child(3) h2{color:var(--hp-yellow)}
-body:has(.zg-home) .zg-foot-columns a:hover{color:#fff}

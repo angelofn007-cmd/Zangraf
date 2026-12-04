@@ -421,3 +421,103 @@ html[data-theme=dark] .admin-workspace.ax{
 .admin-workspace.ax .ax-sax-picker li button{width:100%;text-align:left;border:0;background:none;color:var(--ax-ink);padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px}
 .admin-workspace.ax .ax-sax-picker li button:hover,.admin-workspace.ax .ax-sax-picker li button:focus-visible{background:var(--ax-bg)}
 .admin-workspace.ax .ax-sax-picker li small{display:block;color:var(--ax-muted);font-size:11px}
+
+/* =====================================================================
+   Tema HP (04/12/2026), o mesmo do site: preto e branco como base, azul #1A8AE8, rosa #E81AA5 e amarelo #F5E21A
+   nos destaques e a faixa de cinco cores do logo em detalhes. Cada seção do menu tem a sua tinta (azul, rosa, amarelo,
+   repetindo), e os cartões de resumo também. Só cores e animações leves (transform e opacity); a estrutura é a mesma.
+   ===================================================================== */
+.admin-workspace.ax{
+  --ax-blue:#1a8ae8;--ax-blue-strong:#1479cf;--ax-blue-ink:#1266b8;--ax-blue-soft:#eaf4fd;
+  --ax-pink:#e81aa5;--ax-yellow:#f5e21a;--ax-black:#0a0a0b;
+  --ax-stripe:linear-gradient(90deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0);
+  --ax-bg:#f6f6f8;--ax-surface:#fff;--ax-raised:#f6f6f8;--ax-border:#e7e7ec;--ax-ink:#0a0a0b;--ax-muted:#5e5e66;
+  --ax-shadow:0 1px 2px rgba(10,10,20,.04),0 8px 20px -10px rgba(10,10,20,.1);
+  --ax-shadow-hover:0 2px 4px rgba(10,10,20,.05),0 20px 40px -18px rgba(26,138,232,.4)}
+html[data-theme=dark] .admin-workspace.ax{
+  --ax-blue:#3d9ff0;--ax-blue-strong:#1a8ae8;--ax-blue-ink:#7cc0f7;--ax-blue-soft:#0f2236;
+  --ax-bg:#050506;--ax-surface:#0e0e11;--ax-raised:#15151a;--ax-border:#232328;--ax-ink:#f5f5f7;--ax-muted:#a3a3ab;
+  --ax-shadow:0 1px 2px rgba(0,0,0,.5);--ax-shadow-hover:0 20px 40px -18px rgba(26,138,232,.45)}
+
+/* Fundo da área de trabalho: dois brilhos suaves no alto (azul e rosa), como no resto do site */
+.admin-workspace.ax .aw-main{background:radial-gradient(640px 420px at 100% 0,rgba(232,26,165,.06),transparent 70%) no-repeat,radial-gradient(720px 460px at 0 0,rgba(26,138,232,.07),transparent 70%) no-repeat}
+html[data-theme=dark] .admin-workspace.ax .aw-main{background:radial-gradient(640px 420px at 100% 0,rgba(232,26,165,.09),transparent 70%) no-repeat,radial-gradient(720px 460px at 0 0,rgba(26,138,232,.11),transparent 70%) no-repeat}
+
+/* Marca: "ADMINISTRAÇÃO" em preto, com a faixa da HP que se desenha embaixo */
+.admin-workspace.ax .aw-brand span{color:var(--ax-ink);letter-spacing:.22em}
+.admin-workspace.ax .aw-brand::after{content:"";width:72px;height:4px;margin:-4px 0 0 0;border-radius:4px;background:var(--ax-stripe);transform-origin:left;animation:ax-stripe-in .8s cubic-bezier(.22,1,.36,1) .2s both}
+@keyframes ax-stripe-in{from{transform:scaleX(0)}}
+
+/* Menu: cada seção com a sua tinta. A ativa vira uma pílula preta (no modo noturno, grafite) com o ícone na cor da seção. */
+.admin-workspace.ax .ax-tabs>button{--tc:var(--ax-blue)}
+.admin-workspace.ax .ax-tabs>button:nth-child(3n+2){--tc:var(--ax-pink)}
+.admin-workspace.ax .ax-tabs>button:nth-child(3n){--tc:#d9c400}
+.admin-workspace.ax .aw-sidebar nav button svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1),color .2s}
+.admin-workspace.ax .aw-sidebar nav button:hover{background:var(--ax-raised);color:var(--ax-ink)}
+.admin-workspace.ax .aw-sidebar nav button:hover svg{color:var(--tc);transform:translateX(2px) scale(1.08)}
+.admin-workspace.ax .aw-sidebar nav button.active{background:var(--ax-black);color:#fff;box-shadow:0 10px 22px -12px rgba(10,10,20,.55)}
+.admin-workspace.ax .aw-sidebar nav button.active svg{color:var(--tc);animation:ax-pop .45s cubic-bezier(.34,1.56,.64,1)}
+.admin-workspace.ax .ax-tabs>button.active:nth-child(3n){--tc:var(--ax-yellow)}
+html[data-theme=dark] .admin-workspace.ax .aw-sidebar nav button.active{background:#1c1c22;color:#fff;box-shadow:inset 0 0 0 1px #2c2c33}
+html[data-theme=dark] .admin-workspace.ax .ax-tabs>button:nth-child(3n){--tc:var(--ax-yellow)}
+.admin-workspace.ax .aw-sidebar nav button small{background:var(--ax-pink);color:#fff}
+@keyframes ax-pop{from{transform:scale(.6) rotate(-12deg)}}
+
+/* Perfil: inicial em branco sobre preto, com o anel das cinco cores */
+.admin-workspace.ax .aw-avatar{position:relative;background:var(--ax-black);color:#fff}
+.admin-workspace.ax .aw-avatar::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#e8221e,#19b33a,#f5e21a,#1aa8e8,#e81aa5,#e8221e);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px))}
+html[data-theme=dark] .admin-workspace.ax .aw-avatar{background:#fff;color:#0a0a0b}
+
+/* Título da seção com a faixa da HP embaixo, que se desenha a cada troca de seção */
+.admin-workspace.ax .aw-eyebrow{color:var(--ax-blue-ink)}
+.admin-workspace.ax .aw-header h1::after{content:"";display:block;width:44px;height:4px;margin-top:10px;border-radius:4px;background:var(--ax-stripe);transform-origin:left;animation:ax-stripe-in .7s cubic-bezier(.22,1,.36,1) .1s both}
+
+/* Botões: pretos com letra branca (brancos com letra preta no modo noturno), com o brilho azul e rosa ao passar o mouse */
+.admin-workspace.ax .aw-button{background:var(--ax-black);border-color:var(--ax-black);color:#fff}
+.admin-workspace.ax .aw-button:hover:not(:disabled){background:var(--ax-black);border-color:var(--ax-black);box-shadow:-6px 10px 22px -10px rgba(26,138,232,.7),6px 10px 22px -10px rgba(232,26,165,.55)}
+html[data-theme=dark] .admin-workspace.ax .aw-button{background:#fff;border-color:#fff;color:#0a0a0b}
+html[data-theme=dark] .admin-workspace.ax .aw-button:hover:not(:disabled){background:#fff;border-color:#fff}
+.admin-workspace.ax .aw-secondary{background:var(--ax-surface);color:var(--ax-ink);border-color:var(--ax-border)}
+.admin-workspace.ax .aw-secondary:hover:not(:disabled){background:var(--ax-blue-soft);color:var(--ax-blue-ink);border-color:var(--ax-blue);box-shadow:none}
+html[data-theme=dark] .admin-workspace.ax .aw-secondary{background:var(--ax-surface);color:var(--ax-ink);border-color:var(--ax-border)}
+html[data-theme=dark] .admin-workspace.ax .aw-secondary:hover:not(:disabled){background:var(--ax-blue-soft);color:var(--ax-blue-ink);border-color:var(--ax-blue)}
+.admin-workspace.ax .aw-button svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.admin-workspace.ax .aw-button:hover:not(:disabled) svg:last-child{transform:translate(2px,-1px)}
+
+/* Cartões de resumo: cada um com a sua tinta na barra de cima, no ícone e num brilho no canto */
+.admin-workspace.ax .aw-stat{--sc:var(--ax-blue);--si:var(--ax-blue);background:radial-gradient(220px 160px at 100% 0,color-mix(in srgb,var(--sc) 11%,transparent),transparent 70%),var(--ax-surface)}
+.admin-workspace.ax .aw-stat:nth-child(4n+2){--sc:var(--ax-pink);--si:var(--ax-pink)}
+.admin-workspace.ax .aw-stat:nth-child(4n+3){--sc:var(--ax-yellow);--si:#c9b300}
+.admin-workspace.ax .aw-stat:nth-child(4n){--sc:#7a7a84;--si:var(--ax-ink)}
+.admin-workspace.ax .aw-stat::after{height:4px;background:var(--sc)}
+.admin-workspace.ax .aw-stat:nth-child(4n)::after{background:var(--ax-stripe)}
+.admin-workspace.ax .aw-stat>div svg{color:var(--si);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.admin-workspace.ax .aw-stat:hover{box-shadow:0 2px 4px rgba(10,10,20,.05),0 22px 40px -20px color-mix(in srgb,var(--sc) 70%,transparent)}
+.admin-workspace.ax .aw-stat:hover>div svg{transform:rotate(-8deg) scale(1.15)}
+html[data-theme=dark] .admin-workspace.ax .aw-stat:nth-child(4n+3){--si:var(--ax-yellow)}
+
+/* Painéis entram com uma subida curta, um depois do outro */
+.admin-workspace.ax .aw-main>:is(.aw-panel,.ax-banner){animation:ax-rise .5s cubic-bezier(.22,1,.36,1) backwards}
+.admin-workspace.ax .aw-main>:is(.aw-panel,.ax-banner):nth-of-type(2){animation-delay:.08s}
+.admin-workspace.ax .aw-main>:is(.aw-panel,.ax-banner):nth-of-type(n+3){animation-delay:.16s}
+@keyframes ax-rise{from{opacity:0;translate:0 12px}}
+
+/* Gráfico: colunas do azul ao rosa; filtros, abas internas e o aviso de produção nas cores da HP */
+.admin-workspace.ax .aw-chart-track>div{background:linear-gradient(180deg,var(--ax-blue),var(--ax-pink))}
+.admin-workspace.ax .aw-chart-legend:before{background:linear-gradient(135deg,var(--ax-blue),var(--ax-pink))}
+.admin-workspace.ax .ax-chips button.on{color:var(--ax-ink);box-shadow:0 1px 3px rgba(10,10,20,.12),inset 0 0 0 1px var(--ax-ink)}
+.admin-workspace.ax .ax-chips small{background:var(--ax-pink);color:#fff}
+.admin-workspace.ax .ax-banner{position:relative;overflow:hidden}
+.admin-workspace.ax .ax-banner::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0)}
+.admin-workspace.ax .ax-banner.error::after{background:var(--ax-err)}
+.admin-workspace.ax :is(.aw-search:focus-within){box-shadow:0 0 0 3px rgba(26,138,232,.18)}
+.admin-workspace.ax :is(.aw-form input,.aw-form select,.aw-form textarea,.ax-inline-form input,.ax-inline-form select,.ax-map-fields input,.ax-map-fields select):focus{outline-color:rgba(26,138,232,.18)}
+.admin-workspace.ax .aw-checkboxes input,.admin-workspace.ax .aw-pricing-toggle input{accent-color:var(--ax-blue)}
+.admin-workspace.ax .aw-photo-drop.is-dragging{border-color:var(--ax-blue);background:rgba(26,138,232,.06)}
+
+@media (prefers-reduced-motion:reduce){
+  .admin-workspace.ax .aw-brand::after,.admin-workspace.ax .aw-header h1::after{animation:none!important}
+  .admin-workspace.ax .aw-main>:is(.aw-panel,.ax-banner){animation:none!important}
+}
+/* Marcador da seção ativa (à esquerda): a faixa da HP na vertical */
+.admin-workspace.ax .aw-sidebar nav button.active:before{background:linear-gradient(180deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0)}

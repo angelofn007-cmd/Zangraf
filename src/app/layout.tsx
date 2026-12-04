@@ -13,6 +13,7 @@ import './globals.css';
 import './brand.css';
 import './modern.css';
 import './theme.css';
+import './hp-site.css';
 
 export const metadata: Metadata = {
   title: {default: 'Zangraf — Álbuns fotográficos personalizados', template: '%s | Zangraf'},
