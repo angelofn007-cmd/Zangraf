@@ -22,21 +22,22 @@ html[data-theme=dark] .zg-home.zg-wash{background:
 html[data-theme=dark] body:has(.zg-home){background:#000}
 
 /* Cabeçalho da página inicial (claro e escuro): preto, com uma faixa fina nas cores da HP embaixo, as mesmas do rodapé */
-html body:has(.zg-home) .zg-header{background:#0a0a0b;color:#fff;border-bottom:0;box-shadow:none}
+/* Modo dia: barra branca, logo normal, texto e ícones pretos. Modo noturno: barra preta, logo noturno, texto e ícones brancos. */
+html body:has(.zg-home) .zg-header{background:#fff;color:#0a0a0b;border-bottom:0;box-shadow:none}
 /* Cabeçalho da página inicial um pouco mais baixo que o do resto do site (80 px em vez de 88; logo de 112 para 106 px) */
 html body:has(.zg-home) .zg-header{min-height:80px;padding-top:8px;padding-bottom:11px}
 body:has(.zg-home) .zg-header .zg-logo img{width:106px}
 @media(max-width:760px){html body:has(.zg-home) .zg-header{min-height:72px;padding-top:7px;padding-bottom:10px}body:has(.zg-home) .zg-header .zg-logo img{width:98px}}
 @media(max-width:370px){body:has(.zg-home) .zg-header .zg-logo img{width:88px}}
-html[data-theme=dark] body:has(.zg-home.zg-wash) .zg-header{background:#0a0a0b}
+html[data-theme=dark] body:has(.zg-home.zg-wash) .zg-header{background:#0a0a0b;color:#fff}
 html body:has(.zg-home) .zg-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;pointer-events:none;background:linear-gradient(90deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0)}
-html body:has(.zg-home) .zg-header .zg-logo-day{display:none!important}
-html body:has(.zg-home) .zg-header .zg-logo-night{display:block!important}
 body:has(.zg-home) .zg-header .zg-navigation a::after{background:linear-gradient(90deg,var(--hp-blue),var(--hp-pink),var(--hp-yellow))}
-body:has(.zg-home) .zg-header :is(.zg-theme-toggle,.zg-menu-toggle){color:#fff}
-body:has(.zg-home) .zg-header .zg-theme-toggle:hover{background:rgba(255,255,255,.12)}
+body:has(.zg-home) .zg-header :is(.zg-theme-toggle,.zg-menu-toggle){color:#0a0a0b}
+body:has(.zg-home) .zg-header .zg-theme-toggle:hover{background:rgba(0,0,0,.06)}
+html[data-theme=dark] body:has(.zg-home) .zg-header :is(.zg-theme-toggle,.zg-menu-toggle){color:#fff}
+html[data-theme=dark] body:has(.zg-home) .zg-header .zg-theme-toggle:hover{background:rgba(255,255,255,.12)}
 body:has(.zg-home) .cart-count{background:var(--hp-pink);color:#fff}
-@media(max-width:760px){html body:has(.zg-home) .zg-header .zg-navigation{background:#0a0a0b;border-bottom:1px solid #222226;box-shadow:0 14px 24px rgba(0,0,0,.35)}}
+@media(max-width:760px){html body:has(.zg-home) .zg-header .zg-navigation{background:#fff;border-bottom:1px solid #ececf0;box-shadow:0 14px 24px rgba(0,0,0,.08)}html[data-theme=dark] body:has(.zg-home) .zg-header .zg-navigation{background:#0a0a0b;border-bottom-color:#222226;box-shadow:0 14px 24px rgba(0,0,0,.35)}}
 
 /* Diagramador (cabeçalho) e "Criar meu álbum" (topo, em preto, e rodapé): botão branco com um anel de luz azul, rosa e amarelo que gira
    devagar e um brilho que respira em volta. Ao passar o mouse (ou focar pelo teclado), o anel gira mais rápido e o brilho
@@ -56,7 +57,9 @@ body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-pres
 body:has(.zg-home) :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta)::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;pointer-events:none;
   background:conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8);
   filter:blur(10px);opacity:calc(.5 + .4 * var(--zg-k));scale:calc(1 + .12 * var(--zg-k));animation:zg-studio-breathe 2.6s ease-in-out infinite alternate}
-body:has(.zg-home) .zg-header .zg-studio-link{padding:9px 17px}
+/* Diagramador: preto na barra branca (modo dia) e branco na barra preta (modo noturno), com o mesmo anel de luz */
+body:has(.zg-home) .zg-header .zg-studio-link{padding:9px 17px;--zg-fill:#0a0a0b;--zg-on:#fff}
+html[data-theme=dark] body:has(.zg-home) .zg-header .zg-studio-link{--zg-fill:#fff;--zg-on:#0a0a0b}
 body:has(.zg-home) .zg-foot .zg-foot-cta{padding:14px 22px}
 body:has(.zg-home) .zg-foot .zg-foot-cta::before{inset:-5px;filter:blur(14px)}
 body:has(.zg-home) .zg-foot-hero{isolation:isolate}
