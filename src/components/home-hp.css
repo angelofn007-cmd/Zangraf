@@ -5,32 +5,65 @@ body:has(.zg-home){--hp-blue:#1a8ae8;--hp-pink:#e81aa5;--hp-yellow:#f5e21a;--hp-
 
 /* Fundo: o mesmo degradê horizontal de antes (que ia para o amarelo), agora do branco a um cinza que puxa para o preto,
    sem chegar nele, para o texto preto continuar legível. No meio da página, brilhos suaves nas três tintas da HP. */
-body:has(.zg-home){--hp-wash:linear-gradient(90deg,#fff 0,#fbfbfc 38%,#e2e2e6 70%,#a9a9b0 100%)}
-html body:has(.zg-home) .zg-header{background:var(--hp-wash);border-bottom:1px solid #0000}
+body:has(.zg-home){--hp-wash:linear-gradient(90deg,#fff 0,#f8f8f9 22%,#e3e3e7 46%,#c3c3c9 72%,#a3a3ab 100%)}
 .zg-home.zg-wash{background:
   radial-gradient(640px 520px at 8% 31%,rgba(26,138,232,.16),transparent 70%),
   radial-gradient(620px 540px at 94% 47%,rgba(232,26,165,.14),transparent 70%),
   radial-gradient(600px 500px at 22% 66%,rgba(245,226,26,.2),transparent 70%),
   radial-gradient(560px 460px at 82% 84%,rgba(26,138,232,.12),transparent 70%),
   var(--hp-wash)}
-html[data-theme=dark] body:has(.zg-home){--hp-wash:linear-gradient(90deg,#000 0,#060607 40%,#141417 72%,#26262b 100%)}
+html[data-theme=dark] body:has(.zg-home){--hp-wash:linear-gradient(90deg,#000 0,#050506 24%,#101013 48%,#1c1c20 74%,#29292e 100%)}
 html[data-theme=dark] .zg-home.zg-wash{background:
   radial-gradient(640px 520px at 8% 31%,rgba(26,138,232,.2),transparent 70%),
   radial-gradient(620px 540px at 94% 47%,rgba(232,26,165,.17),transparent 70%),
   radial-gradient(600px 500px at 22% 66%,rgba(245,226,26,.12),transparent 70%),
   radial-gradient(560px 460px at 82% 84%,rgba(26,138,232,.14),transparent 70%),
   var(--hp-wash)}
-html[data-theme=dark] body:has(.zg-home.zg-wash) .zg-header{background:var(--hp-wash)}
-html[data-theme=dark] body:has(.zg-home) .zg-header{border-bottom-color:#1d1d21}
 html[data-theme=dark] body:has(.zg-home){background:#000}
 
-/* Cabeçalho: diagramador em preto, que ganha o degradê azul-rosa ao passar o mouse; contador do carrinho em rosa */
-body:has(.zg-home) .zg-studio-link{background:var(--hp-black);border-color:var(--hp-black);color:#fff;box-shadow:0 8px 18px -10px rgba(0,0,0,.45);transition:background-color .3s,box-shadow .3s,transform .3s}
-body:has(.zg-home) .zg-studio-link:hover{background:var(--hp-grad);border-color:transparent;box-shadow:0 10px 22px -12px rgba(232,26,165,.7)}
+/* Cabeçalho da página inicial (claro e escuro): preto, com uma faixa fina nas cores da HP embaixo, as mesmas do rodapé */
+html body:has(.zg-home) .zg-header{background:#0a0a0b;color:#fff;border-bottom:0;box-shadow:none}
+html[data-theme=dark] body:has(.zg-home.zg-wash) .zg-header{background:#0a0a0b}
+html body:has(.zg-home) .zg-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;pointer-events:none;background:linear-gradient(90deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0)}
+html body:has(.zg-home) .zg-header .zg-logo-day{display:none!important}
+html body:has(.zg-home) .zg-header .zg-logo-night{display:block!important}
+body:has(.zg-home) .zg-header .zg-navigation a::after{background:linear-gradient(90deg,var(--hp-blue),var(--hp-pink),var(--hp-yellow))}
+body:has(.zg-home) .zg-header :is(.zg-theme-toggle,.zg-menu-toggle){color:#fff}
+body:has(.zg-home) .zg-header .zg-theme-toggle:hover{background:rgba(255,255,255,.12)}
 body:has(.zg-home) .cart-count{background:var(--hp-pink);color:#fff}
-html[data-theme=dark] body:has(.zg-home) .zg-studio-link{background:#fff;border-color:#fff;color:#000}
-html[data-theme=dark] body:has(.zg-home) .zg-studio-link:hover{background:var(--hp-grad);color:#fff}
-html[data-theme=dark] body:has(.zg-home) .cart-count{color:#fff}
+@media(max-width:760px){html body:has(.zg-home) .zg-header .zg-navigation{background:#0a0a0b;border-bottom:1px solid #222226;box-shadow:0 14px 24px rgba(0,0,0,.35)}}
+
+/* Diagramador: botão branco com um anel de luz azul, rosa e amarelo que gira devagar e um brilho que respira em volta.
+   Ao passar o mouse (ou focar pelo teclado), o anel gira mais rápido e o brilho cresce, sem trocar a cor do botão.
+   --zg-k vai de 0 a 1 com transição, então a aceleração entra e sai sem salto. Para durante a abertura do site e
+   fica parado (com as cores) para quem pede menos movimento. */
+@property --zg-spin{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --zg-fast{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --zg-k{syntax:'<number>';inherits:true;initial-value:0}
+@keyframes zg-studio-spin{to{--zg-spin:360deg}}
+@keyframes zg-studio-fast{to{--zg-fast:360deg}}
+@keyframes zg-studio-breathe{from{transform:scale(.94)}to{transform:scale(1.08)}}
+body:has(.zg-home) .zg-header .zg-studio-link{position:relative;color:#0a0a0b;border:2px solid transparent;padding:9px 17px;box-shadow:none;
+  background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8) border-box;
+  transition:--zg-k .6s cubic-bezier(.22,1,.36,1);animation:zg-studio-spin 5s linear infinite,zg-studio-fast 1.6s linear infinite}
+body:has(.zg-home) .zg-header .zg-studio-link::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8);
+  filter:blur(10px);opacity:calc(.5 + .4 * var(--zg-k));scale:calc(1 + .12 * var(--zg-k));animation:zg-studio-breathe 2.6s ease-in-out infinite alternate}
+body:has(.zg-home) .zg-header .zg-studio-link svg{transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+body:has(.zg-home) .zg-header .zg-studio-link:hover{transform:none;box-shadow:none}
+body:has(.zg-home) .zg-header .zg-studio-link:focus-visible{--zg-k:1}
+body:has(.zg-home) .zg-header .zg-studio-link:focus-visible svg{transform:rotate(20deg) scale(1.15)}
+@media(hover:hover){
+  body:has(.zg-home) .zg-header .zg-studio-link:hover{--zg-k:1}
+  body:has(.zg-home) .zg-header .zg-studio-link:hover svg{transform:rotate(20deg) scale(1.15)}
+}
+@media(max-width:760px){body:has(.zg-home) .zg-header .zg-studio-link{padding:0}}
+html.zg-intro-play body:has(.zg-home) .zg-header .zg-studio-link,html.zg-intro-play body:has(.zg-home) .zg-header .zg-studio-link::before{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  body:has(.zg-home) .zg-header .zg-studio-link,body:has(.zg-home) .zg-header .zg-studio-link::before{animation:none}
+  body:has(.zg-home) .zg-header .zg-studio-link::before{scale:none}
+  body:has(.zg-home) .zg-header .zg-studio-link svg{transition:none;transform:none!important}
+}
 
 /* Leque: sombra neutra e seta azul */
 .zg-home .zg-fan-card{background:#fff;box-shadow:0 18px 44px -10px rgba(10,10,20,.16)}
