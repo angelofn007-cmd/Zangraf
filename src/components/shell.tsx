@@ -4,7 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
-import {ArrowUpRight, Instagram, Menu, Settings, Sparkles, UserRound, X} from 'lucide-react';
+import {ArrowUpRight, Instagram, Mail, Menu, Settings, Sparkles, UserRound, X} from 'lucide-react';
+import {WhatsAppIcon} from './brand-icons';
 import type {SiteContent} from '@/lib/site-content';
 import {CartLink} from './cart-link';
 import {ThemeToggle} from './theme';
@@ -71,7 +72,7 @@ export function Footer({content}: {content: SiteContent}) {
       <div className="zg-foot-columns">
         <nav aria-label="Produtos"><h2>Explore a Zangraf</h2><Link href="/albuns">Álbuns</Link><Link href="/acessorios">Acessórios</Link><Link href="/estojos">Estojos</Link><Link href="/kits-layflat">Kits Layflat</Link></nav>
         <nav aria-label="Seu espaço de criação"><h2>Seu espaço de criação</h2><Link href="/diagramador">Diagramador</Link><Link href="/minha-conta/projetos">Meus projetos</Link><Link href="/minha-conta/pedidos">Meus pedidos</Link><Link href="/minha-conta">Minha conta</Link></nav>
-        <div><h2>Vamos conversar</h2>{content.contactEmail && <a href={'mailto:' + content.contactEmail}>{content.contactEmail}</a>}{content.whatsapp && <a href={'https://wa.me/' + content.whatsapp} target="_blank" rel="noopener noreferrer">Fale pelo WhatsApp <ArrowUpRight size={14}/></a>}{content.instagramUrl && <a href={content.instagramUrl} target="_blank" rel="noopener noreferrer"><Instagram size={15}/> Instagram</a>}{!hasContact && <p>Em breve, mais formas<br/>de falar com a Zangraf.</p>}</div>
+        <div><h2>Vamos conversar</h2>{content.contactEmail && <a href={'mailto:' + content.contactEmail}><Mail size={15} aria-hidden="true"/>{content.contactEmail}</a>}{content.whatsapp && <a href={'https://wa.me/' + content.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon/>Fale pelo WhatsApp</a>}{content.instagramUrl && <a href={content.instagramUrl} target="_blank" rel="noopener noreferrer"><Instagram size={15}/> Instagram</a>}{!hasContact && <p>Em breve, mais formas<br/>de falar com a Zangraf.</p>}</div>
         <Image className="zg-foot-hp" src="/brand/hp-logo.png" alt="Impresso em equipamentos HP" title="Impresso em equipamentos HP" width={88} height={88}/>
       </div>
       <div className="zg-foot-bottom"><span>© {new Date().getFullYear()} Zangraf · CNPJ 13.943.670/0001-93</span><span className="zg-foot-legal"><Link href="/privacidade">Privacidade</Link><Link href="/termos">Termos</Link><Link href="/trocas-e-reembolsos">Trocas e reembolsos</Link><Link href="/cookies">Cookies</Link><Link href="/direitos-autorais">Direitos autorais</Link><Link href="/licencas">Licenças</Link><CookieSettingsButton/></span></div>
