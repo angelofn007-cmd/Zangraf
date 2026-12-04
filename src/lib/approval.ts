@@ -3,7 +3,8 @@
 export type ApprovalStatus='uploading'|'waiting'|'changes'|'approved';
 /** Foto numerada numa lâmina (1 a 10, na ordem de leitura), com a posição em fração da lâmina (0–1). */
 export type PhotoBox={n:number;x:number;y:number;w:number;h:number};
-export type ApprovalPage={index:number;label:string;width:number;height:number;photos?:PhotoBox[]};
+export type ApprovalPage={index:number;label:string;width:number;height:number;photos?:PhotoBox[];
+ /** Só na capa inteira (verso + dorso + frente numa imagem): largura do dorso, em fração da largura da capa. */ spine?:number};
 export type ApprovalComment={id:string;version:number;page:number;author:string;body:string;createdAt:string};
 /** O que o cliente final vê pelo link. */
 export type PublicApproval={albumName:string;version:number;status:ApprovalStatus;approvedBy:string|null;approvedAt:string|null;expiresAt:string;pages:ApprovalPage[];comments:ApprovalComment[]};
@@ -49,7 +50,7 @@ export function validatePhotos(value:unknown):PhotoBox[]{
  return boxes.every(Boolean)?boxes as PhotoBox[]:[];
 }
 
-export function validatePages(value:unknown):{index:number;label:string;photos:PhotoBox[]}[]{
+export function validatePages(value:unknown):{index:number;label:string;photos:PhotoBox[];spine?:number}[]{
  if(!Array.isArray(value)||!value.length||value.length>MAX_APPROVAL_PAGES)throw new Error('Lista de lâminas inválida.');
  const seen=new Set<number>();
  return value.map(item=>{
@@ -57,7 +58,8 @@ export function validatePages(value:unknown):{index:number;label:string;photos:P
   if(!Number.isInteger(page.index)||Number(page.index)<-2||Number(page.index)>=MAX_APPROVAL_PAGES||seen.has(Number(page.index)))throw new Error('Lista de lâminas inválida.');
   seen.add(Number(page.index));
   const label=cleanText(page.label,40);if(!label)throw new Error('Lista de lâminas inválida.');
-  return {index:Number(page.index),label,photos:validatePhotos((item as {photos?:unknown}).photos)};
+  const spine=Number((item as {spine?:unknown}).spine);
+  return {index:Number(page.index),label,photos:validatePhotos((item as {photos?:unknown}).photos),...(page.index===-1&&spine>0&&spine<.5?{spine:Math.round(spine*1e4)/1e4}:{})};
  });
 }
 

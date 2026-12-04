@@ -27,10 +27,11 @@ html[data-theme=dark] .ap-logo{filter:invert(1) hue-rotate(180deg)}
 /* Livro */
 .ap-main{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px clamp(12px,3vw,36px) 120px}
 .ap-stage{position:relative;width:100%;max-width:1500px;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);touch-action:pan-y}
-.ap-book{position:relative;flex:0 1 auto;width:min(100%,calc((100dvh - 420px) * var(--ratio)));min-width:0;animation:ap-open .9s var(--out) both;transition:transform .35s var(--out)}
-.ap-book .ab-book{max-height:none}
-.ap-book.is-picking{transform:scale(1.015)}
-.ap-book.is-picking .ab-book{box-shadow:0 0 0 3px var(--yellow),0 3px 0 #d4d0c7,0 30px 60px #2533173a}
+.ap-album{width:100%;display:flex;justify-content:center}
+/* O livro ocupa a largura da lâmina aberta; fechado, a capa fica numa metade (como o álbum de verdade) */
+.ap-book{position:relative;flex:0 1 auto;width:min(100%,calc((100dvh - 470px) * var(--ratio)));min-width:0;padding:12px 0 18px;perspective:2400px;animation:ap-open .9s var(--out) both}
+/* Escolhendo a foto: a página em destaque, com contorno amarelo */
+.ap-album.is-picking .ab-overlay{box-shadow:0 0 0 3px var(--yellow);transition:box-shadow .3s}
 @keyframes ap-open{from{opacity:0;transform:perspective(1400px) rotateX(10deg) translateY(30px) scale(.96)}}
 .ap-arrow{flex-shrink:0;display:grid;place-items:center;width:52px;height:52px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);cursor:pointer;box-shadow:0 8px 22px #2527201a;transition:transform .35s var(--spring),background .2s,opacity .3s}
 .ap-arrow:hover:not(:disabled){transform:scale(1.08);background:var(--yellow);border-color:var(--yellow)}
@@ -40,7 +41,11 @@ html[data-theme=dark] .ap-logo{filter:invert(1) hue-rotate(180deg)}
 @keyframes ap-nudge{40%{transform:translateX(4px)}}
 @keyframes ap-nudge-back{40%{transform:translateX(-4px)}}
 .ap-arrow:disabled{opacity:0;pointer-events:none}
-.ap-label{display:flex;flex-direction:column;align-items:center;gap:4px;margin:16px 0 0;text-align:center}
+.ap-label{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px 18px;width:min(760px,100%);margin:8px 0 0;text-align:center}
+.ap-label>strong{grid-column:1;justify-self:end}
+.ap-label>.ab-mode{grid-column:2}
+.ap-label>.ap-swipe{grid-column:3;justify-self:start;text-align:left}
+.ap-swipe.is-4d{animation:none}
 .ap-label strong{font:400 19px Georgia,serif;letter-spacing:-.02em;animation:ap-tick .4s var(--spring)}
 .ap-swipe{font-size:12px;color:var(--muted);animation:ap-fade-late 6s ease both}
 @keyframes ap-fade-late{0%,8%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
@@ -116,7 +121,9 @@ html[data-theme=dark] .ap-logo{filter:invert(1) hue-rotate(180deg)}
 .ap-strip button.seen{opacity:.85}
 .ap-strip button:hover{opacity:1;transform:translateY(-3px)}
 .ap-strip button[aria-current=true]{opacity:1;transform:translateY(-3px);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink),0 8px 16px #2527202a}
-.ap-strip img{display:block;width:100%;height:auto;border-radius:5px}
+.ap-strip button{width:auto;height:52px}
+.ap-strip button>span{position:relative;display:block;height:100%;overflow:hidden;border-radius:5px}
+.ap-strip button.is-cover>span{border-radius:3px;box-shadow:2px 2px 0 #d9d4c9}
 .ap-strip b{position:absolute;top:-7px;right:-7px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;color:#fff;font-size:10.5px;box-shadow:0 0 0 2px var(--bg);animation:ap-pop .45s var(--spring)}
 .ap-strip b.change{background:var(--pink)}
 .ap-strip b.love{background:var(--love)}
@@ -160,7 +167,8 @@ html[data-theme=dark] .ap-logo{filter:invert(1) hue-rotate(180deg)}
 .ap-dialog h2 em{font-style:italic;color:#777b65}
 .ap-dialog p{margin:0;font-size:14.5px;line-height:1.55;color:var(--muted)}
 .ap-dialog-cover{position:relative;align-self:center;width:180px;margin-bottom:4px;animation:ap-float 4s ease-in-out infinite}
-.ap-dialog-cover img{display:block;width:100%;border-radius:4px;box-shadow:0 3px 0 #d4d0c7,0 16px 34px #2527202e}
+.ap-dialog-cover img,.ap-dialog-cover>i{position:relative;display:block;width:100%;overflow:hidden;border-radius:4px;box-shadow:3px 3px 0 #f3efe6,6px 5px 0 #d9d4c9,0 16px 34px #2527202e}
+.ap-dialog-cover:has(>i){width:130px}
 .ap-dialog-cover span{position:absolute;right:-14px;bottom:-14px;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--yellow);color:#252720;box-shadow:0 0 0 4px var(--paper);animation:ap-pop .6s var(--spring) .2s both}
 @keyframes ap-float{50%{transform:translateY(-6px) rotate(-1deg)}}
 .ap-summary{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;max-height:min(38dvh,320px);overflow:auto}
@@ -213,7 +221,11 @@ html[data-theme=dark] .ap-logo{filter:invert(1) hue-rotate(180deg)}
  .ap-react{width:100%}.ap-react .ap-pill{flex:1}
  .ap-choices{grid-template-columns:1fr 1fr}
  .ap-detail{flex-direction:column}.ap-detail .ap-btn{min-height:48px}
- .ap-strip button{width:68px}
+ .ap-strip button{height:42px}
+ .ap-label{grid-template-columns:1fr auto;gap:6px 12px}
+ .ap-label>strong{justify-self:start;text-align:left}
+ .ap-label>.ap-swipe{grid-column:1 / -1;justify-self:center;text-align:center}
+ .ap-spine-view,.ab-spine-view{--h:clamp(200px,52vh,420px)}
  .ap-finish{bottom:10px;gap:12px;padding:8px 8px 8px 16px}
  .ap-btn{padding:0 18px}
 }

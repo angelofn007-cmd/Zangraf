@@ -4,7 +4,8 @@
  * e o progresso e o erro continuam visíveis quando o painel abre de novo. Só fechar a página interrompe:
  * nesse caso o navegador pergunta antes.
  */
-import {projectPageIndices, type LayoutProject} from '@/lib/layout-projects';
+import {projectPageIndices, projectSpec, type LayoutProject} from '@/lib/layout-projects';
+import {coverSpineMm} from '@/lib/album-layouts';
 import {pageLabel} from '@/lib/album-check';
 import {MAX_PREVIEW_BYTES} from '@/lib/approval';
 import {photoBoxes} from '@/lib/approval-photos';
@@ -49,7 +50,7 @@ export async function uploadApproval(project: LayoutProject): Promise<boolean> {
   update(project.id, {running: true, done: 0, total: indices.length, label: 'Preparando o envio…', error: ''});
   try {
     const created = await call('/api/aprovacao', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({projectId: project.id, albumName: project.name, pages: indices.map(index => ({index, label: pageLabel(project, index), photos: photoBoxes(project, index)}))})});
+      body: JSON.stringify({projectId: project.id, albumName: project.name, pages: indices.map(index => ({index, label: pageLabel(project, index), photos: photoBoxes(project, index), ...(index === -1 ? {spine: coverSpineMm(project) / projectSpec(project, -1).widthMm} : {})}))})});
     for (const [position, index] of indices.entries()) {
       const label = pageLabel(project, index);
       update(project.id, {done: position, label});

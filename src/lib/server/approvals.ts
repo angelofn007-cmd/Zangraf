@@ -9,7 +9,7 @@ import {emailConfigured, sendEmail} from './email';
 import {decisionEmail} from '@/lib/approval-email';
 import {APPROVAL_BUDGET_BYTES, APPROVAL_USER_BUDGET_BYTES, APPROVAL_DAYS, MAX_COMMENTS, MAX_COMMENT_LENGTH, MAX_NAME_LENGTH, MAX_PREVIEW_BYTES, MAX_PREVIEW_SIDE, canEditNotes, canSubmitChanges, cleanText, countRequests, encodePin, encodePhoto, groupRequests, validatePages, type ApprovalComment, type ApprovalStatus, type PhotoBox, type OwnerApproval, type PublicApproval} from '@/lib/approval';
 
-type StoredPage={index:number;label:string;pathname:string|null;width:number;height:number;size:number;photos?:PhotoBox[]};
+type StoredPage={index:number;label:string;pathname:string|null;width:number;height:number;size:number;photos?:PhotoBox[];spine?:number};
 /** Versão que está subindo: só substitui a publicada quando todas as prévias chegam (publishApproval). */
 type PendingVersion={version:number;albumName:string;pages:StoredPage[];bytes:number};
 type ShareRow={id:string;token:string;user_id:string;project_id:string;album_name:string;version:number;pages:StoredPage[];bytes:string;status:ApprovalStatus;approved_by:string|null;approved_at:Date|null;expires_at:Date;updated_at:Date;pending:PendingVersion|null};
@@ -24,7 +24,7 @@ async function removeBlobs(paths:string[]){if(paths.length)await deleteObjects(p
 
 function toPublic(row:ShareRow,comments:ApprovalComment[]):PublicApproval{
  return {albumName:row.album_name,version:row.version,status:row.status,approvedBy:row.approved_by,approvedAt:row.approved_at?.toISOString()??null,expiresAt:row.expires_at.toISOString(),
-  pages:row.pages.map(({index,label,width,height,photos})=>({index,label,width,height,photos:photos||[]})),comments};
+  pages:row.pages.map(({index,label,width,height,photos,spine})=>({index,label,width,height,photos:photos||[],...(spine?{spine}:{})})),comments};
 }
 async function commentsOf(shareId:string):Promise<ApprovalComment[]>{
  const result=await getDatabase().query('SELECT id,version,page,author,body,created_at FROM zangraf_album_comments WHERE share_id=$1 ORDER BY created_at',[shareId]);

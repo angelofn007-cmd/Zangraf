@@ -1,8 +1,9 @@
 'use client';
 import {useCallback, useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
-import {ArrowLeftRight, Check, ChevronLeft, ChevronRight, Heart, ImageOff, LayoutGrid, MessageSquare, Move, PencilLine, RefreshCw, Send, Trash2, X, ZoomIn, ZoomOut, type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight, Check, Heart, ImageOff, LayoutGrid, MessageSquare, Move, PencilLine, RefreshCw, Send, Trash2, X, ZoomIn, ZoomOut, type LucideIcon} from 'lucide-react';
 import {MAX_COMMENT_LENGTH, MAX_NAME_LENGTH, PAGE_REQUEST_ACTIONS, REQUEST_ACTIONS, canEditNotes, countRequests, groupRequests, parseComment, type PublicApproval} from '@/lib/approval';
-import {ApprovalBook, PhotoNumbers} from './approval-book';
+import {bookPlan, cropBoxes} from '@/lib/approval-album';
+import {ApprovalAlbum, ApprovalFourD, Crop, ModeToggle, PhotoNumbers} from './approval-book';
 
 const NAME_KEY = 'zangraf-aprovacao-nome';
 const dayFormat = new Intl.DateTimeFormat('pt-BR', {day: '2-digit', month: 'short', timeZone: 'America/Sao_Paulo'});
@@ -19,8 +20,12 @@ type Mode = 'view' | 'pick' | 'form';
 /** Página que o cliente do fotógrafo abre pelo link: folheia, marca o que quer mudar e decide. */
 export function ApprovalViewer({token, initial}: {token: string; initial: PublicApproval}) {
   const [approval, setApproval] = useState(initial);
-  const [position, setPosition] = useState(0);
-  const [visited, setVisited] = useState(() => new Set([0]));
+  // Paradas do livro: capa fechada → lâminas → verso. `position` é a imagem (página) da parada atual.
+  const plan = useMemo(() => bookPlan(approval.pages), [approval.pages]);
+  const [stop, setStop] = useState(0);
+  const [request, setRequest] = useState<{to: number; key: number} | null>(null);
+  const [view, setView] = useState<'3d' | '4d'>('3d');
+  const [visited, setVisited] = useState(() => new Set([plan.stops[0]?.pos ?? 0]));
   const [mode, setMode] = useState<Mode>('view');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [name, setName] = useState('');
@@ -32,9 +37,10 @@ export function ApprovalViewer({token, initial}: {token: string; initial: Public
   const [result, setResult] = useState<null | 'approved' | 'changes'>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const detail = useRef<HTMLTextAreaElement>(null);
-  const touch = useRef<number | null>(null);
 
-  const page = approval.pages[position];
+  const here = plan.stops[stop];
+  const position = here?.pos ?? null;
+  const page = position === null ? undefined : approval.pages[position];
   const total = approval.pages.length;
   const uploading = approval.status === 'uploading';
   const editable = canEditNotes(approval.status);
@@ -44,7 +50,7 @@ export function ApprovalViewer({token, initial}: {token: string; initial: Public
   const likeOf = (index: number) => current.find(c => c.page === index && parseComment(c.body).like);
   const pageGroup = groups.find(g => g.position === position);
   const marked = new Set((pageGroup?.items || []).map(i => i.photo).filter((n): n is number => !!n));
-  const photos = page?.photos || [];
+  const photos = useMemo(() => page && here ? cropBoxes(page.photos || [], here.from, here.to) : [], [page, here]);
   const liked = page ? !!likeOf(page.index) : false;
   // Depois de enviar os ajustes, só os pedidos novos pedem um novo envio.
   const decidedAt = approval.approvedAt ? Date.parse(approval.approvedAt) : 0;
@@ -58,32 +64,32 @@ export function ApprovalViewer({token, initial}: {token: string; initial: Public
     const timer = window.setInterval(async () => {
       const response = await fetch(`/api/aprovar/${token}`, {cache: 'no-store'}).catch(() => null);
       const data = response?.ok ? await response.json().catch(() => null) : null;
-      if (data?.approval && data.approval.status !== 'uploading') { setApproval(data.approval); setPosition(0); setVisited(new Set([0])); }
+      if (data?.approval && data.approval.status !== 'uploading') { setApproval(data.approval); setStop(0); setVisited(new Set([0])); }
     }, 10_000);
     return () => window.clearInterval(timer);
   }, [uploading, token]);
 
-  const go = useCallback((next: number) => {
-    if (next < 0 || next >= total) return;
-    setPosition(next); setVisited(v => v.has(next) ? v : new Set(v).add(next));
+  // O livro terminou de virar nesta parada.
+  const arrive = useCallback((next: number) => {
+    setStop(next);
+    const pos = plan.stops[next]?.pos;
+    if (pos !== null && pos !== undefined) setVisited(v => v.has(pos) ? v : new Set(v).add(pos));
     setMode('view'); setDraft(null); setError('');
-  }, [total]);
+  }, [plan]);
+  const go = (next: number) => { if (next !== stop && plan.stops[next]) { setMode('view'); setDraft(null); setRequest({to: next, key: Date.now()}); } };
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.target as HTMLElement)?.closest('input,textarea,dialog')) return;
-      if (event.key === 'ArrowRight') go(position + 1);
-      if (event.key === 'ArrowLeft') go(position - 1);
-      if (event.key === 'Escape') { setMode('view'); setDraft(null); }
-    };
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { setMode('view'); setDraft(null); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, position]);
+  }, []);
   // Centraliza a miniatura atual rolando só a faixa (scrollIntoView rolaria a página inteira).
   useEffect(() => {
-    const thumb = document.querySelector<HTMLElement>(`[data-thumb="${position}"]`), strip = thumb?.parentElement;
+    const thumb = document.querySelector<HTMLElement>(`[data-thumb="${stop}"]`), strip = thumb?.parentElement;
     if (thumb && strip) strip.scrollTo({left: thumb.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + thumb.clientWidth / 2, behavior: 'smooth'});
-  }, [position]);
+  }, [stop]);
+  // No 4D só se olha: o que estava sendo anotado fecha.
+  useEffect(() => { if (view === '4d') { setMode('view'); setDraft(null); } }, [view]);
   useEffect(() => { const el = dialog.current; if (!el) return; if (finish && !el.open) el.showModal(); else if (!finish && el.open) el.close(); }, [finish]);
   useEffect(() => { if (draft?.action === 'Outro') detail.current?.focus(); }, [draft?.action]);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 2200); return () => window.clearTimeout(t); }, [toast]);
@@ -156,35 +162,37 @@ export function ApprovalViewer({token, initial}: {token: string; initial: Public
     <button type="button" className="ap-btn ghost" onClick={() => setResult(null)}>Ver o álbum</button>
   </section>;
 
-  const ratio = page ? (page.width || 2) / (page.height || 1) : 2;
+  const front = plan.stops.find(s => s.kind === 'front');
+  const stopLabel = (i: number) => { const s = plan.stops[i]; return !s ? '' : s.kind === 'front' ? 'Capa' : s.kind === 'back' ? 'Verso' : approval.pages[s.pos!]?.label || ''; };
+  const notes = view === '3d' && editable && !!page;
   const actions = draft?.photo ? REQUEST_ACTIONS : PAGE_REQUEST_ACTIONS;
 
   return <section className="ap" aria-label="Aprovação do álbum">
     <header className="ap-top">
       <Brand/>
       <div className="ap-title"><small>Aprovação do álbum</small><h1>{approval.albumName}</h1></div>
-      <span className="ap-counter" aria-label={`Lâmina ${position + 1} de ${total}`}><b key={position}>{position + 1}</b><i>/</i>{total}</span>
+      <span className="ap-counter" aria-label={`${stopLabel(stop)}: ${stop + 1} de ${plan.stops.length}`}><b key={stop}>{stop + 1}</b><i>/</i>{plan.stops.length}</span>
     </header>
 
     {approval.status === 'approved' && <p className="ap-ribbon ok"><Check size={16}/>Aprovado{approval.approvedBy && <> por <strong>{approval.approvedBy}</strong></>}{approval.approvedAt && <> em {dayFormat.format(new Date(approval.approvedAt))}</>}</p>}
 
     <main className="ap-main">
-      <div className="ap-stage" onTouchStart={e => { touch.current = mode === 'view' ? e.touches[0].clientX : null; }}
-        onTouchEnd={e => { if (touch.current === null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 50) go(position + (dx < 0 ? 1 : -1)); }}>
-        <button type="button" className="ap-arrow prev" aria-label="Lâmina anterior" disabled={position === 0} onClick={() => go(position - 1)}><ChevronLeft size={26}/></button>
-        <div className={'ap-book' + (mode === 'pick' ? ' is-picking' : '')} style={{'--ratio': ratio} as CSSProperties}>
-          <ApprovalBook pages={approval.pages} position={position} image={image} overlay={<>
-            <PhotoNumbers photos={mode === 'view' ? photos.filter(b => marked.has(b.n)) : photos} marked={marked} selected={draft?.photo || null}
-              picking={mode === 'pick'} onPick={pick}/>
-            {burst > 0 && liked && <span className="ap-burst" key={burst} aria-hidden="true"><Heart size={84} fill="currentColor"/>{[0, 1, 2, 3, 4].map(i => <Heart key={i} className="ap-mini" style={{'--i': i} as CSSProperties} size={18} fill="currentColor"/>)}</span>}
-          </>}/>
-        </div>
-        <button type="button" className="ap-arrow next" aria-label="Próxima lâmina" disabled={position === total - 1} onClick={() => go(position + 1)}><ChevronRight size={26}/></button>
+      {view === '3d' ? <div className={'ap-album' + (mode === 'pick' ? ' is-picking' : '')}>
+        <ApprovalAlbum plan={plan} image={image} stop={stop} onStop={arrive} request={request} locked={mode !== 'view'} labels={{prev: 'Voltar', next: 'Avançar'}} overlay={<>
+          {/* No 3D as fotos ficam numeradas: cada pedido diz qual foto, de qual lâmina. */}
+          <PhotoNumbers photos={photos} marked={marked} selected={draft?.photo || null} picking={mode === 'pick'} onPick={pick}/>
+          {burst > 0 && liked && <span className="ap-burst" key={burst} aria-hidden="true"><Heart size={84} fill="currentColor"/>{[0, 1, 2, 3, 4].map(i => <Heart key={i} className="ap-mini" style={{'--i': i} as CSSProperties} size={18} fill="currentColor"/>)}</span>}
+        </>}/>
+      </div> : <ApprovalFourD plan={plan} image={image}/>}
+
+      <div className="ap-label">
+        {view === '3d' ? <strong key={stop}>{stopLabel(stop)}</strong> : <strong key="4d">Álbum fechado</strong>}
+        {plan.stops.some(s => s.kind === 'front') && <ModeToggle mode={view} onChange={setView}/>}
+        {view === '3d' ? stop === 0 && plan.stops.length > 1 && <span className="ap-swipe">{here?.kind === 'front' ? 'Toque na capa para abrir' : 'Use as setas ou deslize para folhear'}</span>
+          : <span className="ap-swipe is-4d">Arraste para girar. Para anotar, volte ao 3D.</span>}
       </div>
 
-      <p className="ap-label"><strong key={position}>{page?.label}</strong>{position === 0 && total > 1 && <span className="ap-swipe">Use as setas ou deslize para folhear</span>}</p>
-
-      {editable && <div className="ap-dock" data-mode={mode}>
+      {notes && <div className="ap-dock" data-mode={mode}>
         {mode === 'view' && <div className="ap-react" key="view">
           <button type="button" className={'ap-pill love' + (liked ? ' on' : '')} aria-pressed={liked} disabled={sending} onClick={() => void toggleLike()}><Heart size={19} fill={liked ? 'currentColor' : 'none'}/>Amei</button>
           <button type="button" className="ap-pill change" onClick={startChange}><PencilLine size={19}/>Mudar algo</button>
@@ -214,19 +222,21 @@ export function ApprovalViewer({token, initial}: {token: string; initial: Public
       </div>}
       {error && !finish && <p className="ap-error" role="alert">{error}</p>}
 
-      {pageGroup && <ul className="ap-notes" aria-label="Ajustes desta lâmina">{pageGroup.items.map(item => { const Icon = ICONS[item.action] || MessageSquare; return <li key={item.id}>
+      {view === '3d' && pageGroup && <ul className="ap-notes" aria-label="Ajustes desta lâmina">{pageGroup.items.map(item => { const Icon = ICONS[item.action] || MessageSquare; return <li key={item.id}>
         {item.photo ? <span className="ap-num">{item.photo}</span> : <span className="ap-num whole"><LayoutGrid size={13}/></span>}
         <span className="ap-note-text"><strong><Icon size={14}/>{item.action === 'Outro' ? 'Pedido' : item.action}</strong>{item.detail && <span>{item.detail}</span>}</span>
         {editable && <button type="button" className="ap-x" aria-label="Desfazer este ajuste" disabled={sending} onClick={() => void send({action: 'remove', comment: item.id})}><X size={15}/></button>}
       </li>; })}</ul>}
 
-      <nav className="ap-strip" aria-label="Todas as lâminas">
-        {approval.pages.map((p, i) => { const g = groups.find(x => x.position === i); return <button type="button" key={p.index} data-thumb={i} aria-label={p.label} aria-current={i === position} className={visited.has(i) ? 'seen' : ''} onClick={() => go(i)}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={image(i)} alt="" loading="lazy"/>
-          {g ? <b className="change">{g.items.length}</b> : likeOf(p.index) && <b className="love"><Heart size={10} fill="currentColor"/></b>}
-        </button>; })}
-      </nav>
+      {view === '3d' && <nav className="ap-strip" aria-label="Todas as lâminas">
+        {plan.stops.map((st, i) => {
+          const g = st.pos === null ? undefined : groups.find(x => x.position === st.pos), p = st.pos === null ? undefined : approval.pages[st.pos];
+          return <button type="button" key={i} data-thumb={i} aria-label={stopLabel(i)} aria-current={i === stop} className={(st.pos !== null && visited.has(st.pos) ? 'seen' : '') + (st.kind !== 'spread' ? ' is-cover' : '')} onClick={() => go(i)}>
+            <span style={{aspectRatio: st.kind === 'spread' ? plan.spreadRatio : plan.faceRatio}}>{st.pos === null ? <i className="ab-plain"/> : <Crop src={image(st.pos)} from={st.from} to={st.to}/>}</span>
+            {g ? <b className="change">{g.items.length}</b> : p && likeOf(p.index) && <b className="love"><Heart size={10} fill="currentColor"/></b>}
+          </button>;
+        })}
+      </nav>}
     </main>
 
     {editable && <footer className="ap-finish">
@@ -244,7 +254,7 @@ export function ApprovalViewer({token, initial}: {token: string; initial: Public
         <button type="button" className="ap-x ap-dialog-x" aria-label="Fechar" onClick={() => setFinish(null)}><X size={18}/></button>
         {finish === 'approve' ? <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <div className="ap-dialog-cover"><img src={image(0)} alt=""/><span><Check size={22}/></span></div>
+          <div className="ap-dialog-cover">{front && front.pos !== null ? <i style={{aspectRatio: plan.faceRatio}}><Crop src={image(front.pos)} from={front.from} to={front.to}/></i> : <img src={image(0)} alt=""/>}<span><Check size={22}/></span></div>
           <h2>Aprovar o <em>álbum</em>?</h2>
           <p>O álbum segue para impressão exatamente como está.{visited.size < total && <> Você ainda não viu {plural(total - visited.size, 'lâmina', 'lâminas')}.</>}</p>
         </> : <>
