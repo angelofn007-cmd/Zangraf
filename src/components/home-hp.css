@@ -3,10 +3,24 @@
    Ordem de uso: azul, rosa, amarelo e preto; vermelho e verde (as cores do logo) só em detalhes raros. */
 body:has(.zg-home){--hp-blue:#1a8ae8;--hp-pink:#e81aa5;--hp-yellow:#f5e21a;--hp-black:#0a0a0b;--hp-grad:linear-gradient(90deg,#1a8ae8,#e81aa5)}
 
-/* Fundo branco, do cabeçalho ao rodapé */
-.zg-home.zg-wash,html body:has(.zg-home) .zg-header{background:#fff}
-html body:has(.zg-home) .zg-header{border-bottom:1px solid #efeff2}
-html[data-theme=dark] .zg-home.zg-wash,html[data-theme=dark] body:has(.zg-home.zg-wash) .zg-header{background:#000}
+/* Fundo: o mesmo degradê horizontal de antes (que ia para o amarelo), agora do branco a um cinza que puxa para o preto,
+   sem chegar nele, para o texto preto continuar legível. No meio da página, brilhos suaves nas três tintas da HP. */
+body:has(.zg-home){--hp-wash:linear-gradient(90deg,#fff 0,#fbfbfc 38%,#e2e2e6 70%,#a9a9b0 100%)}
+html body:has(.zg-home) .zg-header{background:var(--hp-wash);border-bottom:1px solid #0000}
+.zg-home.zg-wash{background:
+  radial-gradient(640px 520px at 8% 31%,rgba(26,138,232,.16),transparent 70%),
+  radial-gradient(620px 540px at 94% 47%,rgba(232,26,165,.14),transparent 70%),
+  radial-gradient(600px 500px at 22% 66%,rgba(245,226,26,.2),transparent 70%),
+  radial-gradient(560px 460px at 82% 84%,rgba(26,138,232,.12),transparent 70%),
+  var(--hp-wash)}
+html[data-theme=dark] body:has(.zg-home){--hp-wash:linear-gradient(90deg,#000 0,#060607 40%,#141417 72%,#26262b 100%)}
+html[data-theme=dark] .zg-home.zg-wash{background:
+  radial-gradient(640px 520px at 8% 31%,rgba(26,138,232,.2),transparent 70%),
+  radial-gradient(620px 540px at 94% 47%,rgba(232,26,165,.17),transparent 70%),
+  radial-gradient(600px 500px at 22% 66%,rgba(245,226,26,.12),transparent 70%),
+  radial-gradient(560px 460px at 82% 84%,rgba(26,138,232,.14),transparent 70%),
+  var(--hp-wash)}
+html[data-theme=dark] body:has(.zg-home.zg-wash) .zg-header{background:var(--hp-wash)}
 html[data-theme=dark] body:has(.zg-home) .zg-header{border-bottom-color:#1d1d21}
 html[data-theme=dark] body:has(.zg-home){background:#000}
 
