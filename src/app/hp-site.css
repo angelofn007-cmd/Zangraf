@@ -129,8 +129,6 @@ body:not(:has(.ss,.diagrammer-page)) .zg-pay-actions .zg-button:is(:disabled,[ar
 /* O reflexo que passa pelo botão fica mais discreto sobre o preto */
 body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary .zg-button,.auth-submit)::after{opacity:.35}
 html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary .zg-button,.auth-submit)::after{opacity:.9;background:linear-gradient(100deg,transparent,rgba(26,138,232,.22),transparent)}
-body:not(:has(.ss,.diagrammer-page)) .zg-button-dark.button{background:#0a0a0b;color:#fff}
-html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-button-dark.button{background:#fff;color:#0a0a0b}
 /* Ícones dentro dos botões: a seta anda um pouco ao passar o mouse */
 body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button) svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 @media(hover:hover){body:not(:has(.ss,.diagrammer-page)) :is(.button,.ca-button):hover:not(:disabled) svg:last-child{transform:translateX(3px)}}
@@ -147,8 +145,6 @@ body:not(:has(.ss,.diagrammer-page)) .zg-catalog-nav a[aria-current=page]{backgr
 html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-catalog-nav a{background:rgba(255,255,255,.04);border-color:#2a2a30;color:var(--ink)}
 html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-catalog-nav a:not([aria-current=page]):hover{background:#141418;border-color:#5fb0f5}
 html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-catalog-nav a[aria-current=page]{background:#fff;color:#0a0a0b;border-color:#fff}
-body:not(:has(.ss,.diagrammer-page)) .zg-filters button.selected{background:#0a0a0b;border-color:#0a0a0b;color:#fff}
-html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-filters button.selected{background:#fff;border-color:#fff;color:#0a0a0b}
 /* Tipo escolhido: a faixa da HP no lugar do traço amarelo */
 body:not(:has(.ss,.diagrammer-page)) .zg-shop-types button::after{background:var(--hp-stripe)}
 /* Fotos do leque e campos de busca e ordem: brancos, sombra neutra, foco azul */
@@ -159,7 +155,6 @@ html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-shop-tools :is(se
 body:not(:has(.ss,.diagrammer-page)) .zg-shop-tools :is(select,.zg-search):hover{border-color:#c9c9d0}
 body:not(:has(.ss,.diagrammer-page)) .zg-shop-tools :is(select:focus-visible,.zg-search:focus-within){border-color:var(--hp-blue);box-shadow:0 0 0 4px rgba(26,138,232,.2)}
 body:not(:has(.ss,.diagrammer-page)) :is(.zg-catalog-toolbar .zg-search:focus-within,.zg-catalog-toolbar .zg-filter-field select:focus){box-shadow:0 0 0 4px rgba(26,138,232,.2)}
-body:not(:has(.ss,.diagrammer-page)) .zg-catalog-toolbar .zg-size-filter>button{background:#0a0a0b;color:#fff}
 /* Cartões de produto: brancos, sobem com um brilho azul e a seta fica azul */
 body:not(:has(.ss,.diagrammer-page)) .zg-product-card{background:#fff;border-color:#ececf0}
 body:not(:has(.ss,.diagrammer-page)) .zg-product-card:hover{border-color:#d6e8fa;box-shadow:0 24px 48px -18px rgba(26,138,232,.3)}

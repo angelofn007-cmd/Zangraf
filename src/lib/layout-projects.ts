@@ -1,5 +1,4 @@
 import type {PhotoAdjust} from './photo-adjust';
-import {MAX_ALBUM_PHOTOS} from './album-capacity';
 import {ALBUM_FONTS,type AlbumFont} from './album-fonts';
 import {ALBUM_ICONS,TEXTURES,type AlbumIcon,type TextureName,isSurface,type SurfaceName} from './album-decorations';
 import {coverRegions} from './album-layouts';
@@ -27,7 +26,6 @@ export type LayoutProject = {
  productionModel?: {id:string;variantId:string;version:string;name:string;sheets:number;stock?:string;coverMode?:CoverMode;coverMargins?:CoverMargins;insideMode?:'page'|'spread';front:PrintSpec;back:PrintSpec;page:PrintSpec};
 };
 export const MAX_SPREADS = MAX_ALBUM_SHEETS;
-export const MAX_PHOTOS = MAX_ALBUM_PHOTOS;
 export const LAYOUTS: { id: LayoutName; name: string; description: string }[] = [
  { id: 'dupla', name: 'Duas histórias', description: 'Uma foto em cada página' },
  { id: 'inteira', name: 'Panorâmica', description: 'Uma foto ocupa a lâmina inteira' },
@@ -89,7 +87,6 @@ export function newAlbumText():AlbumText{return {id:crypto.randomUUID(),text:'Es
  */
 let projectOwner: string | null = null;
 export function setProjectOwner(ownerId: string | null) { projectOwner = ownerId || null; }
-export function getProjectOwner() { return projectOwner; }
 /** Álbuns antigos, de antes do dono ser registrado, ficam com a primeira conta que os abrir. */
 const ownedByCurrent = (project: Pick<LayoutProject, 'ownerId'> | undefined) => !!project && projectOwner !== null && (!project.ownerId || project.ownerId === projectOwner);
 export const LOGIN_REQUIRED_MESSAGE = 'Entre na sua conta para salvar o álbum.';

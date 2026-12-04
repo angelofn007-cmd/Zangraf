@@ -4,7 +4,7 @@
  --spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.2,.9,.25,1);
  position:relative;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
 html[data-theme=dark] .ap{--bg:#171915;--paper:#20221d;--ink:#f1eee5;--muted:#aeab9f;--line:#36382f;--olive:#c9c59f}
-body:has(.ap) .zg-header,body:has(.ap) .zg-foot,body:has(.ap) .zg-footer{display:none}
+body:has(.ap) .zg-header,body:has(.ap) .zg-foot{display:none}
 .ap em{font-style:italic;color:var(--olive)}
 :where(.ap) button{font:inherit;color:inherit}
 .ap button:focus-visible,.ap input:focus-visible,.ap textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -225,7 +225,7 @@ html[data-theme=dark] .ap-logo{filter:invert(1) hue-rotate(180deg)}
  .ap-label{grid-template-columns:1fr auto;gap:6px 12px}
  .ap-label>strong{justify-self:start;text-align:left}
  .ap-label>.ap-swipe{grid-column:1 / -1;justify-self:center;text-align:center}
- .ap-spine-view,.ab-spine-view{--h:clamp(200px,52vh,420px)}
+ .ab-spine-view{--h:clamp(200px,52vh,420px)}
  .ap-finish{bottom:10px;gap:12px;padding:8px 8px 8px 16px}
  .ap-btn{padding:0 18px}
 }

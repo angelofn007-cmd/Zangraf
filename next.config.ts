@@ -5,6 +5,8 @@ const IMMUTABLE_FOLDERS = ['fonts', 'vendor', 'sounds', 'textures'];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // AVIF quando o navegador aceita (fotos menores que em WebP); WebP para os demais.
+  images: {formats: ['image/avif', 'image/webp']},
   async headers() {
     return [
       {

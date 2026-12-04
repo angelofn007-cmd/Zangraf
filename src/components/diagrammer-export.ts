@@ -94,7 +94,6 @@ export async function renderPage(project:LayoutProject,index:number):Promise<HTM
  return canvas;
 }
 export type PrintFileKind = 'cover-front' | 'cover-back' | 'page' | 'spread';
-export type PrintProgress = (message:string)=>void;
 
 /** Canvas JPEGs are frequently tagged as 96 DPI. Set an explicit JFIF density. */
 export async function jpegWithDpi(blob:Blob,dpi:number):Promise<Blob>{

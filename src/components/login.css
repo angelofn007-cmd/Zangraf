@@ -102,8 +102,8 @@ html[data-theme=dark] .auth-error{background:#3a211b;border-color:#7a4034;color:
 .auth-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px #e4d30040}
 .auth-submit svg{transition:transform .3s cubic-bezier(.34,1.6,.64,1)}
 .auth-submit:hover:not(:disabled) svg{transform:translate(3px,-3px)}
-.auth-submit:after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffffa8,transparent);transform:skewX(-18deg);animation:auth-shine 5.5s ease-in-out 2s infinite;pointer-events:none}
-@keyframes auth-shine{0%,72%{left:-60%}100%{left:130%}}
+.auth-submit:after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,#ffffffa8,transparent);transform:translateX(-150%) skewX(-18deg);animation:auth-shine 5.5s ease-in-out 2s infinite;pointer-events:none}
+@keyframes auth-shine{0%,72%{transform:translateX(-150%) skewX(-18deg)}100%{transform:translateX(325%) skewX(-18deg)}}
 @media(prefers-reduced-motion:reduce){.auth-shell,.auth-shell *,.auth-shell :after{animation:none!important;transition:none!important}}
 
 /* ===================== Login centralizado (computador) =====================

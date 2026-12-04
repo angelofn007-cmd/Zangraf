@@ -28,13 +28,6 @@ export const MAX_NUMBERED_PHOTOS=10;
 export const REQUEST_ACTIONS=['Trocar esta foto','Aumentar','Diminuir','Tirar esta foto','Mudar de lugar','Outro'] as const;
 export const PAGE_REQUEST_ACTIONS=['Trocar o layout','Mudar a ordem','Tirar esta lâmina','Outro'] as const;
 
-export const STATUS_LABEL:Record<ApprovalStatus,string>={
- uploading:'Enviando prévias',
- waiting:'Aguardando o cliente',
- changes:'Cliente pediu ajustes',
- approved:'Aprovado pelo cliente',
-};
-
 /** Tira espaços extras e caracteres de controle; devolve vazio se não sobrar texto. */
 export function cleanText(value:unknown,max:number):string{
  if(typeof value!=='string')return '';
