@@ -16,6 +16,20 @@ html[data-theme=dark] .zp{--zp-card:var(--zg-surface);--zp-soft:var(--zg-elevate
 .zp-photo-open:focus-visible{outline-offset:-6px;border-radius:28px}
 .zp-photo-img{animation:zp-photo .5s var(--zp-ease) both}
 @keyframes zp-photo{from{opacity:0;transform:scale(1.03)}}
+/* Ao arrastar ou usar as setas, a foto nova entra deslizando do lado de onde veio. */
+.zp-photo-img[data-from=right]{animation:zp-photo-right .42s var(--zp-ease) both}
+.zp-photo-img[data-from=left]{animation:zp-photo-left .42s var(--zp-ease) both}
+@keyframes zp-photo-right{from{opacity:.2;transform:translateX(18%)}}
+@keyframes zp-photo-left{from{opacity:.2;transform:translateX(-18%)}}
+.zp-photo,.zp-dialog-photo{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.zp-photo img,.zp-dialog-photo img{-webkit-user-drag:none;-webkit-touch-callout:none}
+@media(prefers-reduced-motion:reduce){.zp-photo-img[data-from]{animation:none}}
+/* Descrição do produto: resumida, com "Ler mais" para abrir o texto inteiro. */
+.zp-desc{margin:14px 0 0;max-width:52ch}
+.zp-desc>p{margin:0;font-size:14.5px;line-height:1.6;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.zp-desc[data-open=true]>p{display:block;-webkit-line-clamp:unset;line-clamp:none}
+.zp-desc>button{margin-top:6px;padding:6px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:760px){.zp-desc>p{-webkit-line-clamp:2;line-clamp:2;font-size:14px}}
 .zp-photo-expand{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fffdf3e6;color:#242317;transition:background .2s}
 .zp-photo-open:hover .zp-photo-expand{background:var(--yellow)}
 .zp-photo-nav{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:3px;border-radius:40px;background:#fffdf3e6;color:#242317;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}

@@ -4,7 +4,7 @@ import {connection} from 'next/server';
 import {Header, Footer} from '@/components/shell';
 import {getSiteContent} from '@/lib/server/content';
 import {ThemeProvider} from '@/components/theme';
-import {themeBootScript} from '@/lib/theme-initialization';
+import {randomUuidBootScript, themeBootScript} from '@/lib/theme-initialization';
 import {SiteIntro, introBootScript} from '@/components/site-intro';
 import {ProjectOwner} from '@/components/project-owner';
 import {authenticationConfigured} from '@/lib/server/auth';
@@ -34,5 +34,5 @@ export default async function Layout({children}: {children: React.ReactNode}) {
   // Dono dos álbuns salvos no navegador: a conta logada. Sem login de verdade configurado (demonstração local), um dono fixo.
   let projectOwner: string | null = authenticationConfigured() ? null : 'demonstracao';
   try { const session = await getSession(); signedIn = Boolean(session); if (session) projectOwner = session.user.id; adminAuthorized = Boolean(session && await isAdmin(session.user.id)); } catch { /* Hide privileged navigation when authentication is unavailable. */ }
-  return <html lang="pt-BR" suppressHydrationWarning><head><style dangerouslySetInnerHTML={{__html: studioGuardCss}}/><script dangerouslySetInnerHTML={{__html: themeBootScript}}/><script dangerouslySetInnerHTML={{__html: introBootScript}}/></head><body><ThemeProvider><ProjectOwner ownerId={projectOwner}/><SiteIntro/><a href="#conteudo" className="skip-link">Pular para conteúdo</a><Header adminAuthorized={adminAuthorized} signedIn={signedIn}/><main id="conteudo">{children}</main><Footer content={content}/><CookieConsent/></ThemeProvider></body></html>;
+  return <html lang="pt-BR" suppressHydrationWarning><head><style dangerouslySetInnerHTML={{__html: studioGuardCss}}/><script dangerouslySetInnerHTML={{__html: randomUuidBootScript}}/><script dangerouslySetInnerHTML={{__html: themeBootScript}}/><script dangerouslySetInnerHTML={{__html: introBootScript}}/></head><body><ThemeProvider><ProjectOwner ownerId={projectOwner}/><SiteIntro/><a href="#conteudo" className="skip-link">Pular para conteúdo</a><Header adminAuthorized={adminAuthorized} signedIn={signedIn}/><main id="conteudo">{children}</main><Footer content={content}/><CookieConsent/></ThemeProvider></body></html>;
 }

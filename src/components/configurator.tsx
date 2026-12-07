@@ -39,7 +39,7 @@ export function Configurator({product, models = [], contact}: {product: Product;
   {key: 'stock', label: 'Gramatura', options: isAlbum ? ALBUM_STOCK_OPTIONS : []},
   {key: 'sheets', label: 'Lâminas', options: isAlbum ? productSheetOptions(product) : product.options.sheets},
   {key: 'cover', label: isAlbum ? 'Capa' : 'Material', options: product.options.covers},
-  {key: 'finish', label: 'Acabamento', options: product.options.finishes},
+  {key: 'finish', label: 'Textura da página', options: product.options.finishes},
  ] satisfies Field[]).filter(item => item.options.length) as Field[];
  const choices = fields.filter(item => item.options.length > 1);
  // Opção única já vem escolhida; nos álbuns o controle de lâminas começa no mínimo. O resto é escolha do cliente.
@@ -135,7 +135,7 @@ export function Configurator({product, models = [], contact}: {product: Product;
   <div className="zp-grid">
    <div className="zp-visual"><ProductGallery key={product.id} product={product}/>{!product.imageUrl && <p className="zp-note">Ilustração conceitual.</p>}</div>
    <div className="zp-panel" ref={panel}>
-    <header className="zp-head"><h1>{title}{subtitle.length > 0 && <em>{subtitle.join(' · ')}</em>}</h1>{product.description && <p>{product.description}</p>}
+    <header className="zp-head"><h1>{title}{subtitle.length > 0 && <em>{subtitle.join(' · ')}</em>}</h1>{product.description && <ProductDescription text={product.description}/>}
      {fixed.length > 0 && <ul className="zp-tags">{fixed.map(field => <li key={field.key}>{field.options[0]}</li>)}</ul>}
      {product.isDemo && <p className="zp-note">Modelo conceitual. Opções e disponibilidade serão confirmadas pela Zangraf.</p>}
     </header>
@@ -153,4 +153,11 @@ export function Configurator({product, models = [], contact}: {product: Product;
    </div>
   </div>
  </section>;
+}
+
+/** Descrição resumida (2 linhas no celular, 3 no computador) com "Ler mais"; o texto inteiro continua na página para buscadores. */
+function ProductDescription({text}: {text: string}) {
+ const [open, setOpen] = useState(false);
+ const long = text.length > 140;
+ return <div className="zp-desc" data-open={open || !long}><p id="zp-desc-text">{text}</p>{long && <button type="button" aria-expanded={open} aria-controls="zp-desc-text" onClick={() => setOpen(value => !value)}>{open ? 'Ler menos' : 'Ler mais'}</button>}</div>;
 }

@@ -9,3 +9,8 @@
 /* Logo: só abre a página inicial — não seleciona, não copia o texto e não arrasta a imagem */
 .zg-logo,.auth-home,.aw-brand,.dm-brand,.zg-intro-logo{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .zg-logo img,.auth-home img,.aw-brand img,.dm-brand img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+
+/* Telas de toque: campos com pelo menos 16 px, senão o iPhone dá zoom sozinho ao tocar e a pessoa precisa tirar com os dedos. */
+@media (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:max(16px,1em)!important}
+}

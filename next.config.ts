@@ -10,7 +10,8 @@ const IMMUTABLE_FOLDERS = ['fonts', 'vendor', 'sounds', 'textures'];
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Só vale no modo de desenvolvimento (next dev); o site publicado ignora.
-  allowedDevOrigins: LAN_ADDRESSES,
+  // 127.0.0.1 entra na lista porque, iniciado para o celular (--hostname 0.0.0.0), o Next só libera o localhost.
+  allowedDevOrigins: ['127.0.0.1', ...LAN_ADDRESSES],
   // AVIF quando o navegador aceita (fotos menores que em WebP); WebP para os demais.
   images: {formats: ['image/avif', 'image/webp']},
   async headers() {
