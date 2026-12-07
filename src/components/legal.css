@@ -13,5 +13,15 @@ html[data-theme=dark] .zg-consent{background:#22221e;color:#f5f0e6}
 .zg-consent h2{margin:0 0 8px;font-size:18px}.zg-consent p{margin:0 0 12px;font-size:14px;line-height:1.55}
 .zg-consent-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .zg-consent-actions button{flex:1 1 130px;min-height:44px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+/* Aceitar: botão cheio e maior. Recusar: contorno cinza, legível mas sem brilho. Personalizar: link pequeno. */
+.zg-consent-actions .zg-consent-accept{flex:1.7 1 190px;min-height:50px;border:0;background:#0a0a0b;color:#fff;font-size:15px;font-weight:700;letter-spacing:.01em}
+html[data-theme=dark] .zg-consent-actions .zg-consent-accept{background:#fff;color:#0a0a0b}
+.zg-consent-actions .zg-consent-secondary{flex:1 1 130px;border-color:#d6d6dc;color:#6b6b73;font-weight:500;font-size:14px}
+html[data-theme=dark] .zg-consent-actions .zg-consent-secondary{border-color:#3a3a42;color:#a1a1aa}
+.zg-consent-actions .zg-consent-secondary:hover{border-color:#9a9aa3;color:#3a3a42}
+html[data-theme=dark] .zg-consent-actions .zg-consent-secondary:hover{border-color:#71717a;color:#e4e4e7}
+.zg-consent-link{display:block;margin:12px auto 0;padding:4px 6px;border:0;background:none;color:#8a8a93;font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.zg-consent-link:hover{color:inherit}
+.zg-consent :is(button,a):focus-visible{outline:2px solid #1a8ae8;outline-offset:3px}
 .zg-foot-legal{display:flex;flex-wrap:wrap;gap:8px 16px}.zg-foot-legal button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}
 .ca-privacy-danger{margin-top:20px}

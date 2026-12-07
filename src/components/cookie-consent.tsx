@@ -9,7 +9,7 @@ const NONE = {analytics: false, marketing: false, personalization: false};
 
 export function CookieSettingsButton() { return <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>Preferências de cookies</button>; }
 
-/** Banner: aceitar e recusar têm o mesmo destaque; tudo opcional começa desligado. */
+/** Banner: "Aceitar todos" em destaque, "Recusar" como botão visível e mais discreto, "Personalizar" como link. Tudo opcional começa desligado. */
 export function CookieConsent() {
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState(false);
@@ -35,9 +35,13 @@ export function CookieConsent() {
       {NAMES.map(item => <label className="zg-check" key={item.id}><input type="checkbox" checked={choice[item.id]} onChange={event => setChoice({...choice, [item.id]: event.target.checked})}/>{item.label}</label>)}</fieldset>}
     {error && <p role="alert">{error}</p>}
     <div className="zg-consent-actions">
-      <button type="button" onClick={() => save({analytics: true, marketing: true, personalization: true})}>Aceitar todos</button>
-      <button type="button" onClick={() => save(NONE)}>Recusar opcionais</button>
-      {custom ? <button type="button" onClick={() => save(choice)}>Salvar escolhas</button> : <button type="button" onClick={() => setCustom(true)}>Personalizar</button>}
+      <button type="button" className="zg-consent-accept" onClick={() => save({analytics: true, marketing: true, personalization: true})}>Aceitar todos</button>
+      {custom
+        ? <button type="button" className="zg-consent-secondary" onClick={() => save(choice)}>Salvar escolhas</button>
+        : <button type="button" className="zg-consent-secondary" onClick={() => save(NONE)}>Recusar opcionais</button>}
     </div>
+    {custom
+      ? <button type="button" className="zg-consent-link" onClick={() => save(NONE)}>Recusar opcionais</button>
+      : <button type="button" className="zg-consent-link" onClick={() => setCustom(true)}>Personalizar</button>}
   </section>;
 }
