@@ -14,6 +14,8 @@ import {canonicalSelection,expectedPrintFiles} from '@/lib/order-rules';
 import {recordOrderEvent} from '@/lib/server/order-events';
 import {personalizedNoticeError} from '@/lib/personalized-notice';
 import {recordLayoutApproval,recordOrderAcceptance} from '@/lib/server/acceptances';
+import {quoteShipping} from '@/lib/server/shipping';
+import {shippingSummary,type ShippingOption} from '@/lib/shipping';
 const PAYMENT_LABELS:Record<string,string>={pix:'Pix',card:'Cartão de crédito',boleto:'Boleto'};
 type Delivery={name:string;cep:string;address:string;number:string;complement?:string;district?:string;city:string;state?:string;notes:string};
 /** Endereço de entrega informado na página de pagamento (opcional para pedidos antigos). */
@@ -31,10 +33,17 @@ function parseDelivery(value:unknown):Delivery|undefined{
  if(complement===null||district===null||(state&&!isValidUf(state)))throw new RequestError('Confira os dados de entrega: complemento, bairro e estado.',400);
  return {name,cep,address,number,...(complement?{complement}:{}),...(district?{district}:{}),city,...(state?{state}:{}),notes};
 }
-function deliveryText(delivery:Delivery|undefined,payment:string|undefined){
+/** Frete escolhido na entrega: só o código e o preço que o cliente viu; o servidor cota de novo e confere. */
+function parseShippingChoice(value:unknown):{code:string;priceCents:number}|undefined{
+ if(value===undefined)return undefined;
+ const v=(value&&typeof value==='object'?value:{}) as Record<string,unknown>;
+ if(typeof v.code!=='string'||!/^[-\w.]{1,40}$/.test(v.code)||!Number.isSafeInteger(v.priceCents)||Number(v.priceCents)<0)throw new RequestError('Escolha o frete de novo na etapa de entrega.',400);
+ return {code:v.code,priceCents:Number(v.priceCents)};
+}
+function deliveryText(delivery:Delivery|undefined,payment:string|undefined,shipping?:ShippingOption){
  if(!delivery)return 'Entrega e eventual frete a combinar com a equipe';
  const cep=delivery.cep.replace(/^(\d{5})(\d{3})$/,'$1-$2');
- return [delivery.name,`${delivery.address}${delivery.number?', '+delivery.number:''}${delivery.complement?' - '+delivery.complement:''}`,delivery.district,delivery.state?`${delivery.city}/${delivery.state}`:delivery.city,`CEP ${cep}`,delivery.notes,payment?`Pagamento: ${PAYMENT_LABELS[payment]}`:''].filter(Boolean).join(' · ');
+ return [delivery.name,`${delivery.address}${delivery.number?', '+delivery.number:''}${delivery.complement?' - '+delivery.complement:''}`,delivery.district,delivery.state?`${delivery.city}/${delivery.state}`:delivery.city,`CEP ${cep}`,delivery.notes,shipping?`Frete: ${shippingSummary(shipping)}`:'Frete a confirmar',payment?`Pagamento: ${PAYMENT_LABELS[payment]}`:''].filter(Boolean).join(' · ');
 }
 export async function POST(request:Request){
  try{
@@ -51,8 +60,10 @@ export async function POST(request:Request){
   const delivery=parseDelivery(body.delivery);
   if(body.paymentMethod!==undefined&&!(typeof body.paymentMethod==='string'&&body.paymentMethod in PAYMENT_LABELS))throw new RequestError('Escolha uma forma de pagamento válida.',400);
   const paymentMethod=body.paymentMethod as string|undefined;
+  const shippingChoice=parseShippingChoice(body.shipping);
+  if(shippingChoice&&!delivery)throw new RequestError('Informe o endereço de entrega.',400);
   // Pedidos sem entrega/pagamento mantêm a mesma assinatura de antes.
-  const fingerprint=createHash('sha256').update(JSON.stringify({items:body.items,phone:body.phone,notes:body.notes,...(delivery?{delivery}:{}),...(paymentMethod?{paymentMethod}:{})})).digest('hex');
+  const fingerprint=createHash('sha256').update(JSON.stringify({items:body.items,phone:body.phone,notes:body.notes,...(delivery?{delivery}:{}),...(paymentMethod?{paymentMethod}:{}),...(shippingChoice?{shipping:shippingChoice}:{})})).digest('hex');
   const client=await getDatabase().connect();
   try{
    await client.query('BEGIN');await client.query("SELECT GET_LOCK(CONCAT('zangraf-order:',$1),10)",[session.user.id]);
@@ -93,7 +104,21 @@ export async function POST(request:Request){
    if(!Number.isSafeInteger(subtotal))throw new RequestError('O valor do pedido excede o limite.',400);
    if(files.length>MAX_FILES_PER_ORDER)throw new RequestError(`Envie os álbuns em pedidos separados. Limite de ${MAX_FILES_PER_ORDER} arquivos por pedido.`,400);
    if(files.length&&!storageConfigured())throw new RequestError('O recebimento de arquivos está sendo preparado. Seu álbum continua salvo no navegador.',503);
-   const id=randomUUID();await client.query("INSERT INTO zangraf_orders(id,user_id,request_key,status,items,shipping_address,subtotal_cents,total_cents) VALUES($1,$2,$3,'draft',$4,$5,$6,$6)",[id,session.user.id,body.requestKey,JSON.stringify(items),JSON.stringify({phone:body.phone,notes:body.notes,requestFingerprint:fingerprint,delivery:deliveryText(delivery,paymentMethod),...(delivery?{address:delivery}:{}),...(paymentMethod?{paymentMethod}:{})}),subtotal]);
+   // Frete: cota de novo (mesma cotação em cache por 10 min) e confere com o que o cliente escolheu.
+   // Sem Frenet configurada ou sem caixa cadastrada, segue como antes: frete a confirmar com a equipe.
+   let shipping:ShippingOption|undefined;
+   if(delivery){
+    const quote=await quoteShipping(delivery.cep,items.map(item=>({product:item.product,configuration:item.configuration,quantity:Number(item.quantity),amountCents:item.amountCents})));
+    if(quote.status==='ok'&&quote.options.length){
+     if(!shippingChoice)throw new RequestError('Escolha uma opção de frete na etapa de entrega.',409);
+     shipping=quote.options.find(option=>option.code===shippingChoice.code);
+     if(!shipping)throw new RequestError('Essa opção de frete não está mais disponível. Volte à entrega e escolha de novo.',409);
+     if(shipping.priceCents!==shippingChoice.priceCents)throw new RequestError('O valor do frete mudou. Volte à entrega para conferir.',409);
+    }else if(shippingChoice)throw new RequestError(quote.status==='error'?quote.message:'O frete deste pedido será combinado com a equipe. Volte à entrega para seguir.',quote.status==='error'?503:409);
+   }
+   const total=subtotal+(shipping?.priceCents??0);
+   if(!Number.isSafeInteger(total))throw new RequestError('O valor do pedido excede o limite.',400);
+   const id=randomUUID();await client.query("INSERT INTO zangraf_orders(id,user_id,request_key,status,items,shipping_address,subtotal_cents,shipping_cents,total_cents) VALUES($1,$2,$3,'draft',$4,$5,$6,$7,$8)",[id,session.user.id,body.requestKey,JSON.stringify(items),JSON.stringify({phone:body.phone,notes:body.notes,requestFingerprint:fingerprint,delivery:deliveryText(delivery,paymentMethod,shipping),...(delivery?{address:delivery}:{}),...(paymentMethod?{paymentMethod}:{}),...(shipping?{shipping}:{})}),subtotal,shipping?shipping.priceCents:null,total]);
    await recordOrderEvent(client,{orderId:id,kind:'pedido',status:'draft',source:'cliente',userId:session.user.id,detail:'Pedido criado; enviando os arquivos'});
    for(const file of files){const fileId=randomUUID();await client.query('INSERT INTO zangraf_order_files(id,order_id,item_key,filename,pathname,width_px,height_px,dpi) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[fileId,id,file.itemKey,file.filename,`orders/${id}/${fileId}.jpg`,file.width,file.height,file.dpi]);}
    if(personalized)await recordOrderAcceptance(client,id,session.user.id);

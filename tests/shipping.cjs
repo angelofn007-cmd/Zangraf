@@ -1,0 +1,82 @@
+const test=require('node:test'),assert=require('node:assert/strict'),load=require('./load-ts.cjs');
+const s=load('src/lib/shipping.ts');
+const album={id:'album-24x30-acrilico',name:'Álbum',category:'Acrílico',color:'#000',description:'',kind:'album',options:{sizes:['24 × 30 cm'],sheets:[],covers:[],finishes:[]}};
+const estojo={...album,id:'estojo-x',kind:'case'};
+const cfg=(sheets='20 lâminas',stock='800 g')=>({size:'24 × 30 cm',sheets,cover:'',finish:'',stock});
+const rules=[
+ {kind:'album',size:'24 × 30 cm',stock:'800 g',weightKg:0.9,perSheetKg:0.05,heightCm:5,perSheetCm:0.2,widthCm:30,lengthCm:37},
+ {kind:'case',weightKg:0.6,heightCm:8,widthCm:32,lengthCm:38},
+];
+
+test('Adicional da Zangraf: padrão R$ 5,00; valor inválido volta ao padrão',()=>{
+ assert.equal(s.parseExtraCents(undefined),500);assert.equal(s.parseExtraCents(''),500);
+ assert.equal(s.parseExtraCents('750'),750);assert.equal(s.parseExtraCents('0'),0);
+ assert.equal(s.parseExtraCents('5,00'),500);assert.equal(s.parseExtraCents('-1'),500);
+});
+
+test('CEP: só 8 números válidos',()=>{
+ assert.equal(s.parseCep('01310-100'),'01310100');assert.equal(s.parseCep('1234'),null);assert.equal(s.parseCep('00000-000'),null);
+});
+
+test('Caixa: soma peso e altura por lâmina; sem regra ou outra gramatura fica null',()=>{
+ const pkg=s.packageFor(album,cfg('20 lâminas'),rules);
+ assert.ok(Math.abs(pkg.weightKg-1.9)<1e-9);assert.ok(Math.abs(pkg.heightCm-9)<1e-9);assert.equal(pkg.widthCm,30);
+ assert.equal(s.packageFor(album,cfg('20 lâminas','500 g'),rules),null,'regra é só para 800 g');
+ assert.deepEqual(s.packageFor(estojo,cfg('',undefined),rules),{weightKg:0.6,heightCm:8,widthCm:32,lengthCm:38},'estojo não soma lâminas');
+ assert.equal(s.packageFor(album,cfg(),[]),null);
+ assert.equal(s.packageFor(album,cfg(),[{kind:'album',weightKg:0,heightCm:1,widthCm:1,lengthCm:1}]),null,'peso zero não vale');
+});
+
+test('Corpo da Frenet: valor da nota e itens; sem caixa para algum item, não cota',()=>{
+ const body=s.buildQuoteBody('16200773','01310100',[{product:album,configuration:cfg(),quantity:2,amountCents:45990},{product:estojo,configuration:cfg('',undefined),quantity:1,amountCents:12000}],rules);
+ assert.equal(body.SellerCEP,'16200773');assert.equal(body.RecipientCEP,'01310100');assert.equal(body.RecipientCountry,'BR');
+ assert.equal(body.ShipmentInvoiceValue,1039.8);
+ assert.deepEqual(body.ShippingItemArray[0],{Weight:1.9,Height:9,Width:30,Length:37,Quantity:2,SKU:'album-24x30-acrilico',isFragile:false});
+ assert.equal(s.buildQuoteBody('16200773','01310100',[{product:{...estojo,kind:'accessory'},configuration:cfg(),quantity:1,amountCents:1}],rules),null);
+ assert.equal(s.buildQuoteBody('16200773','01310100',[],rules),null);
+});
+
+test('Preço da Frenet em texto ou número',()=>{
+ assert.equal(s.priceToCents('21.48'),2148);assert.equal(s.priceToCents('21,48'),2148);assert.equal(s.priceToCents(19.07),1907);
+ assert.equal(s.priceToCents('1.234,56'),123456);assert.equal(s.priceToCents('1,234.56'),123456);assert.equal(s.priceToCents('30'),3000);
+ assert.equal(s.priceToCents('1.234'),null,'ambíguo');assert.equal(s.priceToCents('abc'),null);assert.equal(s.priceToCents(-1),null);assert.equal(s.priceToCents(null),null);
+});
+
+test('Resposta da Frenet: ignora erros, soma o adicional e ordena pelo preço',()=>{
+ const options=s.parseQuoteResponse({ShippingSevicesArray:[
+  {ServiceCode:'04014',ServiceDescription:'SEDEX',Carrier:'Correios',ShippingPrice:'38.90',DeliveryTime:'3',Error:false},
+  {ServiceCode:'04510',ServiceDescription:'PAC',Carrier:'Correios',ShippingPrice:'21.48',DeliveryTime:'8',Error:false},
+  {ServiceCode:'X',ServiceDescription:'Falhou',Carrier:'Jadlog',ShippingPrice:'0',Error:true,Msg:'CEP inválido'},
+  {ServiceCode:'04510',ServiceDescription:'PAC repetido',Carrier:'Correios',ShippingPrice:'1',Error:false},
+  {ServiceCode:'bad code!',ShippingPrice:'1'},
+ ]},500);
+ assert.deepEqual(options.map(o=>[o.code,o.priceCents,o.frenetCents,o.extraCents,o.days]),[['04510',2648,2148,500,8],['04014',4390,3890,500,3]]);
+ assert.deepEqual(s.parseQuoteResponse({},500),[]);assert.deepEqual(s.parseQuoteResponse(null,500),[]);
+});
+
+test('Textos do frete',()=>{
+ assert.equal(s.deliveryTimeLabel(1),'Até 1 dia útil');assert.equal(s.deliveryTimeLabel(5),'Até 5 dias úteis');
+ assert.match(s.shippingSummary({service:'PAC',carrier:'Correios',priceCents:2648,days:8}),/^PAC \(Correios\) · R\$\s?26,48 · até 8 dias úteis$/);
+});
+
+test('Servidor: sem token fica "a confirmar"; cotação em cache por 10 minutos; falha da Frenet não quebra',async()=>{
+ const sv=load('src/lib/server/shipping.ts');
+ const lines=[{product:album,configuration:cfg(),quantity:1,amountCents:45990}];
+ const env={FRENET_TOKEN:'tok',FRENET_CEP_ORIGEM:'16200-773'};
+ assert.deepEqual(await sv.quoteShipping('01310100',lines,{env:{},rules}),{status:'unavailable'});
+ assert.deepEqual(await sv.quoteShipping('01310100',lines,{env,rules:[]}),{status:'unavailable'});
+ assert.equal((await sv.quoteShipping('123',lines,{env,rules})).status,'error');
+ let calls=0,sent;
+ const fetcher=async(url,init)=>{calls++;sent={url,init};return new Response(JSON.stringify({ShippingSevicesArray:[{ServiceCode:'04510',ServiceDescription:'PAC',Carrier:'Correios',ShippingPrice:'21.48',DeliveryTime:'8',Error:false}]}),{status:200});};
+ const a=await sv.quoteShipping('01310-100',lines,{env,rules,fetcher,now:1000});
+ assert.deepEqual(a.options.map(o=>o.priceCents),[2648]);
+ assert.equal(sent.url,'https://api.frenet.com.br/shipping/quote');assert.equal(sent.init.headers.token,'tok');assert.equal(JSON.parse(sent.init.body).SellerCEP,'16200773');
+ await sv.quoteShipping('01310100',lines,{env,rules,fetcher,now:1000+9*60*1000});assert.equal(calls,1,'mesma cotação vem do cache');
+ await sv.quoteShipping('01310100',lines,{env,rules,fetcher,now:1000+11*60*1000});assert.equal(calls,2,'depois de 10 min cota de novo');
+ const extra=await sv.quoteShipping('01310100',lines,{env:{...env,FRETE_ADICIONAL_CENTAVOS:'1000'},rules,fetcher,now:1000});
+ assert.deepEqual(extra.options.map(o=>o.priceCents),[3148],'adicional diferente não usa o cache antigo');
+ const down=await sv.quoteShipping('20000000',lines,{env,rules,fetcher:async()=>new Response('x',{status:401})});
+ assert.equal(down.status,'error');assert.ok(!JSON.stringify(down).includes('tok'));
+ const boom=await sv.quoteShipping('20000001',lines,{env,rules,fetcher:async()=>{throw new Error('rede');}});
+ assert.equal(boom.status,'error');
+});

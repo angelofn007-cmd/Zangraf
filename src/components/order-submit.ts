@@ -40,8 +40,9 @@ export type SubmitResult = {status: 'warnings'; warnings: string[]} | {status: '
  * e confirma o envio. Pode ser chamado de novo para retomar um envio interrompido.
  * Devolve os avisos de impressão encontrados se ainda não tiverem sido aprovados.
  */
-export async function submitOrder({items, phone, notes, delivery, paymentMethod, noticeAccepted, layoutApproved, approvedWarnings, onProgress, onOrderId}: {
+export async function submitOrder({items, phone, notes, delivery, shipping, paymentMethod, noticeAccepted, layoutApproved, approvedWarnings, onProgress, onOrderId}: {
   items: CartItem[]; phone: string; notes: string; delivery: OrderDelivery; paymentMethod: PaymentMethod;
+  /** Frete escolhido na entrega (código e preço vistos); sem ele, o frete fica a confirmar. */ shipping?: {code: string; priceCents: number};
   /** Caixa do aviso de personalizado. */ noticeAccepted: boolean; /** Caixa "revisei e autorizo". */ layoutApproved: boolean;
   /** Avisos que a pessoa já viu e aprovou. */ approvedWarnings: string[];
   onProgress: (text: string) => void; onOrderId?: (id: string) => void;
@@ -69,7 +70,7 @@ export async function submitOrder({items, phone, notes, delivery, paymentMethod,
   }
   if (warnings.length && JSON.stringify(warnings) !== JSON.stringify(approvedWarnings)) return {status: 'warnings', warnings};
 
-  const payload = {items: requestItems, phone, notes, delivery, paymentMethod};
+  const payload = {items: requestItems, phone, notes, delivery, paymentMethod, ...(shipping ? {shipping} : {})};
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(payload)));
   const signature = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
   const key = 'zangraf-order-' + signature;

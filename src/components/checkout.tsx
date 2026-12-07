@@ -10,6 +10,7 @@ import {CameraArt} from './camera-art';
 import {submitOrder, type PaymentMethod} from './order-submit';
 import {UF_LIST, isValidUf} from '@/lib/customer-document';
 import {PersonalizedNotice} from './personalized-notice';
+import {deliveryTimeLabel, type ShippingOption} from '@/lib/shipping';
 import './checkout-fields.css';
 
 /** Endereço do cadastro completo, usado para já preencher a entrega (continua editável). */
@@ -32,6 +33,9 @@ const METHODS: {id: PaymentMethod; label: string; icon: typeof QrCode; hint: str
   {id: 'boleto', label: 'Boleto', icon: Barcode, hint: 'Enviamos o boleto. Compensa em até 2 dias úteis.'},
 ];
 
+/** Cotação do frete na entrega. 'none': sem opções (a equipe combina); 'error': falhou, pode tentar de novo. */
+type Quote = {state: 'idle' | 'loading' | 'ok' | 'none' | 'error'; options: ShippingOption[]; message?: string};
+
 export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: CheckoutPrefill}) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
@@ -53,6 +57,9 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
   const [error, setError] = useState('');
   const [orderId, setOrderId] = useState('');
   const [done, setDone] = useState(false);
+  const [quote, setQuote] = useState<Quote>({state: 'idle', options: []});
+  const [shippingCode, setShippingCode] = useState('');
+  const [quoteTry, setQuoteTry] = useState(0);
   const set = (key: keyof typeof form) => (value: string) => setForm(f => ({...f, [key]: value}));
 
   useEffect(() => { try { setItems(readCart()); } catch { setError('Não foi possível ler o carrinho neste navegador.'); } setReady(true); }, []);
@@ -69,6 +76,33 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
   const subtotal = entries.reduce((sum, {item, product}) => sum + (product ? productPrice(product, item.configuration) ?? 0 : 0) * item.quantity, 0);
   const personalized = entries.some(({product}) => product && isPersonalizable(product));
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
+  const cepDigits = onlyDigits(form.cep);
+  const quoteItems = useMemo(() => JSON.stringify(items.map(item => ({productId: item.productId, configuration: item.configuration, quantity: item.quantity}))), [items]);
+  // Calcula o frete quando o CEP fica completo (e de novo se o carrinho ou o CEP mudar).
+  useEffect(() => {
+    if (!enabled || unavailable || cepDigits.length !== 8 || quoteItems === '[]') { setQuote({state: 'idle', options: []}); return; }
+    const controller = new AbortController();
+    setQuote(q => ({...q, state: 'loading'}));
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/api/frete', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({cep: cepDigits, items: JSON.parse(quoteItems)}), signal: controller.signal});
+        const data = await response.json().catch(() => ({}));
+        const options: ShippingOption[] = Array.isArray(data.options) ? data.options : [];
+        if (!response.ok || data.status === 'error') setQuote({state: 'error', options: [], message: data.message || 'Não conseguimos calcular o frete agora.'});
+        else if (data.status === 'ok' && options.length) {
+          setQuote({state: 'ok', options});
+          setShippingCode(code => options.some(option => option.code === code) ? code : options[0].code);
+        } else setQuote({state: 'none', options: [], message: data.status === 'ok'
+          ? 'Não encontramos opções de frete para este CEP. Confira o CEP; se estiver certo, a equipe combina o frete com você no WhatsApp.'
+          : 'O frete deste pedido será confirmado pela equipe no WhatsApp.'});
+      } catch {
+        if (!controller.signal.aborted) setQuote({state: 'error', options: [], message: 'Não conseguimos calcular o frete agora.'});
+      }
+    }, 450);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [enabled, unavailable, cepDigits, quoteItems, quoteTry]);
+  const shipping = quote.state === 'ok' ? quote.options.find(option => option.code === shippingCode) : undefined;
+  const total = subtotal + (shipping?.priceCents ?? 0);
   // Cada campo explica o que falta; o botão só libera quando a entrega está completa.
   const deliveryErrors: Partial<Record<keyof typeof form, string>> = {};
   if (form.name.trim().length < 3) deliveryErrors.name = 'Informe o nome de quem vai receber.';
@@ -91,6 +125,8 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
       document.getElementById('pay-' + Object.keys(deliveryErrors)[0])?.focus();
       return;
     }
+    if (quote.state === 'loading') { setError('Aguarde o cálculo do frete.'); return; }
+    if (quote.state === 'ok' && !shipping) { setError('Escolha uma opção de frete.'); return; }
     setError(''); setStep('pagamento');
   }
 
@@ -102,6 +138,7 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
     try {
       const result = await submitOrder({
         items, phone: form.phone, notes: form.notes.trim(), paymentMethod: method,
+        shipping: shipping ? {code: shipping.code, priceCents: shipping.priceCents} : undefined,
         delivery: {name: form.name.trim(), cep: onlyDigits(form.cep), address: form.address.trim(), number: form.number.trim(), complement: form.complement.trim(), district: form.district.trim(), city: form.city.trim(), state: form.state, notes: form.notes.trim()},
         noticeAccepted, layoutApproved: approved, approvedWarnings: warnings, onProgress: setProgress, onOrderId: setOrderId,
       });
@@ -122,8 +159,8 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
   if (done) return <div className="zg-pay-done">
     <span className="zg-pay-done-icon"><CheckCircle2 size={40} strokeWidth={1.5}/></span>
     <h2>Pedido recebido!</h2>
-    <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Vamos conferir os álbuns, confirmar o frete e enviar as instruções de pagamento por <strong>{METHODS.find(m => m.id === method)?.label}</strong> no WhatsApp {form.phone}.</p>
-    <div className="zg-pay-done-total"><span>Total dos produtos</span><strong>{money(subtotal)}</strong></div>
+    <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Vamos conferir os álbuns{shipping ? '' : ', confirmar o frete'} e enviar as instruções de pagamento por <strong>{METHODS.find(m => m.id === method)?.label}</strong> no WhatsApp {form.phone}.</p>
+    <div className="zg-pay-done-total"><span>{shipping ? 'Total com frete' : 'Total dos produtos'}</span><strong>{money(total)}</strong></div>
     <Link className="button zg-button" href="/minha-conta/pedidos">Acompanhar meus pedidos <ArrowUpRight size={16}/></Link>
     <Link className="zg-quiet-link" href="/albuns">Voltar à loja <ArrowUpRight size={14}/></Link>
   </div>;
@@ -154,10 +191,24 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
           <label>Estado<select id="pay-state" value={form.state} onChange={e => set('state')(e.target.value)} onBlur={touch('state')} {...invalid('state')} autoComplete="address-level1"><option value="">Selecione</option>{UF_LIST.map(uf => <option key={uf} value={uf}>{uf}</option>)}</select>{errorText('state')}</label>
           <label className="wide">Observações <small>(opcional)</small><textarea rows={2} value={form.notes} maxLength={300} onChange={e => set('notes')(e.target.value)} placeholder="Ponto de referência, horário para entrega…"/></label>
         </div>
+        {quote.state !== 'idle' && <div className="zg-pay-shipping">
+          <h3><Truck size={16} aria-hidden="true"/>Frete</h3>
+          {quote.state === 'loading' && <p className="zg-pay-progress" role="status"><LoaderCircle size={16} aria-hidden="true"/>Calculando o frete…</p>}
+          {quote.state === 'ok' && <div className="zg-pay-methods" role="radiogroup" aria-label="Opções de frete">
+            {quote.options.map((option, i) => <button key={option.code} type="button" role="radio" aria-checked={shippingCode === option.code} style={{['--i' as string]: String(i)}} className={'zg-pay-method' + (shippingCode === option.code ? ' is-active' : '')} onClick={() => { setShippingCode(option.code); setError(''); }}>
+              <span className="zg-pay-method-icon"><Truck size={20} aria-hidden="true"/></span>
+              <span className="zg-pay-method-copy"><strong>{option.service} <small>· {option.carrier}</small></strong><small>{deliveryTimeLabel(option.days)}</small></span>
+              <strong className="zg-pay-ship-price">{money(option.priceCents)}</strong>
+              <span className="zg-pay-radio" aria-hidden="true"/>
+            </button>)}
+          </div>}
+          {(quote.state === 'none' || quote.state === 'error') && <p className="zg-pay-note" role="status"><CircleAlert size={14} aria-hidden="true"/><span>{quote.message}{quote.state === 'error' && <> <button type="button" className="zg-pay-retry" onClick={() => setQuoteTry(t => t + 1)}>Tentar de novo</button></>}</span></p>}
+        </div>}
+        {error && <p className="zg-config-error" role="alert">{error}</p>}
         {!deliveryReady && <p className="zg-pay-missing" role="status" aria-live="polite">{triedNext ? `Falta${missing === 1 ? '' : 'm'} ${missing} ${missing === 1 ? 'campo' : 'campos'} para seguir. Confira os destaques acima.` : 'Preencha os dados de entrega para seguir para o pagamento.'}</p>}
         <div className="zg-pay-actions">
           <Link className="back" href="/carrinho"><ArrowLeft size={15}/> Voltar ao carrinho</Link>
-          <button type="button" className="button zg-button" aria-disabled={!deliveryReady} onClick={goToPayment}>Ir para o pagamento <ArrowRight size={16}/></button>
+          <button type="button" className="button zg-button" aria-disabled={!deliveryReady || quote.state === 'loading'} onClick={goToPayment}>Ir para o pagamento <ArrowRight size={16}/></button>
         </div>
       </section>}
 
@@ -170,7 +221,7 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
             <span className="zg-pay-radio" aria-hidden="true"/>
           </button>)}
         </fieldset>
-        <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>Nada é cobrado agora. A equipe confere os álbuns, confirma o frete e envia o pagamento no seu WhatsApp. A produção começa depois do pagamento confirmado.</p>
+        <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>Nada é cobrado agora. A equipe confere os álbuns{shipping ? '' : ', confirma o frete'} e envia o pagamento no seu WhatsApp. A produção começa depois do pagamento confirmado.</p>
         {!!warnings.length && <div className="zg-pay-warnings" role="alert"><strong><CircleAlert size={16} aria-hidden="true"/>Confira antes de enviar</strong><ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></div>}
         <label className="zg-pay-approve"><input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)}/><span>Revisei capas, páginas e enquadramentos e autorizo o envio desta versão para a Zangraf.</span></label>
         {personalized && <PersonalizedNotice checked={noticeAccepted} disabled={busy} onChange={setNoticeAccepted}/>}
@@ -178,7 +229,7 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
         {error && <p className="zg-config-error" role="alert">{error}</p>}
         {orderId && !done && !busy && <p className="zg-pay-note">Pedido #{orderId.slice(0, 8)} em andamento. Se o envio foi interrompido, clique em Finalizar pedido de novo para retomar.</p>}
         <div className="zg-pay-actions">
-          <button type="button" className="back" disabled={busy} onClick={() => setStep('entrega')}><ArrowLeft size={15}/> Voltar</button>
+          <button type="button" className="back" disabled={busy} onClick={() => { setError(''); setStep('entrega'); setQuoteTry(t => t + 1); }}><ArrowLeft size={15}/> Voltar</button>
           <button type="button" className="button zg-button" disabled={busy || !enabled || unavailable || !approved || (personalized && !noticeAccepted)} onClick={() => void finish()}>{busy ? 'Enviando…' : 'Finalizar pedido'} <ArrowRight size={16}/></button>
         </div>
       </section>}
@@ -195,9 +246,9 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
       <dl>
         <div><dt>Produtos</dt><dd>{quantity} {quantity === 1 ? 'unidade' : 'unidades'}</dd></div>
         <div><dt>Subtotal</dt><dd>{unavailable ? 'Sob consulta' : money(subtotal)}</dd></div>
-        <div><dt>Frete</dt><dd>A confirmar</dd></div>
+        <div><dt>Frete</dt><dd>{quote.state === 'loading' ? 'Calculando…' : shipping ? money(shipping.priceCents) : 'A confirmar'}</dd></div>
       </dl>
-      <div className="zg-cart-total"><span>Total estimado</span><strong>{unavailable ? 'Sob consulta' : money(subtotal)}</strong></div>
+      <div className="zg-cart-total"><span>{shipping ? 'Total' : 'Total estimado'}</span><strong>{unavailable ? 'Sob consulta' : money(total)}</strong></div>
       <CameraArt/>
     </aside>
   </div>;
