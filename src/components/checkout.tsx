@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, CreditCard, QrCode, Barcode, Truck, ShieldCheck, Package, CircleAlert, LoaderCircle} from 'lucide-react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, CreditCard, QrCode, Truck, ShieldCheck, Package, CircleAlert, LoaderCircle} from 'lucide-react';
 import {readCart, type CartItem} from '@/lib/cart';
 import {productPrice} from '@/lib/pricing';
 import {isPersonalizable, products} from '@/lib/products';
@@ -30,7 +30,6 @@ const formatPhone = (value: string) => {
 const METHODS: {id: PaymentMethod; label: string; icon: typeof QrCode; hint: string}[] = [
   {id: 'pix', label: 'Pix', icon: QrCode, hint: 'Enviamos a chave Pix assim que o pedido for conferido.'},
   {id: 'card', label: 'Cartão de crédito', icon: CreditCard, hint: 'Enviamos o link de pagamento seguro, em até 12×.'},
-  {id: 'boleto', label: 'Boleto', icon: Barcode, hint: 'Enviamos o boleto. Compensa em até 2 dias úteis.'},
 ];
 
 /** Cotação do frete na entrega. 'none': sem opções (a equipe combina); 'error': falhou, pode tentar de novo. */

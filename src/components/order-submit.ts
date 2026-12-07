@@ -9,7 +9,7 @@ import {expectedPrintFiles} from '@/lib/order-rules';
 import {PERSONALIZED_NOTICE_VERSION} from '@/lib/personalized-notice';
 import {printWarnings, renderPrintJpeg} from './diagrammer-export';
 
-export type PaymentMethod = 'pix' | 'card' | 'boleto';
+export type PaymentMethod = 'pix' | 'card';
 export type OrderDelivery = {name: string; cep: string; address: string; number: string; complement?: string; district?: string; city: string; state?: string; notes: string};
 type OrderFile = {id: string; item_key: string; filename: string; pathname: string; verified: boolean};
 type PreparedOrder = {orderId: string; status: string; files: OrderFile[]};
