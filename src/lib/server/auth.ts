@@ -48,7 +48,31 @@ function createAuth() {
       clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
       prompt: 'select_account',
     }} : {},
-    rateLimit: {enabled: true, storage: 'database'},
+    // Limites por IP mais apertados nas rotas que um robô mais ataca (os demais seguem o padrão do better-auth).
+    // O limite por conta, que não depende do IP, fica em src/app/api/auth/[...all]/route.ts.
+    rateLimit: {enabled: true, storage: 'database', customRules: {
+      '/sign-in/email': {window: 60, max: 5},
+      '/sign-up/email': {window: 600, max: 5},
+      '/request-password-reset': {window: 600, max: 3},
+      '/reset-password': {window: 600, max: 5},
+      '/change-password': {window: 600, max: 5},
+    }},
+    // Atrás do nginx (deploy/nginx.conf), que sobrescreve este cabeçalho com o IP real do visitante.
+    advanced: {ipAddress: {ipAddressHeaders: ['x-real-ip', 'x-forwarded-for']}},
+    databaseHooks: {account: {create: {after: async (account, context) => {
+      // Proteção contra "sequestro prévio" de conta: alguém cria uma conta com senha usando o e-mail de outra pessoa
+      // (sem confirmar o e-mail) e espera o dono entrar pelo Google, que junta as contas. Quando o Google prova que o
+      // e-mail é do dono e a conta ainda não tinha e-mail confirmado, a senha antiga (de quem quer que a tenha criado)
+      // e as sessões abertas com ela deixam de valer. O dono segue pelo Google ou cria uma senha nova em "Esqueci minha senha".
+      if (account.providerId !== 'google' || !context) return;
+      const internal = context.context.internalAdapter;
+      const user = await internal.findUserById(account.userId);
+      if (!user || user.emailVerified) return;
+      const passwords = (await internal.findAccounts(account.userId)).filter(a => a.providerId === 'credential');
+      if (!passwords.length) return;
+      for (const password of passwords) await internal.deleteAccount(password.id);
+      await internal.deleteUserSessions(account.userId);
+    }}}},
     plugins: [nextCookies()],
   });
 }

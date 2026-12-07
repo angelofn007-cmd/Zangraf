@@ -6,6 +6,7 @@ import type {ShippingLine} from '@/lib/shipping';
 import {getDatabase} from '@/lib/server/db';
 import {isCertified} from '@/lib/server/customer-profile';
 import {quoteShipping} from '@/lib/server/shipping';
+import {hitLimit} from '@/lib/server/rate-limit';
 import {requireCustomer,RequestError,requestError,jsonPrivate,readBody} from '@/lib/server/customer-access';
 
 /**
@@ -16,6 +17,8 @@ export async function POST(request:Request){
  try{
   const session=await requireCustomer(request);
   if(!await isCertified(session.user.id))throw new RequestError('Complete seu cadastro em Minha conta para calcular o frete.',403);
+  // Cada cotação nova chama a Frenet: um cliente não pode disparar milhares (gasto e bloqueio da conta Frenet).
+  if(await hitLimit('frete:'+session.user.id,600)>30)throw new RequestError('Muitas cotações em pouco tempo. Aguarde alguns minutos e tente de novo.',429);
   const body=await readBody(request);
   const cep=typeof body.cep==='string'?body.cep.replace(/\D/g,''):'';
   if(cep.length!==8)throw new RequestError('O CEP tem 8 números.',400);

@@ -15,7 +15,14 @@ const nextConfig: NextConfig = {
           {key: 'X-Content-Type-Options', value: 'nosniff'},
           {key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin'},
           {key: 'X-Frame-Options', value: 'SAMEORIGIN'},
-          {key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()'},
+          {key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()'},
+          // Só HTTPS por 2 anos depois da primeira visita segura (o navegador ignora este cabeçalho em http e no localhost).
+          {key: 'Strict-Transport-Security', value: 'max-age=63072000'},
+          // Política que não mexe em scripts nem estilos (o diagramador continua igual): bloqueia o site dentro de
+          // iframes de terceiros (clickjacking), plugins, troca do endereço-base e formulários que enviem para fora.
+          {key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com"},
+          {key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups'},
+          {key: 'X-Permitted-Cross-Domain-Policies', value: 'none'},
         ],
       },
       ...IMMUTABLE_FOLDERS.map(folder => ({
