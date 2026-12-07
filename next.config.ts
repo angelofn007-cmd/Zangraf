@@ -1,10 +1,16 @@
 import type {NextConfig} from 'next';
+import {networkInterfaces} from 'node:os';
+
+/** Endereços deste computador na rede (Wi-Fi/cabo): com scripts/start-local.sh --celular, o site local abre no celular. */
+const LAN_ADDRESSES = Object.values(networkInterfaces()).flat().filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a!.address);
 
 /** Arquivos de public/ que não mudam de conteúdo sem mudar de nome. Ao trocar um deles, use um nome novo. */
 const IMMUTABLE_FOLDERS = ['fonts', 'vendor', 'sounds', 'textures'];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Só vale no modo de desenvolvimento (next dev); o site publicado ignora.
+  allowedDevOrigins: LAN_ADDRESSES,
   // AVIF quando o navegador aceita (fotos menores que em WebP); WebP para os demais.
   images: {formats: ['image/avif', 'image/webp']},
   async headers() {

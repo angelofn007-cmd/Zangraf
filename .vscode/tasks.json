@@ -19,6 +19,21 @@
         "pattern": { "regexp": "^(.*):(\\d+):(\\d+): (.*)$", "file": 1, "line": 2, "column": 3, "message": 4 },
         "background": { "activeOnStart": true, "beginsPattern": "Starting", "endsPattern": "Ready in" }
       }
+    },
+    {
+      "label": "Zangraf: abrir também no celular (mesmo Wi-Fi)",
+      "type": "shell",
+      "command": "/bin/zsh",
+      "args": ["${workspaceFolder}/scripts/start-local.sh", "--celular"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "runOptions": { "instanceLimit": 1 },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": {
+        "owner": "zangraf",
+        "pattern": { "regexp": "^(.*):(\\d+):(\\d+): (.*)$", "file": 1, "line": 2, "column": 3, "message": 4 },
+        "background": { "activeOnStart": true, "beginsPattern": "Starting", "endsPattern": "Ready in" }
+      }
     }
   ]
 }

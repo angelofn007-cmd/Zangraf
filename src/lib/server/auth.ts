@@ -1,6 +1,7 @@
 import 'server-only';
 import {betterAuth} from 'better-auth';
 import {nextCookies} from 'better-auth/next-js';
+import {networkInterfaces} from 'node:os';
 import {headers} from 'next/headers';
 import {getDatabase, getMysqlPool, databaseConfigured} from './db';
 import {emailConfigured, passwordResetEmail, sendEmail} from './email';
@@ -19,7 +20,10 @@ export function loopbackAliases(baseURL: string): string[] {
   try {
     const url = new URL(baseURL);
     if (!['127.0.0.1', 'localhost'].includes(url.hostname)) return [];
-    return ['127.0.0.1', 'localhost'].map(host => `${url.protocol}//${host}${url.port ? ':' + url.port : ''}`);
+    // Site local em desenvolvimento: aceita também os endereços deste computador na rede, para abrir no celular
+    // (scripts/start-local.sh --celular). Nunca no site publicado (NODE_ENV=production) nem com endereço de verdade.
+    const lan = process.env.NODE_ENV === 'production' ? [] : Object.values(networkInterfaces()).flat().filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a!.address);
+    return ['127.0.0.1', 'localhost', ...lan].map(host => `${url.protocol}//${host}${url.port ? ':' + url.port : ''}`);
   } catch { return []; }
 }
 /** A origem do pedido é o próprio site? (no site local, 127.0.0.1 e localhost valem igual) */
