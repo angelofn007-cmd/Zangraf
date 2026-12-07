@@ -39,6 +39,16 @@ export function Header({adminAuthorized = false, signedIn = false}: {adminAuthor
     window.addEventListener('resize', schedule);
     return () => { window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); cancelAnimationFrame(frame); };
   }, [pathname]);
+  // Menu aberto no celular: fecha ao trocar de página, com Esc ou tocando fora dele.
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false); };
+    const onPointer = (event: PointerEvent) => { if (headerRef.current && !headerRef.current.contains(event.target as Node)) setMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onPointer); };
+  }, [menuOpen]);
   return <header className="zg-header" ref={headerRef}>
     <Link href="/" className="zg-logo" aria-label="Zangraf, página inicial" onClick={() => setMenuOpen(false)}>
       <Image className="zg-logo-day" src="/brand/zangraf.png" alt="Zangraf" width={140} height={76} style={{height:'auto'}} loading="eager"/><Image className="zg-logo-night" src="/brand/zangraf-noite.png" alt="Zangraf" width={140} height={76} style={{height:'auto'}} loading="eager"/>
@@ -72,7 +82,7 @@ export function Footer({content}: {content: SiteContent}) {
       <div className="zg-foot-columns">
         <nav aria-label="Produtos"><h2>Explore a Zangraf</h2><Link href="/albuns">Álbuns</Link><Link href="/acessorios">Acessórios</Link><Link href="/estojos">Estojos</Link><Link href="/kits-layflat">Kits Layflat</Link></nav>
         <nav aria-label="Seu espaço de criação"><h2>Seu espaço de criação</h2><Link href="/diagramador">Diagramador</Link><Link href="/minha-conta/projetos">Meus projetos</Link><Link href="/minha-conta/pedidos">Meus pedidos</Link><Link href="/minha-conta">Minha conta</Link></nav>
-        <div><h2>Vamos conversar</h2>{content.contactEmail && <a href={'mailto:' + content.contactEmail}><Mail size={15} aria-hidden="true"/>{content.contactEmail}</a>}{content.whatsapp && <a href={'https://wa.me/' + content.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon/>WhatsApp</a>}{content.instagramUrl && <a href={content.instagramUrl} target="_blank" rel="noopener noreferrer"><Instagram size={15}/> Instagram</a>}{!hasContact && <p>Em breve, mais formas<br/>de falar com a Zangraf.</p>}</div>
+        <div><h2>Vamos conversar</h2>{content.contactEmail && <a href={'mailto:' + content.contactEmail}><Mail size={15} aria-hidden="true"/><span>{content.contactEmail.split('@')[0]}@<wbr/>{content.contactEmail.split('@').slice(1).join('@')}</span></a>}{content.whatsapp && <a href={'https://wa.me/' + content.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon/>WhatsApp</a>}{content.instagramUrl && <a href={content.instagramUrl} target="_blank" rel="noopener noreferrer"><Instagram size={15}/> Instagram</a>}{!hasContact && <p>Em breve, mais formas<br/>de falar com a Zangraf.</p>}</div>
         <Image className="zg-foot-hp" src="/brand/hp-logo.png" alt="Impresso em equipamentos HP" title="Impresso em equipamentos HP" width={88} height={88}/>
       </div>
       <div className="zg-foot-bottom"><span>© {new Date().getFullYear()} Zangraf · CNPJ 13.943.670/0001-93</span><span className="zg-foot-legal"><Link href="/privacidade">Privacidade</Link><Link href="/termos">Termos</Link><Link href="/trocas-e-reembolsos">Trocas e reembolsos</Link><Link href="/cookies">Cookies</Link><Link href="/direitos-autorais">Direitos autorais</Link><Link href="/licencas">Licenças</Link><CookieSettingsButton/></span></div>

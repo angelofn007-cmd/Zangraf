@@ -29,7 +29,7 @@ html[data-theme=dark] .ap-logo{filter:invert(1) hue-rotate(180deg)}
 .ap-stage{position:relative;width:100%;max-width:1500px;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);touch-action:pan-y}
 .ap-album{width:100%;display:flex;justify-content:center}
 /* O livro ocupa a largura da lâmina aberta; fechado, a capa fica numa metade (como o álbum de verdade) */
-.ap-book{position:relative;flex:0 1 auto;width:min(100%,calc((100dvh - 470px) * var(--ratio)));min-width:0;padding:12px 0 18px;perspective:2400px;animation:ap-open .9s var(--out) both}
+.ap-book{position:relative;flex:0 1 auto;width:min(100%,max(280px,calc((100dvh - 470px) * var(--ratio))));min-width:0;padding:12px 0 18px;perspective:2400px;animation:ap-open .9s var(--out) both}
 /* Escolhendo a foto: a página em destaque, com contorno amarelo */
 .ap-album.is-picking .ab-overlay{box-shadow:0 0 0 3px var(--yellow);transition:box-shadow .3s}
 @keyframes ap-open{from{opacity:0;transform:perspective(1400px) rotateX(10deg) translateY(30px) scale(.96)}}
@@ -230,3 +230,6 @@ html[data-theme=dark] .ap-logo{filter:invert(1) hue-rotate(180deg)}
  .ap-btn{padding:0 18px}
 }
 @media(prefers-reduced-motion:reduce){.ap *,.ap *:before,.ap *:after{animation:none!important;transition:none!important}.ap-seal circle,.ap-seal path{stroke-dashoffset:0}}
+
+/* Celular deitado (largo, mas baixo): o álbum cabe na altura da tela em vez de sumir. */
+@media(max-height:500px) and (orientation:landscape){.ap-book{width:min(100%,calc((100dvh - 40px) * var(--ratio)))}}

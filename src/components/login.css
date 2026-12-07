@@ -192,3 +192,11 @@ html[data-theme=dark] .auth-panel.auth-recover{background:var(--zg-surface);box-
 .auth-resend{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:13px;text-align:left}
 .auth-hint{margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
 html[data-theme=dark] .auth-support{background:rgba(255,255,255,.04)}
+
+/* Celular: a foto vira uma faixa baixa, para o formulário (e-mail e senha) aparecer logo na primeira tela. */
+@media(max-width:600px){
+ .auth-visual{min-height:92px;padding:10px}
+ .auth-visual-tag{padding:6px 11px}
+ .auth-shell .auth-panel{padding:20px 14px 20px}
+ .auth-home{margin:8px auto 8px}
+}

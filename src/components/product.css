@@ -131,3 +131,8 @@ html[data-theme=dark] .zp-book b{border-color:#0e0e0c;background:repeating-linea
 @media(max-width:360px){.zp-price strong{font-size:20px}.zp .zp-buy>.button.zg-button{padding:0 14px;font-size:14px}.zp-buy{gap:10px}.zp-book{width:38%}}
 @media(max-width:400px){.zp-option{gap:10px;padding:12px 34px 12px 12px}.zp-check{right:11px}.zp-swatch{flex-basis:26px;height:26px}.zp-leaf{flex-basis:20px}.zp-sheets-count strong{font-size:38px}}
 @media(prefers-reduced-motion:reduce){.zp *{animation:none!important;transition:none!important}}
+
+/* Celular: foto um pouco mais baixa para o nome do produto aparecer na primeira tela, acima da barra de compra. */
+@media(max-width:600px){.zp-photo{aspect-ratio:5/4}.zp-crumbs a{display:inline-block;padding-block:10px;margin-block:-10px}}
+/* Celular deitado: a foto cabe na altura da tela (o cabeçalho e a barra de compra ocupam parte dela). */
+@media(max-height:500px) and (orientation:landscape){.zp-photo{aspect-ratio:auto;height:calc(100dvh - 170px);min-height:180px}}

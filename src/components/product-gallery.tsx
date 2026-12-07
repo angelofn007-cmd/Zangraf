@@ -29,7 +29,7 @@ export function ProductGallery({product}:{product:Product}){
   if(!photos.length)return <div className="zp-photo"><ProductVisual product={product}/></div>;
   return <div className="zp-gallery">
     <div className="zp-photo" {...swipe}>
-      <button type="button" className="zp-photo-open" onClick={open} aria-label={`Ampliar foto ${index+1} de ${product.name}`}>
+      <button type="button" className="zp-photo-open" onClick={open} onKeyDown={event=>{if(many&&event.key==='ArrowLeft'){event.preventDefault();move(-1)}if(many&&event.key==='ArrowRight'){event.preventDefault();move(1)}}} aria-label={`Ampliar foto ${index+1} de ${product.name}`}>
         <Image key={selected} className="zp-photo-img" data-from={direction>0?'right':direction<0?'left':undefined} draggable={false} src={selected} alt={`${product.name} Zangraf, foto ${index+1}`} fill sizes="(max-width:900px) 92vw, 50vw" unoptimized={!selected.startsWith('/')} preload style={{objectFit:'contain'}}/>
         <span className="zp-photo-expand" aria-hidden="true"><Expand size={17}/></span>
       </button>

@@ -680,12 +680,12 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
     if(estimate?.quota&&estimate.quota-(estimate.usage??0)<incomingBytes*1.15+20*1024*1024)throw new Error('O navegador não tem espaço disponível para este lote. Libere espaço no dispositivo ou selecione menos fotos.');
    }
    if(navigator.storage?.persist)void navigator.storage.persist().catch(()=>false);
-   const photos: Photo[] = []; const rejected: string[] = [];
+   const photos: Photo[] = []; const rejected: string[] = []; let tooManyPixels = 0;
    for (const [index, file] of incoming.entries()) {
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > PHOTO_LIMIT) { rejected.push(file.name); continue; }
     try {
      const bitmap = await createImageBitmap(file);
-     if (bitmap.width * bitmap.height > 40000000 || !bitmap.width || !bitmap.height) { bitmap.close(); rejected.push(file.name); continue; }
+     if (bitmap.width * bitmap.height > 40000000 || !bitmap.width || !bitmap.height) { if (bitmap.width * bitmap.height > 40000000) tooManyPixels++; bitmap.close(); rejected.push(file.name); continue; }
      try{
       const preview=await makePhotoPreview(bitmap,1600);
       const thumbnail=await makePhotoPreview(bitmap,240);
@@ -705,7 +705,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
    // Fim: a animação comemora; só aparece aviso se algum arquivo ficou de fora.
    setImporting(state=>state&&{...state,done:state.total,total:photos.length,finished:true});
    window.setTimeout(()=>{setImporting(null);setRevealKey(k=>k+1);shown.forEach(URL.revokeObjectURL);},2300);
-   if(rejected.length)setNotice(`${rejected.length} arquivo(s) não foram importados: ${rejected.slice(0, 3).join(', ')}${rejected.length > 3 ? '…' : ''}. Use JPG, PNG ou WebP de até 50 MB e 40 megapixels.`);
+   if(rejected.length)setNotice(`${rejected.length} arquivo(s) não foram importados: ${rejected.slice(0, 3).join(', ')}${rejected.length > 3 ? '…' : ''}. Use JPG, PNG ou WebP de até 50 MB e 40 megapixels.${tooManyPixels ? ' Fotos de 48 MP do iPhone: em Ajustes › Câmera › Formatos, use 24 MP, ou exporte a foto num tamanho menor.' : ''}`);
   } catch (error) { setImporting(null); shown.forEach(URL.revokeObjectURL); setNotice(error instanceof Error ? error.message : 'Não foi possível importar as fotos.'); }
   finally { setBusy(false); if (fileInput.current) fileInput.current.value = ''; }
  }

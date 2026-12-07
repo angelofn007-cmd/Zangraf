@@ -143,3 +143,29 @@ export function printWarnings(project:LayoutProject):string[]{
  if(!project.printSpec)return ['O tamanho do álbum ainda não foi escolhido.'];
  return issueGroups(checkAlbum(project)).filter(group=>group.kind!=='limit-dpi'&&group.kind!=='duplicate').map(group=>`${ISSUE_INFO[group.kind].title}. ${ISSUE_INFO[group.kind].hint}`);
 }
+
+/**
+ * Este aparelho consegue montar os arquivos de impressão do projeto? O Safari do iPhone/iPad recusa telas de desenho
+ * acima de ~16,7 milhões de pixels (álbuns grandes a 300 dpi passam disso). Testa cada tamanho necessário antes de
+ * criar o pedido, para avisar logo no começo em vez de falhar no meio do envio.
+ */
+export function printFitsThisDevice(project:LayoutProject):boolean{
+ const sizes=new Set<string>();
+ const inside=project.productionModel?.insideMode==='spread';
+ try{
+  const page=printDimensions(projectSpec(project,0),inside);sizes.add(page.width+'x'+page.height);
+  for(const index of coverPageIndices(project.productionModel?.coverMode)){const cover=printDimensions(projectSpec(project,index),false);sizes.add(cover.width+'x'+cover.height);}
+ }catch{return true;/* formato inválido: a validação do envio mostra a mensagem certa */}
+ for(const size of sizes){
+  const [width,height]=size.split('x').map(Number);
+  const canvas=document.createElement('canvas');
+  try{
+   canvas.width=width;canvas.height=height;
+   const ctx=canvas.getContext('2d');if(!ctx)return false;
+   ctx.fillStyle='#000';ctx.fillRect(width-1,height-1,1,1);
+   if(ctx.getImageData(width-1,height-1,1,1).data[3]!==255)return false;
+  }catch{return false;}
+  finally{canvas.width=1;canvas.height=1;}
+ }
+ return true;
+}

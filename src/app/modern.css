@@ -286,6 +286,7 @@ html[data-theme=dark] .zg-pay-fields :is(input,textarea){background:var(--zg-ele
 .zg-pay-approve input{flex-shrink:0;width:18px;height:18px;margin-top:1px;accent-color:#252720}
 .zg-pay-progress{display:flex;align-items:center;gap:9px;margin:14px 0 0;font-size:13px;color:var(--ink)}
 .zg-pay-progress svg{animation:zg-spin 1s linear infinite;color:#5a5c38}
+.zg-pay-progress{flex-wrap:wrap}.zg-pay-keep{flex-basis:100%;padding-left:25px;font-size:12px;color:#6d6e64}
 @keyframes zg-spin{to{transform:rotate(360deg)}}
 html[data-theme=dark] .zg-pay-page :is(.zg-pay-approve){background:var(--zg-surface);border-color:var(--line)}
 /* Fundo da página inicial: tons mais firmes para aparecer igual em Mac e Windows.

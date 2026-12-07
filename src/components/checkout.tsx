@@ -67,7 +67,22 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
     if (!busy) return;
     const prevent = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
     window.addEventListener('beforeunload', prevent);
-    return () => window.removeEventListener('beforeunload', prevent);
+    // No celular, a tela apagando pausa o envio: pede para ela ficar acesa enquanto os arquivos sobem
+    // (o pedido cai quando a aba sai da frente, então é refeito quando ela volta). Sem suporte, só não pede.
+    let lock: {release: () => Promise<void>} | null = null, active = true;
+    const keepAwake = () => {
+      if (document.visibilityState !== 'visible') return;
+      const wakeLock = (navigator as Navigator & {wakeLock?: {request: (type: 'screen') => Promise<{release: () => Promise<void>}>}}).wakeLock;
+      wakeLock?.request('screen').then(sentinel => { if (active) lock = sentinel; else void sentinel.release().catch(() => {}); }).catch(() => {});
+    };
+    keepAwake();
+    document.addEventListener('visibilitychange', keepAwake);
+    return () => {
+      active = false;
+      window.removeEventListener('beforeunload', prevent);
+      document.removeEventListener('visibilitychange', keepAwake);
+      void lock?.release().catch(() => {});
+    };
   }, [busy]);
 
   const entries = useMemo(() => items.map(item => ({item, product: item.product || products.find(p => p.id === item.productId)})), [items]);
@@ -224,7 +239,7 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
         {!!warnings.length && <div className="zg-pay-warnings" role="alert"><strong><CircleAlert size={16} aria-hidden="true"/>Confira antes de enviar</strong><ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></div>}
         <label className="zg-pay-approve"><input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)}/><span>Revisei capas, páginas e enquadramentos e autorizo o envio desta versão para a Zangraf.</span></label>
         {personalized && <PersonalizedNotice checked={noticeAccepted} disabled={busy} onChange={setNoticeAccepted}/>}
-        {progress && <p className="zg-pay-progress" role="status" aria-live="polite"><LoaderCircle size={16} aria-hidden="true"/>{progress}</p>}
+        {progress && <p className="zg-pay-progress" role="status" aria-live="polite"><LoaderCircle size={16} aria-hidden="true"/>{progress}{busy && <small className="zg-pay-keep">Mantenha esta tela aberta até terminar.</small>}</p>}
         {error && <p className="zg-config-error" role="alert">{error}</p>}
         {orderId && !done && !busy && <p className="zg-pay-note">Pedido #{orderId.slice(0, 8)} em andamento. Se o envio foi interrompido, clique em Finalizar pedido de novo para retomar.</p>}
         <div className="zg-pay-actions">

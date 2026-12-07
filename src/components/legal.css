@@ -25,3 +25,15 @@ html[data-theme=dark] .zg-consent-actions .zg-consent-secondary:hover{border-col
 .zg-consent :is(button,a):focus-visible{outline:2px solid #1a8ae8;outline-offset:3px}
 .zg-foot-legal{display:flex;flex-wrap:wrap;gap:8px 16px}.zg-foot-legal button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}
 .ca-privacy-danger{margin-top:20px}
+
+.zg-consent p a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* Celular: banner mais baixo, para cobrir menos a página (mesmo destaque no "Aceitar todos"). */
+@media(max-width:480px){
+ .zg-consent{inset:auto 10px calc(10px + env(safe-area-inset-bottom));padding:14px 16px 10px}
+ .zg-consent h2{margin-bottom:4px;font-size:16px}
+ .zg-consent p{margin-bottom:8px;font-size:13.5px;line-height:1.45}
+ .zg-consent-actions{gap:8px;margin-top:8px}
+ .zg-consent-actions .zg-consent-accept{min-height:46px}
+ .zg-consent-actions .zg-consent-secondary{min-height:42px}
+ .zg-consent-link{margin-top:4px}
+}

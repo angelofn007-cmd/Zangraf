@@ -7,7 +7,7 @@ import {coverPageIndices} from '@/lib/cover-production';
 import {MAX_FILE_BYTES, MAX_FILE_MB} from '@/lib/file-limits';
 import {expectedPrintFiles} from '@/lib/order-rules';
 import {PERSONALIZED_NOTICE_VERSION} from '@/lib/personalized-notice';
-import {printWarnings, renderPrintJpeg} from './diagrammer-export';
+import {printFitsThisDevice, printWarnings, renderPrintJpeg} from './diagrammer-export';
 
 export type PaymentMethod = 'pix' | 'card';
 export type OrderDelivery = {name: string; cep: string; address: string; number: string; complement?: string; district?: string; city: string; state?: string; notes: string};
@@ -63,6 +63,7 @@ export async function submitOrder({items, phone, notes, delivery, shipping, paym
       if (expected.length !== project.spreads.length * (project.productionModel?.insideMode === 'spread' ? 1 : 2) + coverPageIndices(project.productionModel?.coverMode).length) throw new Error(`Confira a quantidade de páginas de ${product.name}.`);
       const spec = product.printSizes?.find(size => size.label === item.configuration.size);
       if (!spec || !project.printSpec || (['widthMm', 'heightMm', 'bleedMm', 'dpi'] as const).some(key => spec[key] !== project!.printSpec![key])) throw new Error(`Confira o formato de ${product.name} no diagramador.`);
+      if (!printFitsThisDevice(project)) throw new Error(`${product.name} tem um formato grande demais para os arquivos serem gerados neste aparelho. Seu projeto está salvo: finalize a compra pelo computador ou fale com a equipe.`);
       warnings.push(...printWarnings(project).map(warning => `${product.name}: ${warning}`));
       snapshots.set(item.id, project);
     }
@@ -71,8 +72,7 @@ export async function submitOrder({items, phone, notes, delivery, shipping, paym
   if (warnings.length && JSON.stringify(warnings) !== JSON.stringify(approvedWarnings)) return {status: 'warnings', warnings};
 
   const payload = {items: requestItems, phone, notes, delivery, paymentMethod, ...(shipping ? {shipping} : {})};
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(payload)));
-  const signature = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  const signature = await payloadSignature(JSON.stringify(payload));
   const key = 'zangraf-order-' + signature;
   let requestKey = sessionStorage.getItem(key);
   if (!requestKey) { requestKey = crypto.randomUUID(); sessionStorage.setItem(key, requestKey); }
@@ -104,4 +104,23 @@ export async function submitOrder({items, phone, notes, delivery, shipping, paym
   await post('/api/pedidos/enviar', {orderId: order.orderId});
   try { const sent = new Set(items.map(item => item.id)); writeCart(readCart().filter(item => !sent.has(item.id))); } catch { /* o pedido recebido continua válido */ }
   return {status: 'sent', orderId: order.orderId};
+}
+
+/**
+ * Assinatura do pedido, só para reconhecer um reenvio no mesmo navegador (chave do sessionStorage).
+ * crypto.subtle só existe em endereço seguro (https ou o próprio computador); aberto pelo IP da rede ele falta,
+ * e aí vale um resumo simples (FNV-1a de 64 bits em duas metades), que basta para esse uso.
+ */
+async function payloadSignature(text: string): Promise<string> {
+  if (globalThis.crypto?.subtle) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+  let a = 0x811c9dc5, b = 0x01000193 ^ text.length;
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index);
+    a = Math.imul(a ^ code, 0x01000193) >>> 0;
+    b = Math.imul(b ^ code, 0x5bd1e995) >>> 0;
+  }
+  return 'f' + a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
 }
