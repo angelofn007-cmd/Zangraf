@@ -240,6 +240,9 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
  const [urls, setUrls] = useState<Record<string, string>>({});
  const [thumbUrls,setThumbUrls]=useState<Record<string,string>>({});
  const [notice, setNotice] = useState('');
+ /** "Finalizar compra": salvando antes de abrir o pagamento, e o aviso que aparece na própria pré-view (o modal cobre os avisos do estúdio). */
+ const [buying, setBuying] = useState(false);
+ const [buyError, setBuyError] = useState('');
  const [busy, setBusy] = useState(false);
  const [saveState, setSaveState] = useState<SaveState>('pending');
  const [saveError, setSaveError] = useState('');
@@ -902,12 +905,17 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
  }
  function closeReview(){checkRun.current++;setChecking(false);setPrintOpen(false);}
  function showFinale(){
-  closeReview();preloadSounds();setPreviewPage(-1);setShareOpen(false);setShowPreview(true);
+  closeReview();preloadSounds();setPreviewPage(-1);setShareOpen(false);setBuyError('');setShowPreview(true);
  }
  async function continueOrder(){
-  if(!project!.cartItemId){setNotice('Este projeto não está vinculado ao carrinho. Configure seu álbum na loja para fazer o pedido.');return;}
-  if(projectPrintError||formatError){setNotice(projectPrintError||formatError);return;}
-  if(await persist())window.location.assign('/pagamento');
+  if(buying)return;
+  if(!project!.cartItemId){setBuyError('Este projeto não está vinculado ao carrinho. Configure seu álbum na loja para fazer o pedido.');return;}
+  if(projectPrintError||formatError){setBuyError(projectPrintError||formatError);return;}
+  setBuyError('');setBuying(true);
+  // Salva a versão final antes de sair; o pagamento lê o álbum salvo neste navegador.
+  if(await persist()){window.location.assign('/pagamento');return;}
+  setBuying(false);
+  setBuyError('Não foi possível salvar o álbum neste navegador, por isso o pagamento ainda não abriu. Se estiver numa janela privada (anônima), abra o site numa janela normal; se não, libere espaço no navegador e clique de novo.');
  }
  /** "Montar o álbum para mim": ordena por data, separa em momentos, escolhe layouts e centraliza rostos. */
  async function autoBuildAlbum(onlyIds?:string[]){
@@ -1382,8 +1390,9 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
    </div>
    <div className="dm-pv-actions">
     <button type="button" className={'dm-pv-btn dm-pv-send'+(shareOpen?' active':'')} aria-expanded={shareOpen} onClick={()=>setShareOpen(v=>!v)}><span className="dm-pv-btn-icon"><Send size={20}/></span><span className="dm-pv-btn-text">Enviar para o cliente aprovar</span></button>
-    <button type="button" className="dm-pv-btn dm-pv-buy" disabled={busy||!!projectPrintError||!project.cartItemId} onClick={()=>void continueOrder()}><span className="dm-pv-btn-icon"><ShoppingBag size={20}/></span><span className="dm-pv-btn-text">Finalizar compra</span><ArrowRight className="dm-pv-btn-arrow" size={20}/></button>
+    <button type="button" className="dm-pv-btn dm-pv-buy" disabled={busy||buying||!!projectPrintError||!project.cartItemId} aria-busy={buying||undefined} onClick={()=>void continueOrder()}><span className="dm-pv-btn-icon"><ShoppingBag size={20}/></span><span className="dm-pv-btn-text">{buying?'Abrindo o pagamento…':'Finalizar compra'}</span><ArrowRight className="dm-pv-btn-arrow" size={20}/></button>
    </div>
+   {buyError&&<p className="dm-pv-error" role="alert">{buyError}</p>}
   </dialog>
   {buildShow&&<BuildShow state={buildShow} urls={urls}/>}
   {focusOpen&&selectedPhoto&&urls[selectedPhoto.id]&&<PhotoFocus key={selectedPhoto.id+'-'+activePage+'-'+slotIndex} photo={selectedPhoto} url={urls[selectedPhoto.id]} slot={slot} width={spread?frameGeometry(spreadRectangles(spread)[slotIndex]||spreadRectangles(spread)[0],{...currentSpec,widthMm:currentSpec.widthMm*(activePage<0?.5:1)},activePage>=0,spread.spacing).image.w:currentSpec.widthMm} height={spread?frameGeometry(spreadRectangles(spread)[slotIndex]||spreadRectangles(spread)[0],{...currentSpec,widthMm:currentSpec.widthMm*(activePage<0?.5:1)},activePage>=0,spread.spacing).image.h:currentSpec.heightMm} findSubject={fresh=>photoSubject(selectedPhoto,fresh)} canFit={!!spread} onApply={applyFocus} onClose={()=>setFocusOpen(false)}/>}

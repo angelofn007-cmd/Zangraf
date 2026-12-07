@@ -2829,6 +2829,12 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 @keyframes dm-pv-shine{0%,60%{left:-40%}100%{left:130%}}
 .dm-studio .dm-pv-buy:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 .dm-pv-buy:disabled:after{display:none}
+/* Salvando antes de abrir o pagamento: continua amarelo, só muda o cursor. */
+.dm-studio .dm-pv-buy[aria-busy=true]:disabled{opacity:1;cursor:progress;box-shadow:0 10px 26px #e4d30066,inset 0 -3px 0 #0000001a}
+/* Aviso dentro da pré-view (os avisos do estúdio ficam atrás do modal). */
+.dm-pv-error{position:absolute;left:50%;bottom:124px;z-index:3;width:min(560px,calc(100% - 32px));margin:0;padding:12px 16px;border-radius:14px;background:#fdecea;color:#9b1c13;font:500 14px/1.45 Arial,Helvetica,sans-serif;text-align:center;box-shadow:0 12px 30px #0000002e;transform:translateX(-50%);animation:dm-pv-error-in .3s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes dm-pv-error-in{from{opacity:0;translate:0 8px}}
+@media(max-width:700px){.dm-pv-error{bottom:200px}}
 .dm-pv .dm-pv-btn:focus-visible{outline:3px solid #00aeef;outline-offset:3px}
 @media(max-width:700px){.dm-pv-actions{flex-direction:column;align-items:stretch}.dm-studio .dm-pv-btn{min-width:0}.dm-pv-word{font-size:32px}.dm-pv-eye{width:40px;height:40px}.dm-studio .dm-mode-toggle>button{width:64px;font-size:17px}.dm-mode-knob{width:64px}.dm-mode-toggle[data-mode='4d'] .dm-mode-knob{transform:translateX(64px)}}
 @media(prefers-reduced-motion:reduce){.dm-pv-eye,.dm-pv-eye svg,.dm-pv-eye svg circle,.dm-pv-word>b,.dm-pv-word>i,.dm-mode-knob,.dm-mode-knob:after,.dm-mode-ico,.dm-pv-buy:after{animation:none!important}.dm-mode-knob{transition:none}}
