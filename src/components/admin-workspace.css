@@ -25,3 +25,7 @@ html[data-theme=dark] .aw-badge.muted{background:#414139;color:#d2cfc2}
 html[data-theme=dark] .aw-dialog::backdrop{background:#000a}
 
 .aw-photo-drop{display:flex;flex-direction:column;align-items:center;gap:12px;padding:25px 16px;border:2px dashed var(--aw-border,#d6d3ca);border-radius:16px;text-align:center}.aw-photo-drop.is-dragging{border-color:#b49a00;background:#ffec4020}.aw-photo-drop input[hidden]{display:none}.aw-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.aw-photo-card{overflow:hidden;border:1px solid var(--aw-border,#d6d3ca);border-radius:12px;padding:8px}.aw-photo-card img{width:100%;height:140px;object-fit:contain;border-radius:6px}.aw-photo-card strong{display:block;font-size:12px;padding:8px 0}.aw-photo-actions{display:flex;gap:4px}.aw-photo-actions button{display:grid;place-items:center;flex:1;min-height:36px;border:1px solid var(--aw-border,#d6d3ca);border-radius:6px;background:transparent;color:inherit;cursor:pointer}.aw-photo-actions button:disabled{opacity:.3;cursor:default}.aw-photos details{margin-top:16px}.aw-photos summary{cursor:pointer;margin-bottom:12px}.aw-photos:disabled .aw-photo-drop{opacity:.6}
+
+/* Equipe: "Enviar link de nova senha" e "Autorizar/Remover" lado a lado, à direita. */
+.aw-team-actions{margin-left:auto;justify-content:flex-end}
+@media(max-width:760px){.aw-team-actions{margin-left:46px;justify-content:flex-start}.aw-team-actions .aw-button{font-size:10px}}

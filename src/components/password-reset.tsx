@@ -1,7 +1,8 @@
 'use client';
 import {useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft, ArrowUpRight, Eye, EyeOff, MessageCircle} from 'lucide-react';
+import {ArrowLeft, ArrowUpRight, Eye, EyeOff, Instagram, Mail, MessageCircle} from 'lucide-react';
+import {formatWhatsapp, hasSupport, supportMailto, whatsappLink, type SupportContacts} from '@/lib/support';
 import {authClient} from '@/lib/auth-client';
 import './login.css';
 
@@ -15,15 +16,29 @@ function Panel({title, lead, children}: {title: React.ReactNode; lead: string; c
   </div>;
 }
 
-/** "Esqueci minha senha": envia o link por e-mail, ou orienta a falar com a equipe quando o e-mail não está configurado. */
-export function ForgotPassword({emailEnabled, whatsapp}: {emailEnabled: boolean; whatsapp: string}) {
+/** Canais da Zangraf para quem não recebeu o link, não tem mais acesso ao e-mail ou prefere falar com alguém. */
+export function SupportBox({support, title = 'Precisa de ajuda?', lead = 'Não recebeu o e-mail ou não tem mais acesso a ele? A equipe Zangraf confirma seus dados e manda um link novo para você.'}: {support: SupportContacts; title?: string; lead?: string}) {
+  return <aside className="auth-support" aria-label="Falar com a Zangraf">
+    <strong>{title}</strong>
+    <p>{lead}</p>
+    {hasSupport(support)
+      ? <div className="auth-support-links">
+        {support.whatsapp && <a className="button zg-button auth-support-whatsapp" href={whatsappLink(support.whatsapp)} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} aria-hidden="true"/> WhatsApp {formatWhatsapp(support.whatsapp)}</a>}
+        {support.email && <a className="text-link" href={supportMailto(support.email)}><Mail size={15} aria-hidden="true"/> {support.email}</a>}
+        {support.instagramUrl && <a className="text-link" href={support.instagramUrl} target="_blank" rel="noopener noreferrer"><Instagram size={15} aria-hidden="true"/> Instagram</a>}
+      </div>
+      : <p className="auth-support-empty">Os canais de atendimento estão sendo preparados. Se você usa Gmail, tente entrar com o Google na tela de entrada.</p>}
+    <small>A Zangraf nunca pede sua senha. A equipe só envia um link para o e-mail da sua conta.</small>
+  </aside>;
+}
+
+/** "Esqueci minha senha": envia o link por e-mail; os canais da Zangraf ficam sempre à mão, e são o caminho principal quando o e-mail não está configurado. */
+export function ForgotPassword({emailEnabled, support}: {emailEnabled: boolean; support: SupportContacts}) {
   const [pending, setPending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState('');
   const [error, setError] = useState('');
-  if (!emailEnabled) return <Panel title={<>Esqueceu a <em>senha?</em></>} lead="Fale com a Zangraf pelo WhatsApp para recuperar o acesso. A equipe confirma seus dados e ajuda você a entrar de novo.">
-    {whatsapp
-      ? <a className="button zg-button auth-submit" href={'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent('Olá! Esqueci a senha da minha conta Zangraf.')} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true"/> Falar pelo WhatsApp</a>
-      : <p role="status" className="auth-status">Use os contatos no rodapé do site para falar com a equipe.</p>}
+  if (!emailEnabled) return <Panel title={<>Esqueceu a <em>senha?</em></>} lead="Fale com a Zangraf para recuperar o acesso. A equipe confirma seus dados e manda um link para você criar uma senha nova.">
+    <SupportBox support={support} title="Fale com a Zangraf" lead="Diga o e-mail da sua conta. Depois de confirmar que é você, a equipe ajuda você a entrar de novo."/>
   </Panel>;
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,23 +46,33 @@ export function ForgotPassword({emailEnabled, whatsapp}: {emailEnabled: boolean;
     setPending(true); setError('');
     try {
       const result = await authClient.requestPasswordReset({email, redirectTo: '/entrar/nova-senha'});
-      if (result.error) { setError(result.error.status === 429 ? 'Muitas tentativas. Aguarde um momento antes de tentar novamente.' : 'Não foi possível enviar agora. Tente novamente em instantes.'); return; }
-      setSent(true);
+      if (result.error) { setError(result.error.status === 429 ? 'Muitas tentativas. Aguarde alguns minutos antes de pedir outro link.' : 'Não foi possível enviar agora. Tente novamente em instantes.'); return; }
+      setSent(email);
     } catch { setError('Não foi possível conectar. Confira sua conexão e tente novamente.'); }
     finally { setPending(false); }
   }
   return <Panel title={<>Esqueceu a <em>senha?</em></>} lead="Informe o e-mail da sua conta. Enviamos um link para você criar uma nova senha.">
     {sent
-      ? <p role="status" className="auth-status">Se este e-mail tiver uma conta, o link chega em alguns minutos. Confira também a caixa de spam.</p>
+      ? <div className="auth-sent" role="status">
+        <p className="auth-status">Se <strong>{sent}</strong> tiver uma conta na Zangraf, o link chega em alguns minutos.</p>
+        <ul>
+          <li>O assunto é <strong>“Crie uma nova senha na Zangraf”</strong>.</li>
+          <li>Confira também as pastas spam, lixo eletrônico e promoções.</li>
+          <li>O link vale por 1 hora e só funciona uma vez.</li>
+        </ul>
+        <button type="button" className="text-link auth-resend" onClick={() => setSent('')}>Digitei o e-mail errado ou quero pedir outro link</button>
+      </div>
       : <form onSubmit={submit}>
         {error && <p role="alert" className="auth-error">{error}</p>}
-        <label>E-mail<input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
+        <label>E-mail<input name="email" type="email" autoComplete="email" required maxLength={254} autoFocus/></label>
         <button className="button zg-button auth-submit" disabled={pending}>{pending ? 'Enviando…' : <>Enviar link <ArrowUpRight size={18} aria-hidden="true"/></>}</button>
+        <p className="auth-hint">Criou a conta com o Google? Volte e use <strong>Entrar com Google</strong>, sem senha.</p>
       </form>}
+    <SupportBox support={support}/>
   </Panel>;
 }
 
-export function NewPassword({token, invalid}: {token: string; invalid: boolean}) {
+export function NewPassword({token, invalid, support}: {token: string; invalid: boolean; support: SupportContacts}) {
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState(invalid || !token ? 'Este link expirou ou já foi usado. Peça um novo.' : '');
@@ -80,5 +105,6 @@ export function NewPassword({token, invalid}: {token: string; invalid: boolean})
         <label>Repita a nova senha<input name="confirm" type={show ? 'text' : 'password'} autoComplete="new-password" required minLength={12} maxLength={128} disabled={!token || invalid}/></label>
         <button className="button zg-button auth-submit" disabled={pending || !token || invalid}>{pending ? 'Salvando…' : <>Salvar nova senha <ArrowUpRight size={18} aria-hidden="true"/></>}</button>
       </form>}
+    {!done && (invalid || !token || error) && <SupportBox support={support} lead="O link venceu, já foi usado ou não abre? Peça outro acima ou fale com a equipe Zangraf."/>}
   </Panel>;
 }

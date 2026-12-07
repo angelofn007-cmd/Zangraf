@@ -4,6 +4,8 @@ import {nextCookies} from 'better-auth/next-js';
 import {headers} from 'next/headers';
 import {getDatabase, getMysqlPool, databaseConfigured} from './db';
 import {emailConfigured, passwordResetEmail, sendEmail} from './email';
+import {getSupportContacts} from './content';
+import {clearLimit, limitKey} from './rate-limit';
 
 export function authenticationConfigured() {
   if (!databaseConfigured() || !process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 32 || !process.env.BETTER_AUTH_URL) return false;
@@ -36,11 +38,19 @@ function createAuth() {
     account: {accountLinking: {enabled: true, trustedProviders: ['google'], requireLocalEmailVerified: false}},
     emailAndPassword: {
       enabled: true, minPasswordLength: 12, maxPasswordLength: 128,
-      // "Esqueci minha senha" só funciona com e-mail configurado (RESEND_API_KEY + EMAIL_FROM).
+      // "Esqueci minha senha" só funciona com e-mail configurado (SMTP_* ou RESEND_API_KEY, mais EMAIL_FROM).
+      // O link vale 1 hora e uma única vez; trocar a senha encerra as sessões abertas em outros aparelhos.
       ...(emailConfigured() ? {
         revokeSessionsOnPasswordReset: true,
+        resetPasswordTokenExpiresIn: 60 * 60,
         sendResetPassword: async ({user, url}: {user: {email: string; name: string}; url: string}) => {
-          await sendEmail({to: user.email, ...passwordResetEmail(user.name, url)});
+          await sendEmail({to: user.email, ...passwordResetEmail(user.name, url, await getSupportContacts())});
+        },
+        onPasswordReset: async ({user}: {user: {id: string; email: string}}) => {
+          // Quem abriu o link provou que o e-mail é seu: a conta passa a constar como confirmada,
+          // e a pausa por senhas erradas (se houver) acaba, para a pessoa entrar na hora com a senha nova.
+          await getDatabase().query('UPDATE `user` SET emailVerified=true WHERE id=$1', [user.id]).catch(error => console.error('Confirmação do e-mail após nova senha:', (error as Error).message));
+          await clearLimit(limitKey('login', user.email));
         },
       } : {}),
     },
