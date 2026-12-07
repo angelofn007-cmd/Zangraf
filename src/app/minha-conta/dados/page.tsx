@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, BadgeCheck, Mail, ShieldCheck, UserRound } from 'lucide-react';
 import { headers } from 'next/headers';
-import { authenticationConfigured, getAuth, getSession, googleAuthenticationConfigured } from '@/lib/server/auth';
+import { authenticationConfigured, getAuth, getSession, googleAuthenticationConfigured, googleReachableHere } from '@/lib/server/auth';
 import { GoogleLinkButton, SignOut } from '@/components/login';
 import { isCertified } from '@/lib/server/customer-profile';
 
@@ -35,7 +35,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
     {googleAuthenticationConfigured() && <div className="ca-profile-cert ca-google">
       <span className={'cp-status' + (googleLinked ? ' is-done' : '')}>{googleLinked ? <><BadgeCheck size={16} aria-hidden="true" />Login com Google conectado</> : <><UserRound size={16} aria-hidden="true" />Login com Google</>}</span>
       <p>{googleLinked ? 'Você pode entrar com o Google ou com e-mail e senha.' : 'Conecte sua conta Google para entrar com um clique. Use a conta Google com o mesmo e-mail desta conta.'}</p>
-      {!googleLinked && <GoogleLinkButton />}
+      {!googleLinked && (await googleReachableHere() ? <GoogleLinkButton /> : <p className="ca-google-error">Para conectar o Google, abra o site pelo endereço oficial.</p>)}
       {googleMessage && <p role="status" className={google === 'erro' ? 'ca-google-error' : 'ca-google-ok'}>{googleMessage}</p>}
     </div>}
     <div className="ca-profile-cert">

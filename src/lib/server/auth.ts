@@ -93,6 +93,24 @@ function createAuth() {
 export function googleAuthenticationConfigured() {
   return authenticationConfigured() && Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim());
 }
+/**
+ * O Google devolve a pessoa sempre ao endereço oficial do site (BETTER_AUTH_URL). Se a página foi aberta por outro
+ * endereço (ex.: o celular entrando pelo IP do computador na rede, com o site configurado como 127.0.0.1), a volta
+ * cairia num endereço que aquele aparelho não abre ("O Safari não pode abrir a página"). Nesse caso o botão fica
+ * desligado com um aviso. No site no domínio o endereço é o mesmo e nada muda.
+ */
+export async function googleReachableHere() {
+  if (!googleAuthenticationConfigured()) return false;
+  try {
+    const base = new URL(process.env.BETTER_AUTH_URL!);
+    const host = (await headers()).get('host')?.toLowerCase();
+    if (!host) return true;
+    if (host === base.host.toLowerCase()) return true;
+    const loopback = ['127.0.0.1', 'localhost'];
+    const requested = new URL('http://' + host);
+    return loopback.includes(base.hostname) && loopback.includes(requested.hostname) && requested.port === base.port;
+  } catch { return true; }
+}
 let instance: ReturnType<typeof createAuth> | undefined;
 export function getAuth() { return instance ??= createAuth(); }
 export async function getSession() { return authenticationConfigured() ? getAuth().api.getSession({headers: await headers()}) : null; }

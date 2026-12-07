@@ -30,7 +30,7 @@ export function GoogleLinkButton(){
   return <><button type="button" className="ca-button ca-google-link" disabled={pending} onClick={()=>void link()}><GoogleMark/>{pending?'Conectando ao Google…':'Conectar conta Google'}</button>{error&&<p role="alert" className="ca-google-error">{error}</p>}</>;
 }
 
-export function Login({register=false,enabled=true,googleEnabled=false,googleError=null,destination='/minha-conta'}:{register?:boolean;enabled?:boolean;googleEnabled?:boolean;googleError?:'google'|'account_not_linked'|null;destination?:string}) {
+export function Login({register=false,enabled=true,googleEnabled=false,googleElsewhere=false,googleError=null,destination='/minha-conta'}:{register?:boolean;enabled?:boolean;googleEnabled?:boolean;googleElsewhere?:boolean;googleError?:'google'|'account_not_linked'|null;destination?:string}) {
   const router=useRouter();
   const [pending,setPending]=useState(false);
   const [error,setError]=useState(googleError==='account_not_linked'?GOOGLE_NOT_LINKED:googleError?'Não foi possível entrar com o Google. Tente novamente ou entre com e-mail e senha.':'');
@@ -79,7 +79,7 @@ export function Login({register=false,enabled=true,googleEnabled=false,googleErr
       <h1>{register?<>Comece uma <em>nova história.</em></>:<>Bom ter você <em>por aqui.</em></>}</h1>
       <p className="auth-lead">{studio&&!register?'Entre na sua conta para começar a diagramar. Seu álbum fica salvo em Meus projetos e você continua de onde parou.':register?'Salve seus álbuns e continue quando quiser. Entrega e pagamento ficam para o fim.':admin?'Entre com uma conta autorizada pela equipe Zangraf.':'Entre para salvar seus álbuns e continuar de onde parou.'}</p>
       <button type="button" className="google-sign-in" disabled={!enabled||!googleEnabled||pending} aria-describedby={!googleEnabled?'google-availability':undefined} onClick={()=>void signInWithGoogle()}><GoogleMark/>{googlePending?'Conectando ao Google…':'Entrar com Google'}</button>
-      {!googleEnabled&&<p id="google-availability" className="google-unavailable">Disponível em breve. Você pode continuar com seu e-mail.</p>}
+      {!googleEnabled&&<p id="google-availability" className="google-unavailable">{googleElsewhere?'O Google só funciona no endereço oficial do site. Por aqui, continue com seu e-mail.':'Disponível em breve. Você pode continuar com seu e-mail.'}</p>}
       {error&&<p role="alert" className="auth-error">{error}</p>}
       {!enabled?<div role="status" className="auth-status"><p>Estamos preparando o acesso às contas. O cadastro e o login estarão disponíveis em breve.</p><Link className="button zg-button" href="/albuns">Conhecer os álbuns <ArrowUpRight size={18}/></Link></div>:<>
         <div className="login-divider">ou continue com e-mail</div>
