@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, CreditCard, QrCode, Truck, ShieldCheck, Package, CircleAlert, LoaderCircle} from 'lucide-react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, Banknote, Check, CheckCircle2, CreditCard, QrCode, Truck, ShieldCheck, Package, CircleAlert, LoaderCircle} from 'lucide-react';
 import {readCart, type CartItem} from '@/lib/cart';
 import {productPrice} from '@/lib/pricing';
 import {isPersonalizable, products} from '@/lib/products';
@@ -134,6 +134,16 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
   const invalid = (key: keyof typeof form) => fieldError(key) ? {'aria-invalid': true as const, 'aria-describedby': 'pay-' + key + '-error'} : {};
   const errorText = (key: keyof typeof form) => fieldError(key) && <small id={'pay-' + key + '-error'} className="zg-pay-field-error"><CircleAlert size={12} aria-hidden="true"/>{fieldError(key)}</small>;
   const missing = Object.keys(deliveryErrors).length;
+  // Cada etapa pode ser aberta a qualquer hora; o pedido só fecha com as duas concluídas.
+  const deliveryDone = deliveryReady && quote.state !== 'loading' && !(quote.state === 'ok' && !shipping);
+  const paymentDone = approved && (!personalized || noticeAccepted);
+  const openStep = (next: 'entrega' | 'pagamento') => {
+    if (busy || next === step) return;
+    setError('');
+    if (next === 'entrega') setQuoteTry(t => t + 1);
+    setStep(next);
+  };
+  const reviewDelivery = () => { setTriedNext(true); openStep('entrega'); };
   function goToPayment() {
     if (!deliveryReady) {
       setTriedNext(true);
@@ -147,6 +157,7 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
 
   async function finish() {
     if (busyRef.current) return;
+    if (!deliveryDone) { reviewDelivery(); return; }
     if (!approved) { setError('Confirme que revisou os álbuns e os dados do pedido.'); return; }
     if (personalized && !noticeAccepted) { setError('Marque a caixa sobre produtos personalizados para finalizar o pedido.'); return; }
     busyRef.current = true; setBusy(true); setError('');
@@ -184,8 +195,14 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
 
   return <div className="zg-pay-layout">
     <div className="zg-pay-main">
-      <ol className="zg-pay-steps" aria-label="Etapas do pedido">
-        {['Entrega', 'Pagamento'].map((label, i) => <li key={label} className={(step === 'entrega' ? 0 : 1) >= i ? 'is-done' : ''} aria-current={(step === 'entrega' ? 0 : 1) === i ? 'step' : undefined}><span>{i + 1}</span>{label}</li>)}
+      <ol className={'zg-pay-steps' + (deliveryDone ? ' is-linked' : '')} aria-label="Etapas do pedido">
+        {([['entrega', 'Entrega', Truck, deliveryDone], ['pagamento', 'Pagamento', Banknote, paymentDone]] as const).map(([id, label, Icon, complete], i) => <li key={id} style={{['--i' as string]: String(i)}}>
+          <button type="button" className={'zg-pay-step zg-pay-step-' + id + (complete ? ' is-done' : '')} aria-current={step === id ? 'step' : undefined} disabled={busy} onClick={() => openStep(id)}>
+            <span className="zg-pay-step-num" key={complete ? 'ok' : 'n'}>{complete ? <Check size={13} strokeWidth={3} aria-hidden="true"/> : i + 1}</span>
+            <span className="zg-pay-step-icon" aria-hidden="true"><Icon size={17} strokeWidth={1.9}/></span>
+            {label}{complete && <span className="sr-only"> (concluída)</span>}
+          </button>
+        </li>)}
       </ol>
 
       {!enabled && <p className="zg-pay-alert" role="status"><CircleAlert size={16} aria-hidden="true"/>Os pedidos pelo site estarão disponíveis em breve. Seu carrinho e seus álbuns continuam salvos neste navegador.</p>}
@@ -242,10 +259,11 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
         {personalized && <PersonalizedNotice checked={noticeAccepted} disabled={busy} onChange={setNoticeAccepted}/>}
         {progress && <p className="zg-pay-progress" role="status" aria-live="polite"><LoaderCircle size={16} aria-hidden="true"/>{progress}{busy && <small className="zg-pay-keep">Mantenha esta tela aberta até terminar.</small>}</p>}
         {error && <p className="zg-config-error" role="alert">{error}</p>}
+        {!deliveryDone && <p className="zg-pay-pending" role="status"><Truck size={15} aria-hidden="true"/><span>Falta concluir a entrega para finalizar o pedido. <button type="button" onClick={reviewDelivery}>Completar a entrega</button></span></p>}
         {orderId && !done && !busy && <p className="zg-pay-note">Pedido #{orderId.slice(0, 8)} em andamento. Se o envio foi interrompido, clique em Finalizar pedido de novo para retomar.</p>}
         <div className="zg-pay-actions">
           <button type="button" className="back" disabled={busy} onClick={() => { setError(''); setStep('entrega'); setQuoteTry(t => t + 1); }}><ArrowLeft size={15}/> Voltar</button>
-          <button type="button" className="button zg-button" disabled={busy || !enabled || unavailable || !approved || (personalized && !noticeAccepted)} onClick={() => void finish()}>{busy ? 'Enviando…' : 'Finalizar pedido'} <ArrowRight size={16}/></button>
+          <button type="button" className="button zg-button" disabled={busy || !enabled || unavailable || !deliveryDone || !paymentDone} onClick={() => void finish()}>{busy ? 'Enviando…' : 'Finalizar pedido'} <ArrowRight size={16}/></button>
         </div>
       </section>}
     </div>

@@ -212,9 +212,9 @@ html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-car
 body:not(:has(.ss,.diagrammer-page)) .zg-cart-page .zg-cart-quantity button:hover:not(:disabled){background:var(--hp-blue);color:#fff}
 body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary,.zg-pay-done){background:#fff}
 html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.zg-cart-page .zg-order-summary,.zg-pay-done){background:var(--zg-surface)}
-body:not(:has(.ss,.diagrammer-page)) .zg-pay-steps li.is-done>span{background:var(--hp-blue);color:#fff}
-body:not(:has(.ss,.diagrammer-page)) :is(.zg-pay-card h2 svg,.zg-pay-method-icon,.zg-pay-progress svg){color:var(--hp-blue)}
-html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.zg-pay-card h2 svg,.zg-pay-method-icon,.zg-pay-progress svg){color:#5fb0f5}
+body:not(:has(.ss,.diagrammer-page)) .zg-pay-step.is-done .zg-pay-step-num{background:var(--hp-blue);color:#fff}
+body:not(:has(.ss,.diagrammer-page)) :is(.zg-pay-card h2 svg,.zg-pay-method-icon,.zg-pay-progress svg,.zg-pay-step-icon,.zg-pay-pending svg){color:var(--hp-blue)}
+html[data-theme=dark] body:not(:has(.ss,.diagrammer-page)) :is(.zg-pay-card h2 svg,.zg-pay-method-icon,.zg-pay-progress svg,.zg-pay-step-icon,.zg-pay-pending svg){color:#5fb0f5}
 body:not(:has(.ss,.diagrammer-page)) :is(.zg-pay-fields :is(input,textarea,select):focus){border-color:var(--hp-blue);box-shadow:0 0 0 4px rgba(26,138,232,.2)}
 body:not(:has(.ss,.diagrammer-page)) .zg-pay-method.is-active{border-color:var(--hp-blue);box-shadow:0 0 0 3px rgba(26,138,232,.2)}
 body:not(:has(.ss,.diagrammer-page)) .zg-pay-method.is-active .zg-pay-method-icon{background:var(--hp-blue);color:#fff}
