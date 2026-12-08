@@ -14,6 +14,8 @@ run git clone --quiet --depth 1 --branch "$BRANCH" "$REPO" "$NEW"
 run ln -s "$BASE/shared/.env" "$NEW/.env"
 cd "$NEW"
 run corepack pnpm install --frozen-lockfile
+# Primeira instalação: a montagem lê o banco, então as tabelas precisam existir antes.
+[ -e "$BASE/current" ] || run node --env-file=.env scripts/prepare-db.mjs
 run corepack pnpm build
 "$BASE/backup.sh"
 run node --env-file=.env scripts/prepare-db.mjs
