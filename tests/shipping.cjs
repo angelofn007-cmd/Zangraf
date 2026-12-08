@@ -36,6 +36,32 @@ test('Corpo da Frenet: valor da nota e itens; sem caixa para algum item, não co
  assert.equal(s.buildQuoteBody('16200773','01310100',[],rules),null);
 });
 
+test('Estojo do mesmo tamanho vai dentro da caixa do álbum; estojo a mais ou de outro tamanho vai separado',()=>{
+ const one=s.buildQuoteBody('16200773','01310100',[{product:album,configuration:cfg(),quantity:2,amountCents:45990},{product:estojo,configuration:cfg('',undefined),quantity:1,amountCents:12000}],rules);
+ assert.equal(one.ShippingItemArray.length,1,'o estojo vai junto com um dos álbuns');
+ assert.equal(one.ShipmentInvoiceValue,1039.8,'o valor do estojo continua na nota');
+ const extra=s.buildQuoteBody('16200773','01310100',[{product:album,configuration:cfg(),quantity:1,amountCents:1},{product:estojo,configuration:cfg('',undefined),quantity:3,amountCents:1}],rules);
+ assert.equal(extra.ShippingItemArray[1].Quantity,2,'só um estojo por álbum vai junto');
+ const rotated=s.buildQuoteBody('16200773','01310100',[{product:album,configuration:{...cfg(),size:'30 × 24 cm'},quantity:1,amountCents:1},{product:estojo,configuration:cfg('',undefined),quantity:1,amountCents:1}],[{kind:'album',weightKg:1,heightCm:1,widthCm:1,lengthCm:1},...rules]);
+ assert.equal(rotated.ShippingItemArray.length,1,'30 × 24 e 24 × 30 são o mesmo tamanho');
+ const other=s.buildQuoteBody('16200773','01310100',[{product:album,configuration:cfg(),quantity:1,amountCents:1},{product:estojo,configuration:{...cfg('',undefined),size:'30 × 30 cm'},quantity:1,amountCents:1}],rules);
+ assert.equal(other.ShippingItemArray.length,2);
+});
+
+test('Tabela da Zangraf: peso máximo do tamanho (7 kg; vidro 30 × 30 e 30 × 40, 17 kg), qualquer quantidade de lâminas',()=>{
+ const {SHIPPING_PACKAGES:t}=load('src/lib/shipping-packages.ts');
+ const a=(id,size)=>({...album,id,options:{...album.options,sizes:[size]}});
+ const pk=(p,size,sheets='10 lâminas',stock='500 g')=>s.packageFor(p,{size,sheets,cover:'',finish:'',stock},t);
+ for (const size of ['22 × 30 cm','30 × 22 cm','24 × 24 cm','24 × 30 cm','24 × 34 cm','34 × 24 cm','30 × 30 cm','30 × 40 cm']) {
+  assert.equal(pk(a('album-x',size),size).weightKg,7,size);
+  assert.deepEqual(pk(a('album-x',size),size,'60 lâminas','800 g'),pk(a('album-x',size),size),'10 ou 60 lâminas: mesmo peso');
+ }
+ assert.equal(pk(a('album-30x30-vidro','30 × 30 cm'),'30 × 30 cm').weightKg,17);
+ assert.equal(pk(a('album-30x40-vidro','30 × 40 cm'),'30 × 40 cm').weightKg,17);
+ for (const size of ['24 × 24 cm','30 × 30 cm','34 × 24 cm']) assert.ok(pk({...estojo,id:'estojo'},size,'',undefined),size);
+ assert.ok(pk({...album,id:'bolacha-redonda-10x10',kind:'accessory'},'10 × 10 cm','',undefined));
+});
+
 test('Preço da Frenet em texto ou número',()=>{
  assert.equal(s.priceToCents('21.48'),2148);assert.equal(s.priceToCents('21,48'),2148);assert.equal(s.priceToCents(19.07),1907);
  assert.equal(s.priceToCents('1.234,56'),123456);assert.equal(s.priceToCents('1,234.56'),123456);assert.equal(s.priceToCents('30'),3000);

@@ -65,17 +65,40 @@ export type FrenetQuoteBody = {
 };
 
 /** Corpo da cotação, ou null se algum item não tem caixa cadastrada. */
+/** Tamanho sem depender da orientação: "34 × 24 cm" e "24 × 34 cm" viram "24x34". */
+const sizeKey = (size: string) => (size.match(/\d+(?:[.,]\d+)?/g) ?? []).map(n => Number(n.replace(',', '.'))).sort((a, b) => a - b).join('x');
+
+/**
+ * Estojos que viajam dentro da caixa de um álbum do mesmo tamanho: o peso máximo do álbum já conta o estojo.
+ * Devolve, por linha de estojo, quantos vão junto (no máximo um estojo por álbum).
+ */
+function casesInsideAlbums(lines: readonly ShippingLine[]): Map<number, number> {
+  const albums = new Map<string, number>();
+  for (const line of lines) if (kindOf(line.product) === 'album') albums.set(sizeKey(line.configuration.size), (albums.get(sizeKey(line.configuration.size)) ?? 0) + line.quantity);
+  const inside = new Map<number, number>();
+  lines.forEach((line, index) => {
+    if (kindOf(line.product) !== 'case') return;
+    const key = sizeKey(line.configuration.size), free = albums.get(key) ?? 0, n = Math.min(free, line.quantity);
+    if (n > 0) { inside.set(index, n); albums.set(key, free - n); }
+  });
+  return inside;
+}
+
 export function buildQuoteBody(sellerCep: string, recipientCep: string, lines: readonly ShippingLine[], rules: readonly PackageRule[]): FrenetQuoteBody | null {
   const items: FrenetQuoteBody['ShippingItemArray'] = [];
   let invoiceCents = 0;
-  for (const line of lines) {
-    const pkg = packageFor(line.product, line.configuration, rules);
-    if (!pkg || !Number.isInteger(line.quantity) || line.quantity < 1) return null;
+  const inside = casesInsideAlbums(lines);
+  for (const [index, line] of lines.entries()) {
+    if (!Number.isInteger(line.quantity) || line.quantity < 1) return null;
     invoiceCents += line.amountCents * line.quantity;
+    const quantity = line.quantity - (inside.get(index) ?? 0);
+    if (quantity === 0) continue;
+    const pkg = packageFor(line.product, line.configuration, rules);
+    if (!pkg) return null;
     items.push({
       Weight: Math.round(pkg.weightKg * 1000) / 1000,
       Height: Math.ceil(pkg.heightCm * 10) / 10, Width: Math.ceil(pkg.widthCm * 10) / 10, Length: Math.ceil(pkg.lengthCm * 10) / 10,
-      Quantity: line.quantity, SKU: line.product.id, isFragile: false,
+      Quantity: quantity, SKU: line.product.id, isFragile: false,
     });
   }
   if (!items.length) return null;
