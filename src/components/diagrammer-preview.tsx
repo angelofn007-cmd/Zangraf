@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState,type CSSProperties,type DragEvent,type PointerEvent} from 'react';
+import {useEffect,useRef,useState,type CSSProperties,type DragEvent,type PointerEvent,type ReactNode} from 'react';
 import {ensureTextFonts} from '@/lib/album-fonts';
 import {TextureLayer,IconLayer,type IconInteractions} from './diagrammer-decoration';
 import {ImagePlus,TriangleAlert, RefreshCw} from 'lucide-react';
@@ -87,8 +87,9 @@ export function TextLayer({texts,width,height,selectedText,onTextSelect,onTextCh
    {selectedText===t.id&&handles.map(side=><span key={side} className={`zg-text-resize ${side}`} aria-hidden="true" title={side.length===2?'Arraste para aumentar ou diminuir o texto':side==='n'||side==='s'?'Arraste para mudar a altura':'Arraste para mudar a largura'} onPointerDown={e=>{if(e.button!==0)return;e.stopPropagation();e.preventDefault();begin(e,side,e.currentTarget.parentElement as HTMLElement)}}/>)}
   </button>:<span className="sr-only" key={t.id}>{t.text}</span>})}</div>;
 }
-type Interaction={mode?:'crop'|'position';onCropRequest?:()=>void;onSlotChange?:(index:number,patch:Partial<Slot>)=>void;onFrameChange?:(index:number,rect:FrameRect)=>void;onSlotSwap?:(from:number,to:number)=>void;onReplaceRequest?:(index:number)=>void;photoSizes?:PhotoSizes;guides?:boolean;hideFold?:boolean;compact?:boolean}&TextProps&IconInteractions;
-export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,spec,mode='crop',onCropRequest,onSlotChange,onFrameChange,onSlotSwap,onReplaceRequest,photoSizes,guides=false,hideFold=false,compact=false,selectedIcon,onIconSelect,onIconChange,...textProps}:{spread:Spread;urls:Images;selected?:number;ratio?:number;spec?:PrintSpec;onSelect?:(index:number)=>void;onPhotoDrop?:(index:number,id:string)=>void}&Interaction){
+type Interaction={mode?:'crop'|'position';onCropRequest?:()=>void;onSlotChange?:(index:number,patch:Partial<Slot>)=>void;onFrameChange?:(index:number,rect:FrameRect)=>void;onSlotSwap?:(from:number,to:number)=>void;onReplaceRequest?:(index:number)=>void;photoSizes?:PhotoSizes;guides?:boolean;hideFold?:boolean;compact?:boolean;
+ /** Camada de tela por cima da arte e abaixo dos botões do quadro (ex.: faixa da dobra da capa). */ overlay?:ReactNode}&TextProps&IconInteractions;
+export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,spec,mode='crop',onCropRequest,onSlotChange,onFrameChange,onSlotSwap,onReplaceRequest,photoSizes,guides=false,hideFold=false,compact=false,overlay,selectedIcon,onIconSelect,onIconChange,...textProps}:{spread:Spread;urls:Images;selected?:number;ratio?:number;spec?:PrintSpec;onSelect?:(index:number)=>void;onPhotoDrop?:(index:number,id:string)=>void}&Interaction){
  const [swapTarget,setSwapTarget]=useState<number|null>(null);
  const physical=spec||{...defaultPrintSpec(),widthMm:150*ratio};const stage=useRef<HTMLDivElement>(null);
  // Foto única (bolacha, quadro…): uma peça inteira, sem dobra no meio.
@@ -139,7 +140,7 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
   })}
   {!!spread.texts?.length&&<TextLayer texts={spread.texts} width={physical.widthMm*2} height={physical.heightMm} compact={compact} {...textProps}/>}
   {!!spread.icons?.length&&<IconLayer icons={spread.icons} width={physical.widthMm*2} height={physical.heightMm} selectedIcon={selectedIcon} onIconSelect={onIconSelect} onIconChange={onIconChange}/>}
-  {!noFold&&<span className="zg-fold" aria-hidden="true"/>}{physical.single==='round'&&<span className="zg-round-cut" aria-hidden="true"/>}{guides&&<div className="zg-safe-guide" aria-hidden="true" style={{inset:`${5/physical.heightMm*100}% ${5/(physical.widthMm*2)*100}%`,...(physical.single==='round'?{borderRadius:'50%'}:{})}}/>}
+  {!noFold&&<span className="zg-fold" aria-hidden="true"/>}{physical.single==='round'&&<span className="zg-round-cut" aria-hidden="true"/>}{overlay}{guides&&<div className="zg-safe-guide" aria-hidden="true" style={{inset:`${5/physical.heightMm*100}% ${5/(physical.widthMm*2)*100}%`,...(physical.single==='round'?{borderRadius:'50%'}:{})}}/>}
   {/* Alças por cima das guias, para não ficarem apagadas na margem. */}
   {mode==='position'&&!!onSelect&&!!onFrameChange&&selected!==undefined&&spread.slots[selected]&&(()=>{
    const rect=draft?.index===selected&&draft.rect?draft.rect:spreadRectangles(spread)[selected];if(!rect)return null;
@@ -148,11 +149,11 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
   })()}
  </div>;
 }
-export function AlbumCover({cover,urls,onPhotoDrop,ratio=1,back=false,spec,guides=false,mode,onCropRequest,onSlotChange,onFrameChange,onSlotSwap,onReplaceRequest,photoSizes,selected,onSelect,compact=false,selectedIcon,onIconSelect,onIconChange,...textProps}:{cover:Cover;urls:Images;ratio?:number;back?:boolean;spec?:PrintSpec;guides?:boolean;onPhotoDrop?:(id:string,index?:number)=>void;selected?:number;onSelect?:(index:number)=>void}&Interaction){
+export function AlbumCover({cover,urls,onPhotoDrop,ratio=1,back=false,spec,guides=false,mode,onCropRequest,onSlotChange,onFrameChange,onSlotSwap,onReplaceRequest,photoSizes,selected,onSelect,compact=false,overlay,selectedIcon,onIconSelect,onIconChange,...textProps}:{cover:Cover;urls:Images;ratio?:number;back?:boolean;spec?:PrintSpec;guides?:boolean;onPhotoDrop?:(id:string,index?:number)=>void;selected?:number;onSelect?:(index:number)=>void}&Interaction){
  const textCanvas=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{const canvas=textCanvas.current;if(!canvas)return;canvas.width=1000;canvas.height=Math.round(1000/ratio);const ctx=canvas.getContext('2d');if(ctx)drawCoverText(ctx,cover,1000,1000/ratio,back)},[cover,ratio,back]);
  const physical=spec||{...defaultPrintSpec(),widthMm:300*ratio};const bleed=physical.bleedMm;
- if(cover.composition)return <AlbumSpread spread={{...cover.composition,background:cover.color,texts:cover.texts,texture:cover.texture,surface:cover.surface,backgroundPhotoId:cover.backgroundPhotoId,icons:cover.icons}} urls={urls} ratio={ratio} spec={{...physical,widthMm:physical.widthMm/2}} selected={selected} onSelect={onSelect} onPhotoDrop={onPhotoDrop?(index,id)=>onPhotoDrop(id,index):undefined} mode={mode} onCropRequest={onCropRequest} onSlotChange={onSlotChange} onFrameChange={onFrameChange} onSlotSwap={onSlotSwap} onReplaceRequest={onReplaceRequest} photoSizes={photoSizes} guides={guides} hideFold compact={compact} selectedIcon={selectedIcon} onIconSelect={onIconSelect} onIconChange={onIconChange} {...textProps}/>;
+ if(cover.composition)return <AlbumSpread spread={{...cover.composition,background:cover.color,texts:cover.texts,texture:cover.texture,surface:cover.surface,backgroundPhotoId:cover.backgroundPhotoId,icons:cover.icons}} urls={urls} ratio={ratio} spec={{...physical,widthMm:physical.widthMm/2}} selected={selected} onSelect={onSelect} onPhotoDrop={onPhotoDrop?(index,id)=>onPhotoDrop(id,index):undefined} mode={mode} onCropRequest={onCropRequest} onSlotChange={onSlotChange} onFrameChange={onFrameChange} onSlotSwap={onSlotSwap} onReplaceRequest={onReplaceRequest} photoSizes={photoSizes} guides={guides} hideFold compact={compact} overlay={overlay} selectedIcon={selectedIcon} onIconSelect={onIconSelect} onIconChange={onIconChange} {...textProps}/>;
  const geometry={trim:{x:0,y:0,w:physical.widthMm,h:physical.heightMm},image:{x:-bleed,y:-bleed,w:physical.widthMm+bleed*2,h:physical.heightMm+bleed*2}};
  return <div className={`zg-cover ${cover.photo.photoId&&!cover.customText?'legacy-photo':''}`} style={{background:cover.color,color:cover.textColor,aspectRatio:ratio}} onDragOver={event=>{if(onPhotoDrop&&event.dataTransfer.types.includes('application/x-zangraf-photo'))event.preventDefault()}} onDrop={event=>{event.preventDefault();const id=event.dataTransfer.getData('application/x-zangraf-photo');if(id)onPhotoDrop?.(id)}}>
   <SurfaceLayer surface={cover.surface} width={physical.widthMm} height={physical.heightMm} bleed={bleed} compact={compact}/>
@@ -162,6 +163,6 @@ export function AlbumCover({cover,urls,onPhotoDrop,ratio=1,back=false,spec,guide
   <canvas ref={textCanvas} className="zg-cover-text-canvas" aria-label={cover.customText?undefined:`${back?'Verso':'Capa'}: ${cover.title}. ${cover.subtitle}`}/>
   {!!cover.texts?.length&&<TextLayer texts={cover.texts} width={physical.widthMm} height={physical.heightMm} compact={compact} {...textProps}/>}
   {!!cover.icons?.length&&<IconLayer icons={cover.icons} width={physical.widthMm} height={physical.heightMm} selectedIcon={selectedIcon} onIconSelect={onIconSelect} onIconChange={onIconChange}/>}
-  {guides&&<div className="zg-safe-guide" aria-hidden="true" style={{inset:`${5/physical.heightMm*100}% ${5/physical.widthMm*100}%`}}/>}
+  {guides&&<div className="zg-safe-guide" aria-hidden="true" style={{inset:`${5/physical.heightMm*100}% ${5/physical.widthMm*100}%`}}/>}{overlay}
  </div>;
 }

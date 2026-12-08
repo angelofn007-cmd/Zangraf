@@ -2928,3 +2928,7 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-finishing-mark.vertical.before{top:-10px}.dm-finishing-mark.vertical.after{bottom:-10px}
 .dm-finishing-mark.horizontal{height:0;width:10px;border-top-width:1.5px}
 .dm-finishing-mark.horizontal.before{left:-10px}.dm-finishing-mark.horizontal.after{right:-10px}
+/* Capa: a faixa escura da dobra fica dentro da capa, abaixo do botão de trocar foto e das alças do quadro. */
+.dm-cover-stage .zg-frame.is-selected,.dm-cover-stage .zg-frame.is-swap-target{z-index:auto}
+.dm-cover-stage .zg-swap-handle{z-index:13}
+.dm-cover-stage .zg-frame-handles{z-index:14}
