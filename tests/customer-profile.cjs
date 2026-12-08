@@ -19,6 +19,18 @@ test('CNPJ: aceita válidos e recusa dígitos errados e sequências repetidas',(
  assert.equal(doc.isValidCnpj('00000000000000'),false);
  assert.equal(doc.isValidCnpj('52998224725'),false);
 });
+test('CNPJ com letras (formato novo da Receita): valida, formata e guarda em maiúsculas',()=>{
+ assert.equal(doc.isValidCnpj('12.ABC.345/01DE-35'),true);
+ assert.equal(doc.isValidCnpj('12abc34501de35'),true);
+ assert.equal(doc.isValidCnpj('12.ABC.345/01DE-34'),false);
+ assert.equal(doc.isValidCnpj('12.ABC.345/01DE-3A'),false);
+ assert.equal(doc.isValidCnpj('AAAAAAAAAAAAAA'),false);
+ assert.equal(doc.formatCnpj('12abc34501de35'),'12.ABC.345/01DE-35');
+ assert.equal(doc.formatCnpj('12ab'),'12.AB');
+ assert.equal(doc.normalizeProfile({kind:'J',document:'12.abc.345/01de-35'}).document,'12ABC34501DE35');
+ assert.equal(doc.normalizeProfile({kind:'F',document:'529.982.247-2a5'}).document,'52998224725');
+ assert.deepEqual(doc.validateProfile(doc.normalizeProfile({kind:'J',document:'12.ABC.345/01DE-35'})),{});
+});
 test('CEP, UF e máscaras',()=>{
  assert.equal(doc.isValidCep('01310-100'),true);assert.equal(doc.isValidCep('0131010'),false);
  assert.equal(doc.isValidUf('sp'),true);assert.equal(doc.isValidUf('XX'),false);assert.equal(doc.UF_LIST.length,27);

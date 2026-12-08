@@ -4,7 +4,7 @@ import {getDatabase} from '../db';
 import {getPrintModels} from '../diagrammer-models';
 import {producao, ProducaoError, getProducaoConfig} from './client';
 import {
-  checkAgainstAny, documentSearchTerms, MapperError, maskDocument, onlyDigits, orderToOsBody, osNumber, pickSaxCustomer, profileToClienteBody, siteCapaSpecs, siteLaminaSpecs,
+  checkAgainstAny, documentKey, documentSearchTerms, MapperError, maskDocument, orderToOsBody, osNumber, pickSaxCustomer, profileToClienteBody, siteCapaSpecs, siteLaminaSpecs,
   type CustomerProfile, type DimensionCheck, type ProductMap, type SiteModelLike, type SiteOrderItem,
 } from './mappers';
 import type {OsConsulta, OsResposta, ProdutoSaxDetalhe, WebhookPayload} from './types';
@@ -70,7 +70,9 @@ async function profilesTableExists() {
 export async function listSiteCustomers({tier = 'todos', search = '', limit = 50, offset = 0}: {tier?: CustomerTier; search?: string; limit?: number; offset?: number}) {
   const db = getDatabase();
   const q = search.trim().slice(0, 120);
-  const digits = onlyDigits(q);
+  // Documento: letras e números (CNPJ alfanumérico); só vale como documento se tiver algum número.
+  const key = documentKey(q);
+  const digits = /\d/.test(key) ? key : '';
   limit = Math.min(Math.max(limit, 1), 100); offset = Math.max(offset, 0);
   const hasProfiles = await profilesTableExists();
   if (!hasProfiles) {

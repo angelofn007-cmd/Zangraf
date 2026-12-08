@@ -122,8 +122,8 @@ export function CustomerProfileForm({enabled, loadError, destination, account, i
       </fieldset>
 
       <div className="cp-grid">
-        {field('document', pessoa ? 'CPF' : 'CNPJ', {inputMode: 'numeric', autoComplete: 'off', placeholder: pessoa ? '000.000.000-00' : '00.000.000/0000-00', format: v => formatDocument(form.kind, v), required: true,
-          hint: pessoa ? undefined : 'Buscamos razão social e endereço da empresa direto na Receita.'})}
+        {field('document', pessoa ? 'CPF' : 'CNPJ', {inputMode: pessoa ? 'numeric' : 'text', autoCapitalize: pessoa ? undefined : 'characters', autoCorrect: 'off', spellCheck: false, autoComplete: 'off', placeholder: pessoa ? '000.000.000-00' : '00.000.000/0000-00', format: v => formatDocument(form.kind, v), required: true,
+          hint: pessoa ? undefined : 'Aceita CNPJ com letras. Buscamos razão social e endereço da empresa direto na Receita.'})}
         {pessoa && field('name', 'Nome completo', {autoComplete: 'name', maxLength: 100, required: true})}
         {pessoa && field('email', 'E-mail', {type: 'email', autoComplete: 'email', maxLength: 254, required: true})}
         {field('phone', 'Telefone / WhatsApp', {inputMode: 'tel', autoComplete: 'tel', placeholder: '(00) 00000-0000', format: formatPhone, optional: !pessoa, required: pessoa})}

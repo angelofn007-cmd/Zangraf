@@ -12,11 +12,13 @@ export class MapperError extends Error {
 // ---------- Documentos ----------
 export const onlyDigits = (value: unknown) => typeof value === 'string' || typeof value === 'number' ? String(value).replace(/\D/g, '') : '';
 export const formatCpf = (value: string) => onlyDigits(value).replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
-export const formatCnpj = (value: string) => onlyDigits(value).replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+/** CPF/CNPJ só com letras maiúsculas e números (o CNPJ pode ter letras desde 2026). */
+export const documentKey = (value: unknown) => typeof value === 'string' || typeof value === 'number' ? String(value).toUpperCase().replace(/[^0-9A-Z]/g, '') : '';
+export const formatCnpj = (value: string) => documentKey(value).replace(/^(\w{2})(\w{3})(\w{3})(\w{4})(\d{2})$/, '$1.$2.$3/$4-$5');
 export const formatCep = (value: string) => onlyDigits(value).replace(/^(\d{5})(\d{3})$/, '$1-$2');
 /** Documento mascarado para listas: mostra só o miolo (CPF ***.456.789-** / CNPJ **.345.678/0001-**). */
 export function maskDocument(value: string | null | undefined): string {
-  const d = onlyDigits(value ?? '');
+  const d = documentKey(value ?? '');
   if (d.length === 11) return `***.${d.slice(3, 6)}.${d.slice(6, 9)}-**`;
   if (d.length === 14) return `**.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-**`;
   return d ? '•••' : '';
@@ -35,7 +37,7 @@ const plainName = (value: unknown) => String(value ?? '').normalize('NFD').repla
 
 /** Termos para procurar o documento no SAX, que guarda CPF/CNPJ com pontos e traço. */
 export const documentSearchTerms = (document: string) => {
-  const d = onlyDigits(document);
+  const d = documentKey(document);
   return [d.length === 14 ? formatCnpj(d) : formatCpf(d), d];
 };
 
@@ -45,9 +47,9 @@ export const documentSearchTerms = (document: string) => {
  * nome parecido sozinho poderia ligar o pedido à pessoa errada.
  */
 export function pickSaxCustomer(candidates: ClienteSax[], document: string, confirmedName?: string | null): ClienteSax | null {
-  const doc = onlyDigits(document);
+  const doc = documentKey(document);
   const list = [...new Map(candidates.map(c => [c.codigo, c])).values()];
-  const same = list.filter(c => doc && onlyDigits(c.cpf_cnpj ?? '') === doc);
+  const same = list.filter(c => doc && documentKey(c.cpf_cnpj ?? '') === doc);
   if (same.length) return same.find(c => c.ativo !== false && !c.bloqueado) ?? same.find(c => c.ativo !== false) ?? same[0];
   const name = plainName(confirmedName);
   const named = name ? list.filter(c => !onlyDigits(c.cpf_cnpj ?? '') && [c.nome, c.razao_social].some(n => plainName(n) === name)) : [];
@@ -62,13 +64,13 @@ const FISICA_FIELDS: [keyof CustomerProfile, string][] = [
 /** Perfil certificado → corpo do POST /cliente. PJ manda só o CNPJ; PF manda todos os dados. */
 export function profileToClienteBody(profile: CustomerProfile): ClienteBody {
   if (!profile.certified_at) throw new MapperError('Só clientes com cadastro certificado podem ser enviados ao SAX.');
-  const doc = onlyDigits(profile.document);
+  const doc = documentKey(profile.document);
   if (profile.kind === 'J') {
     if (doc.length !== 14) throw new MapperError('CNPJ inválido no cadastro do cliente.', ['CNPJ']);
     return {cnpj: formatCnpj(doc)};
   }
   if (profile.kind !== 'F') throw new MapperError('Tipo de cadastro desconhecido (use F ou J).');
-  if (doc.length !== 11) throw new MapperError('CPF inválido no cadastro do cliente.', ['CPF']);
+  if (!/^\d{11}$/.test(doc)) throw new MapperError('CPF inválido no cadastro do cliente.', ['CPF']);
   const missing = FISICA_FIELDS.filter(([key]) => !String(profile[key] ?? '').trim()).map(([, label]) => label);
   if (onlyDigits(profile.cep).length !== 8 && !missing.includes('CEP')) missing.push('CEP');
   if (missing.length) throw new MapperError('Complete o cadastro do cliente: ' + missing.join(', ') + '.', missing);

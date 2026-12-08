@@ -16,11 +16,17 @@ test('Cadastro sem certificado ou incompleto não é enviado',()=>{
  assert.throws(()=>m.profileToClienteBody({...pf,phone:'',city:' '}),e=>e.missing.includes('telefone')&&e.missing.includes('cidade'));
  assert.throws(()=>m.profileToClienteBody({...pf,document:'123'}),/CPF/);
  assert.throws(()=>m.profileToClienteBody({...pf,kind:'J',document:'123'}),/CNPJ/);
+ assert.deepEqual(m.profileToClienteBody({...pf,kind:'J',document:'12ABC34501DE35'}),{cnpj:'12.ABC.345/01DE-35'});
+ assert.throws(()=>m.profileToClienteBody({...pf,document:'1234567890A'}),/CPF/);
 });
 test('Documento mascarado nas listas',()=>{
  assert.equal(m.maskDocument('12345678909'),'***.456.789-**');
  assert.equal(m.maskDocument('12.345.678/0001-90'),'**.345.678/0001-**');
  assert.equal(m.maskDocument(null),'');
+ assert.equal(m.maskDocument('12ABC34501DE35'),'**.ABC.345/01DE-**');
+ assert.deepEqual(m.documentSearchTerms('12abc34501de35'),['12.ABC.345/01DE-35','12ABC34501DE35']);
+ const sax=[{codigo:1,cpf_cnpj:'12.ABC.345/01DE-35',ativo:true},{codigo:2,cpf_cnpj:'12.345.678/0001-90',ativo:true}];
+ assert.equal(m.pickSaxCustomer(sax,'12ABC34501DE35')?.codigo,1);
 });
 
 const orderId='8f2c1e0a-5b7d-4c1e-9a3f-2d6b8e4f1a90';

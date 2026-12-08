@@ -94,7 +94,8 @@ export async function listProfiles({tier = 'todos', search = '', limit = 50, off
   const term = search.trim().slice(0, 100);
   if (term) {
     params.push('%' + term.replace(/[\\%_]/g, c => '\\' + c) + '%');
-    const digits = term.replace(/\D/g, '');
+    const key = term.toUpperCase().replace(/[^0-9A-Z]/g, '');
+    const digits = /\d/.test(key) ? key : '';
     const documentClause = digits.length >= 3 ? ` OR p.document LIKE $${params.push('%' + digits + '%')}` : '';
     where.push(`(u.name LIKE $1 OR u.email LIKE $1${documentClause})`);
   }

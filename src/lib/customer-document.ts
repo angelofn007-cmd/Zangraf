@@ -14,9 +14,12 @@ export type CustomerProfileErrors = Partial<Record<CustomerProfileField, string>
 export const UF_LIST = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'] as const;
 
 export const onlyDigits = (value: unknown) => typeof value === 'string' ? value.replace(/\D/g, '') : '';
+/** CNPJ em maiúsculas, só letras e números: desde 2026 a Receita emite CNPJ com letras nas 12 primeiras posições. */
+export const cleanCnpj = (value: unknown) => typeof value === 'string' ? value.toUpperCase().replace(/[^0-9A-Z]/g, '') : '';
 
+// Cada caractere vale o código ASCII menos 48: 0-9 valem 0-9 e A-Z valem 17-42 (regra do CNPJ alfanumérico).
 function checkDigit(digits: string, weights: number[]) {
-  const sum = weights.reduce((total, weight, i) => total + Number(digits[i]) * weight, 0);
+  const sum = weights.reduce((total, weight, i) => total + (digits.charCodeAt(i) - 48) * weight, 0);
   const rest = sum % 11;
   return rest < 2 ? 0 : 11 - rest;
 }
@@ -31,8 +34,8 @@ export function isValidCpf(value: unknown) {
 }
 
 export function isValidCnpj(value: unknown) {
-  const d = onlyDigits(value);
-  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+  const d = cleanCnpj(value);
+  if (!/^[0-9A-Z]{12}\d{2}$/.test(d) || /^(.)\1{13}$/.test(d)) return false;
   const first = checkDigit(d, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
   const second = checkDigit(d, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
   return first === Number(d[12]) && second === Number(d[13]);
@@ -47,7 +50,7 @@ export function formatCpf(value: string) {
   return onlyDigits(value).slice(0, 11).replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1-$2');
 }
 export function formatCnpj(value: string) {
-  return onlyDigits(value).slice(0, 14).replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
+  return cleanCnpj(value).slice(0, 14).replace(/^(\w{2})(\w)/, '$1.$2').replace(/^(\w{2})\.(\w{3})(\w)/, '$1.$2.$3').replace(/\.(\w{3})(\w)/, '.$1/$2').replace(/(\w{4})(\w)/, '$1-$2');
 }
 export const formatDocument = (kind: CustomerKind, value: string) => kind === 'F' ? formatCpf(value) : formatCnpj(value);
 export const formatCep = (value: string) => onlyDigits(value).slice(0, 8).replace(/^(\d{5})(\d)/, '$1-$2');
@@ -63,13 +66,14 @@ const LIMITS: Record<Exclude<CustomerProfileField, 'kind'>, number> = {
   document: 20, name: 100, email: 254, phone: 22, cep: 9, street: 160, number: 20, complement: 80, district: 80, city: 80, state: 2,
 };
 
-/** Normaliza qualquer entrada (corpo da API ou formulário) para o formato salvo: textos aparados, documentos e CEP só com dígitos. */
+/** Normaliza qualquer entrada (corpo da API ou formulário) para o formato salvo: textos aparados, CPF e CEP só com dígitos, CNPJ só com letras maiúsculas e dígitos. */
 export function normalizeProfile(raw: unknown): CustomerProfileInput {
   const data = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
   const text = (key: Exclude<CustomerProfileField, 'kind'>) => typeof data[key] === 'string' ? (data[key] as string).trim().replace(/\s+/g, ' ').slice(0, LIMITS[key]) : '';
+  const kind: CustomerKind = data.kind === 'F' ? 'F' : 'J';
   return {
-    kind: data.kind === 'F' ? 'F' : 'J',
-    document: onlyDigits(data.document).slice(0, 14),
+    kind,
+    document: kind === 'F' ? onlyDigits(data.document).slice(0, 14) : cleanCnpj(data.document).slice(0, 14),
     name: text('name'), email: text('email').toLowerCase(), phone: formatPhone(text('phone')),
     cep: onlyDigits(data.cep).slice(0, 8), street: text('street'), number: text('number'), complement: text('complement'),
     district: text('district'), city: text('city'), state: text('state').toUpperCase(),
@@ -85,7 +89,7 @@ export function validateProfile(input: CustomerProfileInput): CustomerProfileErr
   const errors: CustomerProfileErrors = {};
   if (input.kind === 'J') {
     if (!input.document) errors.document = 'Informe o CNPJ da empresa.';
-    else if (!isValidCnpj(input.document)) errors.document = 'Este CNPJ não é válido. Confira os números.';
+    else if (!isValidCnpj(input.document)) errors.document = 'Este CNPJ não é válido. Confira as letras e os números.';
     if (input.phone && !isValidPhone(input.phone)) errors.phone = 'Informe o telefone com DDD.';
     return errors;
   }
