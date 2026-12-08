@@ -2,7 +2,7 @@
 import React,{useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
 import {PreviewIntro} from './diagrammer-intro';
 import {ChevronLeft,ChevronRight,Rotate3d,Box} from 'lucide-react';
-import {projectSpec,defaultCover,defaultBackCover,type LayoutProject} from '@/lib/layout-projects';
+import {projectSpec,defaultCover,defaultBackCover,isSinglePhotoProject,type LayoutProject} from '@/lib/layout-projects';
 import {coverSpineMm} from '@/lib/album-layouts';
 import {coverPageIndices} from '@/lib/cover-production';
 import {AlbumCover,AlbumSpread} from './diagrammer-preview';
@@ -175,9 +175,22 @@ function FourDView({project,urls,start=true}:{project:LayoutProject;urls:Record<
 function coverRatio(project:LayoutProject,index:number){const spec=projectSpec(project,-1);if(!isWrap(project)){const s=projectSpec(project,index);return s.widthMm/s.heightMm;}const spine=coverSpineMm(project),face=(spec.widthMm-spine)/2;return (index===-1?face:face+spine)/spec.heightMm;}
 const shortLabel=(index:number)=>index===-1?'Capa':index===-2?'Verso':String(index+1);
 
-export function AlbumFlipbook({project,urls,index,onChange,numbers}:{project:LayoutProject;urls:Record<string,string>;index:number;onChange:(index:number)=>void;
+type FlipbookProps={project:LayoutProject;urls:Record<string,string>;index:number;onChange:(index:number)=>void;
  /** Aprovação: fotos numeradas (1 a 10) por cima da lâmina, marcadas as que têm pedido; `flash` pisca uma foto. */
- numbers?:{marks:Record<number,number[]>;flash?:{page:number;photo:number;key:number}|null}}){
+ numbers?:{marks:Record<number,number[]>;flash?:{page:number;photo:number;key:number}|null}};
+/** Prévia: álbum para folhear; produto de foto única (bolacha, quadro…) aparece inteiro, sem livro. */
+export function AlbumFlipbook(props:FlipbookProps){
+ if(isSinglePhotoProject(props.project))return <SinglePhotoPreview project={props.project} urls={props.urls}/>;
+ return <BookFlipbook {...props}/>;
+}
+function SinglePhotoPreview({project,urls}:{project:LayoutProject;urls:Record<string,string>}){
+ const spec=projectSpec(project,0),ratio=spec.widthMm*2/spec.heightMm;
+ return <section className="dm-flipbook dm-single-preview" aria-label="Prévia da peça">
+  <div className="dm-book-stage"><div className={'dm-single-piece'+(spec.single==='round'?' is-round':'')} style={{aspectRatio:ratio,width:`min(100%, calc((100dvh - 330px) * ${ratio}))`}}><Artwork project={project} index={0} urls={urls}/></div></div>
+  <p className="dm-single-caption">{project.name}<small>{spec.single==='round'?'Corte redondo':'Foto inteira'} · {((spec.widthMm*2)/10).toLocaleString('pt-BR')} × {(spec.heightMm/10).toLocaleString('pt-BR')} cm</small></p>
+ </section>;
+}
+function BookFlipbook({project,urls,index,onChange,numbers}:FlipbookProps){
  const indices=bookIndices(project),position=Math.max(0,indices.indexOf(index));
  const [turn,setTurn]=useState<{to:number;direction:1|-1;ready?:boolean}|null>(null),[flat]=useState(false),[shine,setShine]=useState(0),[spineOpen,setSpineOpen]=useState(()=>indices.includes(-1));
  // Ao abrir a prévia: abertura animada (impressora → caixa → caminhão → casa) e depois o álbum no 4D.

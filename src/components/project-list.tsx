@@ -77,7 +77,7 @@ export function ProjectList(){
        <button type="submit" aria-label="Salvar nome" title="Salvar"><Check size={16}/></button>
        <button type="button" aria-label="Cancelar" title="Cancelar" onClick={()=>setRenaming(null)}><X size={16}/></button>
       </form>:<h3>{name}</h3>}
-      <p>{p.spreads.length} {p.spreads.length===1?'lâmina':'lâminas'} · {photos} {photos===1?'foto':'fotos'}</p>
+      <p>{p.printSpec?.single!==undefined?'Foto única':`${p.spreads.length} ${p.spreads.length===1?'lâmina':'lâminas'}`} · {photos} {photos===1?'foto':'fotos'}</p>
       <div className="ca-album-foot">
        <span className={'ca-expiry'+(days<=1?' soon':'')} title={`Os álbuns ficam salvos neste navegador por ${PROJECT_LIFETIME_DAYS} dias depois da última alteração.`}><Clock size={13} aria-hidden="true"/>{days===0?'Expira hoje':days===1?'Expira amanhã':`Expira em ${days} dias`}</span>
        <span className="ca-tools">

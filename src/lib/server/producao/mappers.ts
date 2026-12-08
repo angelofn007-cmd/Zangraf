@@ -125,6 +125,8 @@ export function laminaCodeFor(maps: ProductMap[], item: SiteOrderItem): number |
   const stock = item.configuration?.stock ?? item.productionModel?.stock ?? null;
   const map = resolveProductMap(maps, item.productId ?? item.product?.id ?? '', stock);
   if (!map) return null;
+  // Estojo/acessório (ex.: bolacha de foto única): o arquivo vai com o código do próprio produto.
+  if (map.slots?.length && (map.tipo === 'estojo' || map.tipo === 'acessorio')) return map.slots.find(slot => slot.parte === 'componente' && slot.codigo)?.codigo ?? null;
   if (map.slots?.length) return laminaSlotFor(map.slots, stock, item.configuration?.finish ?? null)?.codigo ?? null;
   return map.laminaCodigo ?? null;
 }

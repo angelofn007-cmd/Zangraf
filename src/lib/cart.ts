@@ -1,4 +1,4 @@
-import {usesAlbumLayout} from './products';
+import {usesAlbumLayout,usesDiagrammer} from './products';
 import {parseProduct} from './product-validation';
 import {products, displayProductText, type Configuration, type Product} from './products';
 import {ALBUM_SHEET_OPTIONS, ALBUM_STOCK_OPTIONS} from './album-options';
@@ -165,7 +165,7 @@ export function cartTotals(items: CartItem[], catalog: Product[] = products): Ca
   const product = item.product || catalog.find(entry => entry.id === item.productId);
   if (!product) return {item, unitCents: null, lineCents: null, issue: 'unavailable'};
   const unitCents = productPrice(product, item.configuration);
-  const issue: CartIssue | undefined = unitCents === null ? 'no-price' : usesAlbumLayout(product) && !item.layoutProjectId ? 'needs-design' : undefined;
+  const issue: CartIssue | undefined = unitCents === null ? 'no-price' : usesDiagrammer(product) && !item.layoutProjectId ? 'needs-design' : undefined;
   return {item, product, unitCents, lineCents: unitCents === null ? null : unitCents * item.quantity, issue};
  });
  return {

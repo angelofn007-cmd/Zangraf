@@ -3,8 +3,8 @@ import {ALBUM_FONTS,type AlbumFont} from './album-fonts';
 import {ALBUM_ICONS,TEXTURES,type AlbumIcon,type TextureName,isSurface,type SurfaceName} from './album-decorations';
 import {coverRegions} from './album-layouts';
 import {coverPageIndices,type CoverMode,type CoverMargins} from './cover-production';
-import type { Configuration } from './products';
-import {configuredSheetCount,physicalPrintDimensions,validatePhysicalPrintSpec,MAX_ALBUM_SHEETS} from './print-rules';
+import type { Configuration, PrintSize, Product } from './products';
+import {configuredSheetCount,physicalPrintDimensions,validatePhysicalPrintSpec,MAX_ALBUM_SHEETS,type SinglePhotoShape} from './print-rules';
 
 export type LayoutName = 'inteira' | 'dupla' | 'quatro' | 'editorial' | 'seis' | 'respiro' | 'livre';
 /** `takenAt`: quando a foto foi tirada (EXIF), em ms; ausente se o arquivo não tiver essa informação. */
@@ -16,7 +16,8 @@ export type AlbumText = {id:string;text:string;x:number;y:number;width:number;fo
 export type LayoutSpacing={marginMm:number;gapMm:number};
 export type Spread = { id: string; layout: LayoutName; slots: Slot[]; frames?:FrameRect[]; spacing?:LayoutSpacing; texture?:TextureName; /** Textura fotográfica de fundo (mármore, linho…). */ surface?:SurfaceName; /** Imagem própria de fundo (foto com background:true). */ backgroundPhotoId?:string; icons?:AlbumIcon[]; background?:string; rightBackground?:string; texts?:AlbumText[] };
 export type Cover = { title: string; subtitle: string; color: string; textColor: string; photo: Slot; texts?:AlbumText[]; customText?:boolean; texture?:TextureName; surface?:SurfaceName; backgroundPhotoId?:string; icons?:AlbumIcon[]; composition?:Spread };
-export type PrintSpec = { widthMm: number; heightMm: number; bleedMm: number; dpi: number; exportMode: 'page' };
+export type PrintSpec = { widthMm: number; heightMm: number; bleedMm: number; dpi: number; exportMode: 'page';
+ /** Foto única: widthMm é metade da largura da peça (a área é tratada como lâmina aberta, sem dobra). Ver print-rules. */ single?: SinglePhotoShape };
 export type LayoutProject = {
  id: string; name: string; updatedAt: string; /** Quando o projeto foi criado. Ele é excluído automaticamente PROJECT_LIFETIME_DAYS depois da última alteração (updatedAt). */ createdAt?: string; photos: Photo[]; spreads: Spread[];
  cover?: Cover; backCover?: Cover; printSpec?: PrintSpec; productId?: string; configuration?: Configuration; cartItemId?: string;
@@ -69,6 +70,15 @@ export function isReusableSpread(value:unknown):value is Spread {
  if(s.texts!==undefined&&(!Array.isArray(s.texts)||s.texts.length>20||!s.texts.every(t=>t&&typeof t.id==='string'&&typeof t.text==='string'&&t.text.length<=600&&[t.x,t.y,t.width,t.fontSize].every(Number.isFinite)&&(t.height===undefined||(Number.isFinite(t.height)&&t.height>=0&&t.height<=100))&&t.x>=0&&t.x<=100&&t.y>=0&&t.y<=100&&t.width>=1&&t.width<=100&&t.fontSize>=8&&t.fontSize<=144&&ALBUM_FONTS.some(f=>f.family===t.fontFamily)&&['left','center','right'].includes(t.align)&&/^#[0-9a-f]{6}$/i.test(t.color))))return false;
  return true;
 }
+/** Medida do produto de foto única (inteira, como no SAX) → medida guardada no projeto (metade da largura). */
+export function singlePhotoSpec(size:Pick<PrintSize,'widthMm'|'heightMm'|'bleedMm'|'dpi'>,shape:SinglePhotoShape='square'):PrintSpec{return {widthMm:size.widthMm/2,heightMm:size.heightMm,bleedMm:size.bleedMm,dpi:size.dpi,exportMode:'page',single:shape};}
+/** Modelo de produção da foto única: 1 área, sem capa, 1 JPG no tamanho inteiro da peça. Montado pelo site, não pelo admin. */
+export function singlePhotoModel(product:Pick<Product,'id'|'name'|'photoShape'>,size:PrintSize):NonNullable<LayoutProject['productionModel']>{
+ const spec=singlePhotoSpec(size,product.photoShape==='round'?'round':'square');
+ return {id:'foto-unica',variantId:'foto-unica',version:`${size.widthMm}x${size.heightMm}x${size.bleedMm}`,name:product.name,sheets:1,coverMode:'none',insideMode:'spread',front:spec,back:spec,page:spec};
+}
+/** Projeto de foto única (bolacha, quadro…): uma área só, sem lâminas e sem capa. */
+export function isSinglePhotoProject(project:Pick<LayoutProject,'printSpec'>){return project.printSpec?.single!==undefined;}
 export function projectPageIndices(project:LayoutProject){const covers=coverPageIndices(project.productionModel?.coverMode);return [...covers.filter(i=>i===-1),...project.spreads.map((_,i)=>i),...covers.filter(i=>i===-2)];}
 export function projectSpec(project:LayoutProject,index:number):PrintSpec{return index===-1?(project.productionModel?.front||project.printSpec||defaultPrintSpec()):index===-2?(project.productionModel?.back||project.printSpec||defaultPrintSpec()):(project.productionModel?.page||project.printSpec||defaultPrintSpec());}
 export function combinedCover(front:Cover,back:Cover,spineMm=0,widthMm=0):Cover {
@@ -232,14 +242,19 @@ export function printDimensions(spec:PrintSpec,spread=false){
 export function validateProjectForPrint(project:LayoutProject){
  if(!project.printSpec)throw new Error('Escolha o tamanho do álbum.');
  validatePrintSpec(project.printSpec);
- if(project.printSpec.bleedMm!==3)throw new Error('O miolo exige 0,3 cm de sangria por lado.');
+ const single=isSinglePhotoProject(project);
+ if(single){
+  if(project.productionModel?.coverMode!=='none'||project.productionModel.insideMode!=='spread'||project.productionModel.page.single!==project.printSpec.single)throw new Error('Reabra a personalização pelo carrinho para conferir o formato.');
+  if(project.spreads.length!==1)throw new Error('Este produto leva uma foto só.');
+ }
+ else if(project.printSpec.bleedMm!==3)throw new Error('O miolo exige 0,3 cm de sangria por lado.');
  if(project.productionModel){
   if((['widthMm','heightMm','bleedMm','dpi','exportMode'] as const).some(key=>project.printSpec![key]!==project.productionModel!.page[key]))throw new Error('As medidas do projeto devem corresponder ao modelo aplicado.');
   for(const spec of [project.productionModel.page,project.productionModel.front,project.productionModel.back])validatePrintSpec(spec);
   if(project.productionModel.sheets!==project.spreads.length)throw new Error('A quantidade de lâminas deve corresponder ao modelo de impressão aplicado.');
   if(project.configuration?.stock && project.configuration.stock !== project.productionModel.stock)throw new Error('A gramatura deve corresponder à escolha feita no produto.');
  }
- if(project.cartItemId){
+ if(project.cartItemId&&!single){
   if(!project.configuration)throw new Error('Reabra o projeto pelo carrinho para conferir a configuração.');
   const count=configuredSheetCount(project.configuration.sheets);
   if(project.spreads.length!==count)throw new Error(`O produto possui ${count} lâminas, mas o projeto contém ${project.spreads.length}. Ajuste a quantidade antes de enviar ou exportar.`);

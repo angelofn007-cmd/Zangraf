@@ -40,7 +40,7 @@ export function issueGroups(issues:AlbumIssue[]):IssueGroup[]{
 export type FaceLookup=(photoId:string)=>{x:number;y:number;size?:number;box?:{x:number;y:number;w:number;h:number}}[]|undefined;
 
 export function pageLabel(project:LayoutProject,page:number){
- if(page>=0)return `Lâmina ${page+1}`;
+ if(page>=0)return project.printSpec?.single!==undefined?'Sua foto':`Lâmina ${page+1}`;
  if(page===-1)return project.productionModel?.coverMode==='wrap'?'Capa':'Capa (frente)';
  return 'Capa (verso)';
 }

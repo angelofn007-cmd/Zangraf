@@ -2903,7 +2903,17 @@
       "sheets": [],
       "covers": [],
       "finishes": []
-    }
+    },
+    "singlePhoto": true,
+    "printSizes": [
+      {
+        "label": "10 × 10 cm",
+        "widthMm": 100,
+        "heightMm": 100,
+        "bleedMm": 0,
+        "dpi": 300
+      }
+    ]
   },
   {
     "id": "bolacha-redonda-10x10",
@@ -2925,6 +2935,17 @@
       "sheets": [],
       "covers": [],
       "finishes": []
-    }
+    },
+    "singlePhoto": true,
+    "photoShape": "round",
+    "printSizes": [
+      {
+        "label": "10 × 10 cm",
+        "widthMm": 100,
+        "heightMm": 100,
+        "bleedMm": 0,
+        "dpi": 300
+      }
+    ]
   }
 ]

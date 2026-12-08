@@ -1,7 +1,7 @@
 import {usesAlbumLayout} from './products';
 import {normalizeProduct,type Product,type ProductKind} from './products';
 import {productSheetOptions} from './album-options';
-import {validatePhysicalPrintSpec,configuredSheetCount} from './print-rules';
+import {validatePhysicalPrintSpec,validateSinglePhotoSize,configuredSheetCount} from './print-rules';
 
 export function parseProduct(value: unknown): Product {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Produto inválido.');
@@ -35,6 +35,13 @@ export function parseProduct(value: unknown): Product {
   product.isDemo = p.isDemo === true;
   if (p.personalizable !== undefined && typeof p.personalizable !== 'boolean') throw new Error('Marcação de personalizável inválida.');
   if (p.personalizable === true) product.personalizable = true;
+  if (p.singlePhoto !== undefined && typeof p.singlePhoto !== 'boolean') throw new Error('Marcação de foto única inválida.');
+  if (p.singlePhoto === true) {
+    if (usesAlbumLayout({kind})) throw new Error('Álbuns e kits já abrem no diagramador com lâminas; a foto única é para acessórios e estojos.');
+    product.singlePhoto = true;
+  }
+  if (p.photoShape !== undefined && p.photoShape !== 'square' && p.photoShape !== 'round') throw new Error('Formato do corte inválido.');
+  if (p.photoShape === 'round' && product.singlePhoto) product.photoShape = 'round';
   if (p.imageUrl != null && p.imageUrl !== '') {
     if (typeof p.imageUrl !== 'string' || p.imageUrl.length > 2000) throw new Error('Imagem inválida.');
     const url = p.imageUrl.trim();
@@ -58,15 +65,17 @@ export function parseProduct(value: unknown): Product {
       const size = rawSize as Record<string, unknown>;
       if (typeof size.label !== 'string' || !size.label.trim() || size.label.length > 80) throw new Error('Nome do formato inválido.');
       for (const key of ['widthMm', 'heightMm'] as const) {
-        if (typeof size[key] !== 'number' || !Number.isFinite(size[key]) || size[key] < 50 || size[key] > 1000) throw new Error('Medidas devem estar entre 50 e 1000 mm.');
+        if (typeof size[key] !== 'number' || !Number.isFinite(size[key]) || size[key] < (product.singlePhoto ? 20 : 50) || size[key] > 1000) throw new Error(product.singlePhoto ? 'Medidas devem estar entre 20 e 1000 mm.' : 'Medidas devem estar entre 50 e 1000 mm.');
       }
       if (typeof size.bleedMm !== 'number' || !Number.isFinite(size.bleedMm) || size.bleedMm < 0 || size.bleedMm > 20) throw new Error('Sangria inválida.');
       if (typeof size.dpi !== 'number' || !Number.isInteger(size.dpi) || size.dpi < 72 || size.dpi > 1200) throw new Error('Resolução inválida.');
+      if(product.singlePhoto)return validateSinglePhotoSize({label:size.label.trim(),widthMm:size.widthMm as number,heightMm:size.heightMm as number,bleedMm:size.bleedMm,dpi:size.dpi});
       if(size.bleedMm!==3)throw new Error('O miolo exige 0,3 cm de sangria por lado.');
       return validatePhysicalPrintSpec({label:size.label.trim(),widthMm:size.widthMm as number,heightMm:size.heightMm as number,bleedMm:size.bleedMm,dpi:size.dpi});
     });
     if (new Set(product.printSizes.map(size => size.label)).size !== product.printSizes.length) throw new Error('Os nomes dos formatos não podem se repetir.');
   }
+  if (product.singlePhoto && !product.printSizes?.length) throw new Error('Cadastre a medida de impressão da foto (a mesma do SAX).');
   if(p.albumPricing!==undefined){
     if(!usesAlbumLayout({kind})||!Array.isArray(p.albumPricing)||p.albumPricing.length>80)throw new Error('Tabela de preços por lâmina inválida.');
     const sizes=product.printSizes?.map(size=>size.label)||options.sizes;const seen=new Set<string>();

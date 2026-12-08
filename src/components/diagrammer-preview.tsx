@@ -91,6 +91,8 @@ type Interaction={mode?:'crop'|'position';onCropRequest?:()=>void;onSlotChange?:
 export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,spec,mode='crop',onCropRequest,onSlotChange,onFrameChange,onSlotSwap,onReplaceRequest,photoSizes,guides=false,hideFold=false,compact=false,selectedIcon,onIconSelect,onIconChange,...textProps}:{spread:Spread;urls:Images;selected?:number;ratio?:number;spec?:PrintSpec;onSelect?:(index:number)=>void;onPhotoDrop?:(index:number,id:string)=>void}&Interaction){
  const [swapTarget,setSwapTarget]=useState<number|null>(null);
  const physical=spec||{...defaultPrintSpec(),widthMm:150*ratio};const stage=useRef<HTMLDivElement>(null);
+ // Foto única (bolacha, quadro…): uma peça inteira, sem dobra no meio.
+ const noFold=hideFold||physical.single!==undefined;
  const drag=useRef<{index:number;px:number;py:number;w:number;h:number;slot:Slot;rect:FrameRect;resize:Handle|null;overflowX:number;overflowY:number;slop:number;nextSlot?:Slot;nextRect?:FrameRect}|null>(null);
  const [draft,setDraft]=useState<{index:number;slot?:Slot;rect?:FrameRect}|null>(null);
  function start(event:PointerEvent,index:number,resize:Handle|null=null){if(event.button!==0)return;onSelect?.(index);if(!onSlotChange&&!onFrameChange)return;event.preventDefault();event.stopPropagation();const r=stage.current!.getBoundingClientRect();drag.current={index,px:event.clientX,py:event.clientY,w:r.width,h:r.height,slot:spread.slots[index],rect:spreadRectangles(spread)[index],resize,overflowX:0,overflowY:0,slop:event.pointerType==='mouse'?3:8};const img=event.currentTarget.querySelector('img');if(img){const scale=Math.max(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight)*(spread.slots[index].zoom||1);drag.current.overflowX=img.naturalWidth*scale-img.clientWidth;drag.current.overflowY=img.naturalHeight*scale-img.clientHeight;}event.currentTarget.setPointerCapture(event.pointerId);}
@@ -108,7 +110,7 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
   {spread.rightBackground&&<div className="zg-right-background" style={{background:spread.rightBackground}}/>}
   <TextureLayer texture={spread.texture} width={physical.widthMm*2} height={physical.heightMm} compact={compact}/>
   {spreadRectangles(spread).map((original,index)=>{
-   const rect=draft?.index===index&&draft.rect?draft.rect:original;const geometry=frameGeometry(rect,physical,!hideFold,spread.spacing);const frame=geometry.trim;
+   const rect=draft?.index===index&&draft.rect?draft.rect:original;const geometry=frameGeometry(rect,physical,!noFold,spread.spacing);const frame=geometry.trim;
    const style:CSSProperties={left:`${frame.x/(physical.widthMm*2)*100}%`,top:`${frame.y/physical.heightMm*100}%`,width:`${frame.w/(physical.widthMm*2)*100}%`,height:`${frame.h/physical.heightMm*100}%`};
    const slot=draft?.index===index&&draft.slot?draft.slot:spread.slots[index];
    const content=<div><PhotoFrame slot={slot} urls={urls} geometry={geometry} alt={`Foto ${index+1}`}/></div>;
@@ -137,11 +139,11 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
   })}
   {!!spread.texts?.length&&<TextLayer texts={spread.texts} width={physical.widthMm*2} height={physical.heightMm} compact={compact} {...textProps}/>}
   {!!spread.icons?.length&&<IconLayer icons={spread.icons} width={physical.widthMm*2} height={physical.heightMm} selectedIcon={selectedIcon} onIconSelect={onIconSelect} onIconChange={onIconChange}/>}
-  {!hideFold&&<span className="zg-fold" aria-hidden="true"/>}{guides&&<div className="zg-safe-guide" aria-hidden="true" style={{inset:`${5/physical.heightMm*100}% ${5/(physical.widthMm*2)*100}%`}}/>}
+  {!noFold&&<span className="zg-fold" aria-hidden="true"/>}{physical.single==='round'&&<span className="zg-round-cut" aria-hidden="true"/>}{guides&&<div className="zg-safe-guide" aria-hidden="true" style={{inset:`${5/physical.heightMm*100}% ${5/(physical.widthMm*2)*100}%`,...(physical.single==='round'?{borderRadius:'50%'}:{})}}/>}
   {/* Alças por cima das guias, para não ficarem apagadas na margem. */}
   {mode==='position'&&!!onSelect&&!!onFrameChange&&selected!==undefined&&spread.slots[selected]&&(()=>{
    const rect=draft?.index===selected&&draft.rect?draft.rect:spreadRectangles(spread)[selected];if(!rect)return null;
-   const frame=frameGeometry(rect,physical,!hideFold,spread.spacing).trim;
+   const frame=frameGeometry(rect,physical,!noFold,spread.spacing).trim;
    return <div className="zg-frame-handles" style={{left:`${frame.x/(physical.widthMm*2)*100}%`,top:`${frame.y/physical.heightMm*100}%`,width:`${frame.w/(physical.widthMm*2)*100}%`,height:`${frame.h/physical.heightMm*100}%`}}>{HANDLES.map(side=><span key={side} className={`zg-text-resize zg-frame-resize ${side}`} aria-hidden="true" title={side.length===2?'Arraste para aumentar ou diminuir a foto':side==='n'||side==='s'?'Arraste para mudar a altura':'Arraste para mudar a largura'} onPointerDown={e=>start(e,selected,side)} onPointerMove={move} onPointerUp={end} onPointerCancel={()=>{drag.current=null;setDraft(null)}}/>)}</div>;
   })()}
  </div>;

@@ -1,9 +1,9 @@
 import {MAX_ALBUMS_PER_ORDER,MAX_FILES_PER_ORDER,MAX_ORDERS_PER_HOUR} from '@/lib/file-limits';
 import {storageConfigured} from '@/lib/server/storage';
-import {isPersonalizable,usesAlbumLayout} from '@/lib/products';
+import {isPersonalizable,usesDiagrammer,usesSinglePhoto} from '@/lib/products';
 import {productPrice} from '@/lib/pricing';
 import {parsePrintModel,snapshotModel} from '@/lib/diagrammer-models';
-import type {LayoutProject} from '@/lib/layout-projects';
+import {singlePhotoModel,type LayoutProject} from '@/lib/layout-projects';
 import {randomUUID,createHash} from 'node:crypto';
 import {getDatabase} from '@/lib/server/db';
 import {requireCustomer,RequestError,requestError,jsonPrivate,readBody} from '@/lib/server/customer-access';
@@ -78,14 +78,18 @@ export async function POST(request:Request){
     itemKeys.add(item.id);const found=await client.query('SELECT data FROM zangraf_products WHERE id=$1 AND active=true',[item.productId]);
     if(!found.rowCount)throw new RequestError('Um produto não está mais disponível.',409);const product=parseProduct(found.rows[0].data);
 
-    const album=usesAlbumLayout(product);
+    const album=usesDiagrammer(product),single=usesSinglePhoto(product);
     if(album&&(typeof item.layoutProjectId!=='string'||!/^[-a-zA-Z0-9]{1,80}$/.test(item.layoutProjectId)||typeof item.layoutUpdatedAt!=='string'||!Number.isFinite(Date.parse(String(item.layoutUpdatedAt)))))throw new RequestError('Salve a personalização do álbum antes de enviar.',400);
     let configuration;try{configuration=canonicalSelection(product,item.configuration);}catch(error){throw new RequestError((error as Error).message,400);}
     const unitPrice=productPrice(product,configuration);
     if(unitPrice===null)throw new RequestError('A equipe precisa publicar o preço desta combinação para liberar a venda.',409);
     if(item.priceCents!==unitPrice)throw new RequestError('O preço foi atualizado. Configure novamente o produto para conferir o valor.',409);
     let productionModel:LayoutProject['productionModel'];
-    if(album&&item.printModel){
+    // Foto única: o modelo vem só da medida do produto (nunca do navegador).
+    const singleSize=single?product.printSizes?.find(size=>size.label===configuration.size):undefined;
+    if(single&&!singleSize)throw new RequestError('Este produto ainda não tem a medida de impressão cadastrada.',409);
+    if(singleSize)productionModel=singlePhotoModel(product,singleSize);
+    else if(album&&item.printModel){
      const ref=item.printModel as Record<string,unknown>;
      if(typeof ref.id!=='string'||!/^[-a-zA-Z0-9]{1,80}$/.test(ref.id)||typeof ref.variantId!=='string'||typeof ref.version!=='string')throw new RequestError('Modelo de impressão inválido.',400);
      const saved=await client.query('SELECT data FROM zangraf_settings WHERE `key`=$1',['diagrammer-model:'+ref.id]);
@@ -94,7 +98,7 @@ export async function POST(request:Request){
      if(!variant||model.productId!==product.id||model.sizeLabel!==configuration.size||model.version!==ref.version||variant.sheets!==Number.parseInt(configuration.sheets,10)||(configuration.stock&&variant.stock!==configuration.stock))throw new RequestError('As medidas oficiais mudaram. Reaplique o modelo no diagramador e revise a arte.',409);
      productionModel=snapshotModel(model,variant);
     }
-    if(album&&!productionModel){const official=await client.query("SELECT `key` FROM zangraf_settings WHERE `key` LIKE 'diagrammer-model:%' AND data->>'$.productId'=$1 AND data->>'$.sizeLabel'=$2 LIMIT 1",[product.id,configuration.size]);if(official.rowCount||configuration.stock)throw new RequestError('Escolha a gramatura e a quantidade na página do produto antes de diagramar e enviar.',400);}
+    if(album&&!single&&!productionModel){const official=await client.query("SELECT `key` FROM zangraf_settings WHERE `key` LIKE 'diagrammer-model:%' AND data->>'$.productId'=$1 AND data->>'$.sizeLabel'=$2 LIMIT 1",[product.id,configuration.size]);if(official.rowCount||configuration.stock)throw new RequestError('Escolha a gramatura e a quantidade na página do produto antes de diagramar e enviar.',400);}
     let expected;try{expected=expectedPrintFiles(product,configuration,productionModel);}catch(error){throw new RequestError((error as Error).message,400);}
     files.push(...expected.map(f=>({...f,itemKey:item.id as string})));subtotal+=unitPrice*Number(item.quantity);
     items.push({id:item.id,productId:product.id,product,configuration,quantity:item.quantity,amountCents:unitPrice,...(album?{layoutProjectId:item.layoutProjectId,layoutUpdatedAt:item.layoutUpdatedAt,productionModel}:{})});

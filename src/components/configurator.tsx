@@ -1,5 +1,5 @@
 'use client';
-import {usesAlbumLayout} from '@/lib/products';
+import {usesAlbumLayout,usesSinglePhoto} from '@/lib/products';
 import {markStudioOpening} from '@/components/studio-opening';
 
 import './product.css';
@@ -31,6 +31,9 @@ function quoteHref(contact: {whatsapp?: string; email?: string} | undefined, pro
 export function Configurator({product, models = [], contact}: {product: Product; models?: PrintModel[]; contact?: {whatsapp?: string; email?: string}}) {
  const router = useRouter();
  const isAlbum = usesAlbumLayout(product);
+ // Foto única (bolacha, quadro…): também abre no diagramador, mas sem lâminas, capa ou modelo de produção do admin.
+ const single = usesSinglePhoto(product);
+ const designed = isAlbum || single;
  const categoryHref = product.kind==='kit' ? '/kits-layflat' : isAlbum ? '/albuns' : product.kind === 'case' ? '/estojos' : '/acessorios';
  const categoryName = product.kind==='kit' ? 'Kits Layflat' : isAlbum ? 'Álbuns' : product.kind === 'case' ? 'Estojos' : 'Acessórios';
  const physicalSizes = product.printSizes ?? [];
@@ -58,7 +61,7 @@ export function Configurator({product, models = [], contact}: {product: Product;
  const chosenSize = physicalSizes.find(size => size.label === values.size);
  const chosenModel = models.find(model => model.sizeLabel === values.size);
  const chosenVariant = chosenModel?.variants.find(variant => variant.sheets === Number.parseInt(values.sheets, 10) && variant.stock === values.stock);
- const canDiagram = isAlbum && !!chosenSize && !!chosenVariant;
+ const canDiagram = single ? !!chosenSize : isAlbum && !!chosenSize && !!chosenVariant;
  // Sem preço final (sob consulta ou modelo conceitual) o pedido não passaria no pagamento: oferece orçamento.
  const quoteOnly = completeSelection && selectedPrice === null;
  const quoteLink = quoteOnly ? quoteHref(contact, product, values) : null;
@@ -71,12 +74,12 @@ export function Configurator({product, models = [], contact}: {product: Product;
    group?.scrollIntoView({block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
    return;
   }
-  if (!completeSelection || (isAlbum && !canDiagram)) {
+  if (!completeSelection || (designed && !canDiagram)) {
    setError('Esta combinação ainda não tem as medidas de impressão cadastradas. Escolha outro modelo ou entre em contato com a Zangraf.');
    return;
   }
   try {
-   const itemId = addToCart(product, values, {separate: isAlbum});
+   const itemId = addToCart(product, values, {separate: designed});
    setSavedItemId(itemId);
    setError('');
    if (openEditor) { markStudioOpening(); router.push('/diagramador?item=' + encodeURIComponent(itemId)); }
@@ -89,7 +92,7 @@ export function Configurator({product, models = [], contact}: {product: Product;
   setMissing(current => current === key ? '' : current);
   setError('');
  }
- const unavailable = isAlbum && completeSelection && !canDiagram && !quoteOnly;
+ const unavailable = designed && completeSelection && !canDiagram && !quoteOnly;
  const [title, ...subtitle] = product.name.replace(/(\d) × (\d+) cm/g, '$1\u00a0×\u00a0$2\u00a0cm').split(' · ');
  const fixed = fields.filter(field => field.options.length === 1 && !product.name.includes(field.options[0]));
  const sheetOptions = fields.find(field => field.key === 'sheets')?.options ?? [];
@@ -139,16 +142,16 @@ export function Configurator({product, models = [], contact}: {product: Product;
      {fixed.length > 0 && <ul className="zp-tags">{fixed.map(field => <li key={field.key}>{field.options[0]}</li>)}</ul>}
      {product.isDemo && <p className="zp-note">Modelo conceitual. Opções e disponibilidade serão confirmadas pela Zangraf.</p>}
     </header>
-    {savedItemId ? <div className="zp-saved" role="status"><CameraArt/><h2>{isAlbum ? 'Sua próxima história começou.' : 'Tudo certo com sua escolha.'}</h2><p>Está guardado no carrinho.</p>{canDiagram && <Link className="button zg-button" href={'/diagramador?item=' + encodeURIComponent(savedItemId)} onClick={() => markStudioOpening()}>Criar meu álbum <ArrowUpRight size={17}/></Link>}<Link className={canDiagram ? 'zp-secondary' : 'button zg-button'} href="/carrinho">Ver carrinho <ArrowRight size={16}/></Link></div> : <>
+    {savedItemId ? <div className="zp-saved" role="status"><CameraArt/><h2>{isAlbum ? 'Sua próxima história começou.' : 'Tudo certo com sua escolha.'}</h2><p>Está guardado no carrinho.</p>{canDiagram && <Link className="button zg-button" href={'/diagramador?item=' + encodeURIComponent(savedItemId)} onClick={() => markStudioOpening()}>{single ? 'Colocar minha foto' : 'Criar meu álbum'} <ArrowUpRight size={17}/></Link>}<Link className={canDiagram ? 'zp-secondary' : 'button zg-button'} href="/carrinho">Ver carrinho <ArrowRight size={16}/></Link></div> : <>
      {choices.length > 0 && <div className="zp-fields">{choices.map(renderField)}</div>}
      {error && <p role="alert" className="zg-config-error">{error}</p>}
      {unavailable && <p className="zp-note" role="status">Esta combinação ainda não está disponível. Escolha outra ou fale com a Zangraf.</p>}
      <div className="zp-buy">
       <p className="zp-price" aria-live="polite">{hasPrice && selectedPrice === null && <small>A partir de</small>}<strong key={String(displayedPrice)}>{hasPrice ? money.format(displayedPrice! / 100) : 'Sob consulta'}</strong></p>
-      {quoteOnly ? (quoteLink && <a className="button zg-button" href={quoteLink} target={quoteLink.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">Solicitar orçamento <ArrowUpRight size={17}/></a>) : <button type="button" className="button zg-button" disabled={unavailable} onClick={() => save(isAlbum)}>{isAlbum ? 'Criar meu álbum' : 'Adicionar ao carrinho'} <ArrowRight size={17}/></button>}
+      {quoteOnly ? (quoteLink && <a className="button zg-button" href={quoteLink} target={quoteLink.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">Solicitar orçamento <ArrowUpRight size={17}/></a>) : <button type="button" className="button zg-button" disabled={unavailable} onClick={() => save(designed)}>{isAlbum ? 'Criar meu álbum' : single ? 'Colocar minha foto' : 'Adicionar ao carrinho'} <ArrowRight size={17}/></button>}
      </div>
      {quoteOnly && !quoteLink && <p className="zp-note">Entre em contato com a Zangraf para um orçamento.</p>}
-     {isAlbum && !quoteOnly && !unavailable && <button type="button" className="zp-secondary" onClick={() => save(false)}><ShoppingBag size={15}/> Guardar para criar depois</button>}
+     {designed && !quoteOnly && !unavailable && <button type="button" className="zp-secondary" onClick={() => save(false)}><ShoppingBag size={15}/> Guardar para criar depois</button>}
     </>}
    </div>
   </div>

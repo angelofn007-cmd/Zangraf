@@ -1,8 +1,8 @@
 'use client';
-import {usesAlbumLayout, products} from '@/lib/products';
+import {usesDiagrammer, usesSinglePhoto, products} from '@/lib/products';
 import {readCart, writeCart, type CartItem} from '@/lib/cart';
 import {productPrice} from '@/lib/pricing';
-import {loadProject, type LayoutProject} from '@/lib/layout-projects';
+import {loadProject, singlePhotoSpec, type LayoutProject} from '@/lib/layout-projects';
 import {coverPageIndices} from '@/lib/cover-production';
 import {MAX_FILE_BYTES, MAX_FILE_MB} from '@/lib/file-limits';
 import {expectedPrintFiles} from '@/lib/order-rules';
@@ -52,7 +52,7 @@ export async function submitOrder({items, phone, notes, delivery, shipping, paym
   for (const item of items) {
     const product = item.product || products.find(p => p.id === item.productId);
     if (!product || productPrice(product, item.configuration) === null) throw new Error('Há produtos ilustrativos ou sem preço. A equipe precisa liberar esses modelos antes da venda.');
-    const album = usesAlbumLayout(product);
+    const album = usesDiagrammer(product), single = usesSinglePhoto(product);
     let project: LayoutProject | undefined;
     if (album) {
       if (!item.layoutProjectId) throw new Error(`Personalize ${product.name} no diagramador antes de finalizar.`);
@@ -61,13 +61,15 @@ export async function submitOrder({items, phone, notes, delivery, shipping, paym
       if (JSON.stringify(project.configuration) !== JSON.stringify(item.configuration)) throw new Error(`A configuração de ${product.name} mudou. Reabra o diagramador pelo carrinho.`);
       const expected = expectedPrintFiles(product, item.configuration, project.productionModel);
       if (expected.length !== project.spreads.length * (project.productionModel?.insideMode === 'spread' ? 1 : 2) + coverPageIndices(project.productionModel?.coverMode).length) throw new Error(`Confira a quantidade de páginas de ${product.name}.`);
-      const spec = product.printSizes?.find(size => size.label === item.configuration.size);
-      if (!spec || !project.printSpec || (['widthMm', 'heightMm', 'bleedMm', 'dpi'] as const).some(key => spec[key] !== project!.printSpec![key])) throw new Error(`Confira o formato de ${product.name} no diagramador.`);
+      const size = product.printSizes?.find(entry => entry.label === item.configuration.size);
+      const spec = size && single ? singlePhotoSpec(size, product.photoShape === 'round' ? 'round' : 'square') : size;
+      if (!spec || !project.printSpec || (['widthMm', 'heightMm', 'bleedMm', 'dpi'] as const).some(key => spec[key] !== project!.printSpec![key]) || (single && project.printSpec.single !== (spec as {single?: string}).single)) throw new Error(`Confira o formato de ${product.name} no diagramador.`);
+      if (single && !project.spreads[0]?.slots.some(slot => slot.photoId)) throw new Error(`Coloque sua foto em ${product.name} antes de finalizar.`);
       if (!printFitsThisDevice(project)) throw new Error(`${product.name} tem um formato grande demais para os arquivos serem gerados neste aparelho. Seu projeto está salvo: finalize a compra pelo computador ou fale com a equipe.`);
       warnings.push(...printWarnings(project).map(warning => `${product.name}: ${warning}`));
       snapshots.set(item.id, project);
     }
-    requestItems.push({id: item.id, productId: item.productId, configuration: item.configuration, quantity: item.quantity, priceCents: productPrice(product, item.configuration), ...(project ? {layoutProjectId: project.id, layoutUpdatedAt: project.updatedAt, ...(project.productionModel ? {printModel: {id: project.productionModel.id, variantId: project.productionModel.variantId, version: project.productionModel.version}} : {})} : {})});
+    requestItems.push({id: item.id, productId: item.productId, configuration: item.configuration, quantity: item.quantity, priceCents: productPrice(product, item.configuration), ...(project ? {layoutProjectId: project.id, layoutUpdatedAt: project.updatedAt, ...(project.productionModel && !single ? {printModel: {id: project.productionModel.id, variantId: project.productionModel.variantId, version: project.productionModel.version}} : {})} : {})});
   }
   if (warnings.length && JSON.stringify(warnings) !== JSON.stringify(approvedWarnings)) return {status: 'warnings', warnings};
 

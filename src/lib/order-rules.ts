@@ -1,6 +1,6 @@
-import {usesAlbumLayout} from './products';
+import {usesAlbumLayout,usesSinglePhoto} from './products';
 import {coverPageIndices,productionFormatError} from './cover-production';
-import type {LayoutProject} from './layout-projects';
+import {singlePhotoModel,type LayoutProject} from './layout-projects';
 import {displayProductText,type Configuration,type Product} from './products';
 import {configuredSheetCount,physicalPrintDimensions} from './print-rules';
 import {productSheetOptions, ALBUM_STOCK_OPTIONS} from './album-options';
@@ -20,6 +20,16 @@ export function canonicalSelection(product:Product,value:unknown):Configuration 
  return output;
 }
 export function expectedPrintFiles(product:Product,configuration:Configuration,model?:LayoutProject['productionModel']){
+ if(usesSinglePhoto(product)){
+  // Foto única: 1 JPG no tamanho inteiro da peça, sem capa. O modelo é sempre o montado pelo site a partir da medida.
+  const size=product.printSizes?.find(s=>s.label===configuration.size);
+  if(!size)throw new Error('Este produto ainda não tem a medida de impressão cadastrada.');
+  if(!model)throw new Error('Personalize a foto no diagramador antes de enviar.');
+  const official=singlePhotoModel(product,size);
+  if(model.sheets!==1||model.coverMode!=='none'||model.insideMode!=='spread'||(['widthMm','heightMm','bleedMm','dpi','single'] as const).some(k=>model.page[k]!==official.page[k]))throw new Error('A medida da foto não corresponde ao produto. Reabra a personalização pelo carrinho.');
+  const {width,height}=physicalPrintDimensions(official.page,true);
+  return [{filename:'Lâminas/001.jpg',width,height,dpi:official.page.dpi}];
+ }
  if(!usesAlbumLayout(product))return [];
  const spec=product.printSizes?.find(s=>s.label===configuration.size);
  if(!spec)throw new Error('Este modelo ainda não tem medidas de impressão cadastradas.');

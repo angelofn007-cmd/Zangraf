@@ -42,7 +42,7 @@ export function StudioStart() {
             <span className="ss-card-body">
               <strong>Continuar de onde parei</strong>
               <span className="ss-project-name">{latest.name || 'Meu álbum'}</span>
-              <span className="ss-tags"><em>{latest.spreads.length} lâminas</em><em>{latest.photos.length} fotos</em><em>{new Date(latest.updatedAt).toLocaleDateString('pt-BR')}</em></span>
+              <span className="ss-tags"><em>{latest.printSpec?.single!==undefined?'Foto única':`${latest.spreads.length} lâminas`}</em><em>{latest.photos.length} fotos</em><em>{new Date(latest.updatedAt).toLocaleDateString('pt-BR')}</em></span>
             </span>
             <span className="ss-card-cta">Ver meus projetos<ArrowUpRight size={18} aria-hidden="true"/></span>
             <span className="ss-open-book" aria-hidden="true"><span><i/><i/><i/></span><span><i/><i/></span></span>
