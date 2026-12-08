@@ -1,7 +1,7 @@
 import {AdminError, adminResponse, readAdminBody, requireAdmin} from '@/lib/server/admin-access';
 import {getDatabase} from '@/lib/server/db';
 import {orderTimeline, recordOrderEvent, setProductionStatus} from '@/lib/server/order-events';
-import {orderReadiness, refreshOrderFromSax} from '@/lib/server/producao/sync';
+import {authorizeProduction, orderReadiness, refreshOrderFromSax} from '@/lib/server/producao/sync';
 import {auditAdmin, producaoRouteError} from '@/lib/server/producao/admin-route';
 import {isProductionStatus, PRODUCTION_LABELS} from '@/lib/production-status';
 import {deliverOrder} from '@/lib/server/producao/delivery';
@@ -39,6 +39,7 @@ export async function GET(_request: Request, context: Context) {
 
 /**
  * action "atualizar": consulta a OS na produção.
+ * action "autorizar": libera a produção sem o pagamento integral (motivo obrigatório).
  * action "situacao": a equipe define a situação na produção e/ou o código de rastreio.
  */
 export async function PATCH(request: Request, context: Context) {
@@ -50,6 +51,12 @@ export async function PATCH(request: Request, context: Context) {
       const result = await refreshOrderFromSax(id, session.user.id);
       await auditAdmin(session.user.id, 'sax-order-refresh', id);
       return adminResponse(result);
+    }
+    if (body.action === 'autorizar') {
+      // Libera a produção sem o pagamento integral. O envio continua pelo botão "Enviar à produção".
+      await authorizeProduction(id, session.user.id, typeof body.reason === 'string' ? body.reason : '');
+      await auditAdmin(session.user.id, 'production-authorize', id);
+      return adminResponse({ok: true});
     }
     if (body.action === 'entregar') {
       // Gera a OS (se faltar) e envia os JPGs ao FTP. Confere o pagamento de novo antes de qualquer envio.

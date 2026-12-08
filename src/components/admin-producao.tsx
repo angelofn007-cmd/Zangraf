@@ -54,7 +54,7 @@ export function ProducaoStatusCard({status, loading, onRefresh}: {status: Produc
           <div><dt>Acesso</dt><dd>{status.modeLabel}{status.tokenLooksValid === false && <> <Pill tone="warn">o token deveria começar com zgf_</Pill></>}</dd></div></>}
         {status.perfil && <div><dt>Usuário</dt><dd>{status.perfil.nome} · {status.perfil.integracao_api ? 'Integração API ✓' : 'sem Integração API'} · {status.perfil.diagramacao ? 'Diagramação ✓' : 'sem Diagramação'}</dd></div>}
         <div><dt>FTP dos JPGs</dt><dd>{status.ftp?.configured ? <><Pill tone="ok">configurado</Pill> <code>{status.ftp.host}:{status.ftp.port}</code> · pasta <code>{status.ftp.folder}</code>{status.ftp.security === 'nenhuma' ? <> · <Pill tone="warn">sem criptografia</Pill></> : null}</> : <><Pill>desligado</Pill><small className="ax-config-hint">Falta PRODUCAO_FTP_HOST, PRODUCAO_FTP_USUARIO e PRODUCAO_FTP_SENHA</small></>}</dd></div>
-        <div><dt>Envio automático</dt><dd>{status.autoDelivery === false ? <Pill>só pelo botão do pedido</Pill> : <Pill tone="ok">ao confirmar o pagamento integral</Pill>}</dd></div>
+        <div><dt>Envio automático</dt><dd>{status.autoDelivery === false ? <Pill>pelo botão do pedido, depois do pagamento ou com autorização</Pill> : <Pill tone="ok">ao confirmar o pagamento integral (ou pelo botão, com autorização)</Pill>}</dd></div>
         <div><dt>Avisos (webhook)</dt><dd>{status.webhook.configured ? <><Pill tone="ok">ativo</Pill> <code>{status.webhook.path}</code></> : <><Pill>desligado</Pill><small className="ax-config-hint">Falta PRODUCAO_WEBHOOK_SECRET</small></>}</dd></div>
         <div><dt>Cliente padrão da OS</dt><dd>{status.defaultClient ? '#' + status.defaultClient : 'nenhum'}</dd></div>
       </dl>
@@ -523,6 +523,8 @@ function OrderTracking({orderId, info, connected, notify, onUpdated}: {orderId: 
   const [data, setData] = useState<Tracking | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [authorizing, setAuthorizing] = useState(false);
+  const [reason, setReason] = useState('');
   const current = isProductionStatus(info?.production_status) ? info.production_status : '';
   const [form, setForm] = useState<{status: ProductionStatus | ''; localizador: string; note: string}>({status: current, localizador: info?.sax_localizador ?? '', note: ''});
   const load = useCallback(async () => {
@@ -539,6 +541,7 @@ function OrderTracking({orderId, info, connected, notify, onUpdated}: {orderId: 
       await adminApi(`producao/pedidos/${orderId}`, {method: 'PATCH', body: JSON.stringify(body)});
       notify.onNotice(message);
       if (body.action === 'situacao') setForm(f => ({...f, note: ''}));
+      if (body.action === 'autorizar') { setAuthorizing(false); setReason(''); }
       await load(); onUpdated();
     } catch (e) { notify.onError((e as Error).message); }
     finally { setBusy(false); }
@@ -569,6 +572,13 @@ function OrderTracking({orderId, info, connected, notify, onUpdated}: {orderId: 
       <div><strong>{r.label}</strong><small>{r.detail}</small></div>
     </li>)}</ul>
     {missing.length > 0 && <p className="ax-hint">{missing.length === 1 ? 'Falta 1 item' : `Faltam ${missing.length} itens`} antes de mandar o pedido à produção.</p>}
+    {data.readiness.some(r => r.key === 'pagamento' && !r.ok) && (authorizing
+      ? <form className="ax-inline-form" onSubmit={e => { e.preventDefault(); void patch({action: 'autorizar', reason}, 'Produção autorizada. Agora é só enviar à produção.'); }}>
+        <label className="grow">Motivo da autorização (fica registrado com o seu nome)<input value={reason} required minLength={5} maxLength={300} autoFocus placeholder="Ex.: cliente com prazo de pagamento combinado" onChange={e => setReason(e.target.value)}/></label>
+        <button className="aw-button ax-small" disabled={busy || reason.trim().length < 5}>{busy ? 'Salvando…' : 'Autorizar'}</button>
+        <button type="button" className="aw-button aw-secondary ax-small" disabled={busy} onClick={() => { setAuthorizing(false); setReason(''); }}>Cancelar</button>
+      </form>
+      : <button type="button" className="aw-button aw-secondary ax-small" onClick={() => setAuthorizing(true)}>Autorizar produção sem pagamento integral</button>)}
 
     {data.os && <>
       <span className="ax-eyebrow">ORDEM DE SERVIÇO</span>

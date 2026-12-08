@@ -400,7 +400,8 @@ export type ReadinessCheck = {key: string; label: string; ok: boolean; detail: s
  */
 export async function orderReadiness(orderId: string): Promise<ReadinessCheck[]> {
   const db = getDatabase();
-  const found = await db.query('SELECT id,status,items,shipping_address,user_id,total_cents,sax_os FROM zangraf_orders WHERE id=$1', [orderId]);
+  const found = await db.query(`SELECT o.id,o.status,o.items,o.shipping_address,o.user_id,o.total_cents,o.sax_os,o.production_authorized_at,o.production_authorized_reason,u.name AS authorized_name
+    FROM zangraf_orders o LEFT JOIN \`user\` u ON u.id=o.production_authorized_by WHERE o.id=$1`, [orderId]);
   if (!found.rowCount) throw new SyncError('Pedido não encontrado.', 404);
   const order = found.rows[0];
   const checks: ReadinessCheck[] = [];
@@ -413,8 +414,10 @@ export async function orderReadiness(orderId: string): Promise<ReadinessCheck[]>
   const total = order.total_cents === null ? null : Number(order.total_cents);
   const paidCents = Number(received.rows[0].total);
   const paid = ['paid', 'production', 'shipped'].includes(order.status) && total !== null && paidCents >= total;
-  add('pagamento', 'Pagamento integral confirmado', paid,
-    paid ? 'Recebimentos cobrem o total do pedido.' : total === null ? 'O total do pedido ainda não foi definido.' : `Recebido ${(paidCents / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'})} de ${(total / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'})}.`);
+  const authorized = !paid && Boolean(order.production_authorized_at) && order.status !== 'cancelled';
+  add('pagamento', authorized ? 'Produção autorizada sem pagamento integral' : 'Pagamento integral confirmado', paid || authorized,
+    paid ? 'Recebimentos cobrem o total do pedido.' :
+    authorized ? `Autorizado por ${order.authorized_name ?? 'um administrador'}: ${order.production_authorized_reason ?? 'sem motivo registrado'}` : total === null ? 'O total do pedido ainda não foi definido.' : `Recebido ${(paidCents / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'})} de ${(total / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'})}.`);
 
   const fileTotal = Number(files.rows[0].total), fileOk = Number(files.rows[0].verified);
   let expected: number | null = 0;
@@ -526,13 +529,42 @@ const saxDate = (value: unknown): string | null => {
   return y && Number(m) >= 1 && Number(m) <= 12 && Number(d) >= 1 && Number(d) <= 31 ? `${y}-${m}-${d}` : null;
 };
 
-/** Pedido pago por inteiro: situação paga (ou além) e recebimentos que cobrem o total. */
+/**
+ * Pedido liberado para a produção: pago por inteiro (situação paga ou além e recebimentos que cobrem o total)
+ * ou autorizado por um administrador. Nada que venha do cliente libera um pedido.
+ */
 export async function assertPaid(orderId: string, status: string, totalCents: unknown) {
+  if (status !== 'cancelled' && await isProductionAuthorized(orderId)) return;
   if (!['paid', 'production', 'shipped'].includes(status) || totalCents === null || totalCents === undefined)
     throw new SyncError('O pedido só vai para a produção depois do pagamento confirmado. Registre o recebimento integral primeiro.', 409);
   const received = await getDatabase().query('SELECT CAST(COALESCE(SUM(amount_cents),0) AS CHAR) AS total FROM zangraf_receipts WHERE order_id=$1', [orderId]);
   if (Number(received.rows[0].total) < Number(totalCents))
     throw new SyncError('Ainda há saldo a receber neste pedido. A OS só é gerada com o pagamento integral.', 409);
+}
+
+async function isProductionAuthorized(orderId: string) {
+  const found = await getDatabase().query('SELECT production_authorized_at IS NOT NULL AS ok FROM zangraf_orders WHERE id=$1', [orderId]);
+  return Boolean(Number(found.rows[0]?.ok));
+}
+
+/**
+ * Um administrador libera a produção sem o pagamento integral (ex.: cliente com prazo combinado).
+ * Só para pedidos já enviados pelo cliente e ainda não pagos; o motivo fica guardado no pedido.
+ */
+export async function authorizeProduction(orderId: string, userId: string, reason: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) throw new SyncError('Pedido inválido.');
+  const text = reason.trim().replace(/\s+/g, ' ');
+  if (text.length < 5) throw new SyncError('Escreva o motivo da autorização (ao menos 5 letras).', 400);
+  const updated = await getDatabase().query(`UPDATE zangraf_orders SET production_authorized_at=now(3),production_authorized_by=$2,production_authorized_reason=$3
+    WHERE id=$1 AND status='awaiting_payment' AND production_authorized_at IS NULL`, [orderId, userId, text.slice(0, 300)]);
+  if (!updated.rowCount) {
+    const found = await getDatabase().query('SELECT status,production_authorized_at FROM zangraf_orders WHERE id=$1', [orderId]);
+    if (!found.rowCount) throw new SyncError('Pedido não encontrado.', 404);
+    if (found.rows[0].production_authorized_at) throw new SyncError('Este pedido já está autorizado para a produção.', 409);
+    throw new SyncError(found.rows[0].status === 'draft' || found.rows[0].status === 'cancelled'
+      ? 'Só dá para autorizar pedidos que o cliente já enviou e que não foram cancelados.'
+      : 'Este pedido já está pago: não precisa de autorização.', 409);
+  }
 }
 
 /** Inteiro positivo seguro (BIGINT) ou null. */

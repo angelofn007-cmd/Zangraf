@@ -199,6 +199,7 @@ async function finish(orderId: string, os: number | null, count: number, userId:
 
 /**
  * Pedidos que precisam de (nova) tentativa: pagos e ainda sem entrega, com erro ou parcial.
+ * Os autorizados pela administração sem pagamento entram só depois do primeiro envio feito por ela.
  * Parcial continua na rotina seguinte; erro espera 20 horas, para as 12 tentativas durarem dias.
  * Pedidos que a equipe já levou à produção antes desta função existir (status production sem
  * nenhuma tentativa) ficam de fora.
@@ -206,7 +207,9 @@ async function finish(orderId: string, os: number | null, count: number, userId:
 export async function pendingDeliveries(limit = 5): Promise<string[]> {
   const result = await getDatabase().query(`SELECT id FROM zangraf_orders
     WHERE (delivery_lock_until IS NULL OR delivery_lock_until < now(3)) AND delivery_attempts < 12
-      AND ((status='paid' AND delivery_status IS NULL) OR (status IN ('paid','production') AND (delivery_status IN ('parcial','enviando') OR (delivery_status='erro' AND delivery_at < now(3) - INTERVAL 20 HOUR))))
+      AND ((status='paid' AND delivery_status IS NULL)
+        OR ((status IN ('paid','production') OR (status='awaiting_payment' AND production_authorized_at IS NOT NULL))
+          AND (delivery_status IN ('parcial','enviando') OR (delivery_status='erro' AND delivery_at < now(3) - INTERVAL 20 HOUR))))
     ORDER BY delivery_at IS NULL DESC, delivery_at LIMIT $1`, [limit]);
   return result.rows.map(row => String(row.id));
 }
