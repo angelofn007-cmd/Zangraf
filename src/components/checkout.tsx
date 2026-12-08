@@ -10,7 +10,8 @@ import {CameraArt} from './camera-art';
 import {submitOrder, type PaymentMethod} from './order-submit';
 import {UF_LIST, isValidUf} from '@/lib/customer-document';
 import {PersonalizedNotice} from './personalized-notice';
-import {deliveryTimeLabel, type ShippingOption} from '@/lib/shipping';
+import {deliveryTimeLabel, isPickup, type ShippingOption} from '@/lib/shipping';
+import {ShippingIcon, ShippingName} from './shipping-icons';
 import './checkout-fields.css';
 
 /** Endereço do cadastro completo, usado para já preencher a entrega (continua editável). */
@@ -210,9 +211,9 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
           {quote.state === 'loading' && <p className="zg-pay-progress" role="status"><LoaderCircle size={16} aria-hidden="true"/>Calculando o frete…</p>}
           {quote.state === 'ok' && <div className="zg-pay-methods" role="radiogroup" aria-label="Opções de frete">
             {quote.options.map((option, i) => <button key={option.code} type="button" role="radio" aria-checked={shippingCode === option.code} style={{['--i' as string]: String(i)}} className={'zg-pay-method' + (shippingCode === option.code ? ' is-active' : '')} onClick={() => { setShippingCode(option.code); setError(''); }}>
-              <span className="zg-pay-method-icon"><Truck size={20} aria-hidden="true"/></span>
-              <span className="zg-pay-method-copy"><strong>{option.service} <small>· {option.carrier}</small></strong><small>{deliveryTimeLabel(option.days)}</small></span>
-              <strong className="zg-pay-ship-price">{money(option.priceCents)}</strong>
+              <ShippingIcon option={option}/>
+              <span className="zg-pay-method-copy"><ShippingName option={option}/><small>{isPickup(option) ? 'Sem custo · avisamos quando estiver pronto' : deliveryTimeLabel(option.days)}</small></span>
+              <strong className="zg-pay-ship-price">{isPickup(option) ? 'Grátis' : money(option.priceCents)}</strong>
               <span className="zg-pay-radio" aria-hidden="true"/>
             </button>)}
           </div>}

@@ -130,7 +130,7 @@ export function parseQuoteResponse(json: unknown, extraCents: number): ShippingO
     if (s.Error === true || s.Error === 'true') continue;
     const code = typeof s.ServiceCode === 'string' ? s.ServiceCode.trim() : typeof s.ServiceCode === 'number' ? String(s.ServiceCode) : '';
     const frenetCents = priceToCents(s.ShippingPrice);
-    if (!/^[-\w.]{1,40}$/.test(code) || frenetCents === null || options.some(o => o.code === code)) continue;
+    if (!/^[-\w.]{1,40}$/.test(code) || code === PICKUP_CODE || frenetCents === null || options.some(o => o.code === code)) continue;
     const days = Number.parseInt(String(s.DeliveryTime ?? ''), 10);
     const text = (v: unknown, fallback: string) => typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : fallback;
     options.push({
@@ -142,12 +142,18 @@ export function parseQuoteResponse(json: unknown, extraCents: number): ShippingO
   return options.sort((a, b) => a.priceCents - b.priceCents || (a.days ?? 99) - (b.days ?? 99));
 }
 
+/** Retirada na Zangraf: sem custo, sem transportadora. Sempre oferecida junto com as opções da Frenet. */
+export const PICKUP_CODE = 'retirada';
+export const PICKUP_OPTION: ShippingOption = {code: PICKUP_CODE, carrier: 'Zangraf', service: 'Retirar na Zangraf', days: null, priceCents: 0, frenetCents: 0, extraCents: 0};
+export const isPickup = (option: Pick<ShippingOption, 'code'> | null | undefined) => option?.code === PICKUP_CODE;
+
 export function deliveryTimeLabel(days: number | null) {
   return days === null ? 'Prazo informado na confirmação' : `Até ${days} ${days === 1 ? 'dia útil' : 'dias úteis'}`;
 }
 
 /** Texto curto para o admin e para a OS: "SEDEX (Correios) · R$ 25,90 · até 3 dias úteis". */
-export function shippingSummary(option: Pick<ShippingOption, 'service' | 'carrier' | 'priceCents' | 'days'>) {
+export function shippingSummary(option: Pick<ShippingOption, 'code' | 'service' | 'carrier' | 'priceCents' | 'days'>) {
+  if (isPickup(option)) return 'Retirar na Zangraf · sem custo · avisamos quando estiver pronto';
   const price = (option.priceCents / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
   return `${option.service} (${option.carrier}) · ${price} · ${deliveryTimeLabel(option.days).toLowerCase()}`;
 }

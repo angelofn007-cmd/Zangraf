@@ -1,5 +1,5 @@
 import 'server-only';
-import {buildQuoteBody, parseCep, parseExtraCents, parseQuoteResponse, type PackageRule, type ShippingLine, type ShippingOption} from '@/lib/shipping';
+import {buildQuoteBody, parseCep, parseExtraCents, parseQuoteResponse, PICKUP_OPTION, type PackageRule, type ShippingLine, type ShippingOption} from '@/lib/shipping';
 import {SHIPPING_PACKAGES} from '@/lib/shipping-packages';
 
 const FRENET_QUOTE_URL = 'https://api.frenet.com.br/shipping/quote';
@@ -49,7 +49,9 @@ export async function quoteShipping(recipientCep: string, lines: readonly Shippi
       console.error('[frete] Frenet respondeu', response.status);
       return {status: 'error', message: 'Não conseguimos calcular o frete agora. Tente de novo em instantes.'};
     }
-    quote = {status: 'ok', options: parseQuoteResponse(await response.json(), settings.extraCents)};
+    const carriers = parseQuoteResponse(await response.json(), settings.extraCents);
+    // Retirada na Zangraf entra junto, sem custo; sem nenhuma transportadora, o frete segue "a combinar".
+    quote = {status: 'ok', options: carriers.length ? [...carriers, PICKUP_OPTION] : []};
   } catch (error) {
     console.error('[frete] Falha ao consultar a Frenet:', error instanceof Error ? error.name : 'erro');
     return {status: 'error', message: 'Não conseguimos calcular o frete agora. Tente de novo em instantes.'};
