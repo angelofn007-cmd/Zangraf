@@ -151,13 +151,16 @@ export const PICKUP_CODE = 'retirada';
 export const PICKUP_OPTION: ShippingOption = {code: PICKUP_CODE, carrier: 'Zangraf', service: 'Retirar na Zangraf', days: null, priceCents: 0, frenetCents: 0, extraCents: 0};
 export const isPickup = (option: Pick<ShippingOption, 'code'> | null | undefined) => option?.code === PICKUP_CODE;
 
+/** Prazo de produção da Zangraf, em dias úteis. O prazo do frete conta a partir daqui. */
+export const PRODUCTION_DAYS = 20;
+
 export function deliveryTimeLabel(days: number | null) {
   return days === null ? 'Prazo informado na confirmação' : `Até ${days} ${days === 1 ? 'dia útil' : 'dias úteis'}`;
 }
 
 /** Texto curto para o admin e para a OS: "SEDEX (Correios) · R$ 25,90 · até 3 dias úteis". */
 export function shippingSummary(option: Pick<ShippingOption, 'code' | 'service' | 'carrier' | 'priceCents' | 'days'>) {
-  if (isPickup(option)) return 'Retirar na Zangraf · sem custo · avisamos quando estiver pronto';
+  if (isPickup(option)) return `Retirar na Zangraf · sem custo · pronto em até ${PRODUCTION_DAYS} dias úteis, avisamos quando estiver pronto`;
   const price = (option.priceCents / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
   return `${option.service} (${option.carrier}) · ${price} · ${deliveryTimeLabel(option.days).toLowerCase()}`;
 }

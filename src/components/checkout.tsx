@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft, ArrowRight, ArrowUpRight, Banknote, Check, CheckCircle2, CreditCard, QrCode, Truck, ShieldCheck, Package, CircleAlert, LoaderCircle} from 'lucide-react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, Banknote, Check, CheckCircle2, CreditCard, QrCode, Truck, ShieldCheck, Package, CircleAlert, Clock, LoaderCircle} from 'lucide-react';
 import {readCart, type CartItem} from '@/lib/cart';
 import {productPrice} from '@/lib/pricing';
 import {isPersonalizable, products} from '@/lib/products';
@@ -10,7 +10,7 @@ import {CameraArt} from './camera-art';
 import {submitOrder, type PaymentMethod} from './order-submit';
 import {UF_LIST, isValidUf} from '@/lib/customer-document';
 import {PersonalizedNotice} from './personalized-notice';
-import {deliveryTimeLabel, isPickup, type ShippingOption} from '@/lib/shipping';
+import {deliveryTimeLabel, isPickup, PRODUCTION_DAYS, type ShippingOption} from '@/lib/shipping';
 import {ShippingIcon, ShippingName} from './shipping-icons';
 import './checkout-fields.css';
 
@@ -185,7 +185,7 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
   if (done) return <div className="zg-pay-done">
     <span className="zg-pay-done-icon"><CheckCircle2 size={40} strokeWidth={1.5}/></span>
     <h2>Pedido recebido!</h2>
-    <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Vamos conferir os álbuns{shipping ? '' : ', confirmar o frete'} e enviar as instruções de pagamento por <strong>{METHODS.find(m => m.id === method)?.label}</strong> no WhatsApp {form.phone}.</p>
+    <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Vamos conferir os álbuns{shipping ? '' : ', confirmar o frete'} e enviar as instruções de pagamento por <strong>{METHODS.find(m => m.id === method)?.label}</strong> no WhatsApp {form.phone}. A produção leva até {PRODUCTION_DAYS} dias úteis depois do pagamento confirmado.</p>
     <div className="zg-pay-done-total"><span>{shipping ? 'Total com frete' : 'Total dos produtos'}</span><strong>{money(total)}</strong></div>
     <Link className="button zg-button" href="/minha-conta/pedidos">Acompanhar meus pedidos <ArrowUpRight size={16}/></Link>
     <Link className="zg-quiet-link" href="/albuns">Voltar à loja <ArrowUpRight size={14}/></Link>
@@ -223,13 +223,14 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
           <label>Estado<select id="pay-state" value={form.state} onChange={e => set('state')(e.target.value)} onBlur={touch('state')} {...invalid('state')} autoComplete="address-level1"><option value="">Selecione</option>{UF_LIST.map(uf => <option key={uf} value={uf}>{uf}</option>)}</select>{errorText('state')}</label>
           <label className="wide">Observações <small>(opcional)</small><textarea rows={2} value={form.notes} maxLength={300} onChange={e => set('notes')(e.target.value)} placeholder="Ponto de referência, horário para entrega…"/></label>
         </div>
+        <p className="zg-pay-note zg-pay-production"><Clock size={14} aria-hidden="true"/><span>A produção da Zangraf leva até <strong>{PRODUCTION_DAYS} dias úteis</strong>. O prazo do frete começa a contar quando o pedido fica pronto.</span></p>
         {quote.state !== 'idle' && <div className="zg-pay-shipping">
           <h3><Truck size={16} aria-hidden="true"/>Frete</h3>
           {quote.state === 'loading' && <p className="zg-pay-progress" role="status"><LoaderCircle size={16} aria-hidden="true"/>Calculando o frete…</p>}
           {quote.state === 'ok' && <div className="zg-pay-methods" role="radiogroup" aria-label="Opções de frete">
             {quote.options.map((option, i) => <button key={option.code} type="button" role="radio" aria-checked={shippingCode === option.code} style={{['--i' as string]: String(i)}} className={'zg-pay-method' + (shippingCode === option.code ? ' is-active' : '')} onClick={() => { setShippingCode(option.code); setError(''); }}>
               <ShippingIcon option={option}/>
-              <span className="zg-pay-method-copy"><ShippingName option={option}/><small>{isPickup(option) ? 'Sem custo · avisamos quando estiver pronto' : deliveryTimeLabel(option.days)}</small></span>
+              <span className="zg-pay-method-copy"><ShippingName option={option}/><small>{isPickup(option) ? `Pronto em até ${PRODUCTION_DAYS} dias úteis · avisamos quando estiver pronto` : `${deliveryTimeLabel(option.days)} após a produção`}</small></span>
               <strong className="zg-pay-ship-price">{isPickup(option) ? 'Grátis' : money(option.priceCents)}</strong>
               <span className="zg-pay-radio" aria-hidden="true"/>
             </button>)}
@@ -279,6 +280,7 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
       <dl>
         <div><dt>Produtos</dt><dd>{quantity} {quantity === 1 ? 'unidade' : 'unidades'}</dd></div>
         <div><dt>Subtotal</dt><dd>{unavailable ? 'Sob consulta' : money(subtotal)}</dd></div>
+        <div><dt>Produção</dt><dd>Até {PRODUCTION_DAYS} dias úteis</dd></div>
         <div><dt>Frete</dt><dd>{quote.state === 'loading' ? 'Calculando…' : shipping ? money(shipping.priceCents) : 'A confirmar'}</dd></div>
       </dl>
       <div className="zg-cart-total"><span>{shipping ? 'Total' : 'Total estimado'}</span><strong>{unavailable ? 'Sob consulta' : money(total)}</strong></div>

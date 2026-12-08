@@ -104,7 +104,7 @@ test('Servidor: sem token fica "a confirmar"; cotação em cache por 10 minutos;
  assert.deepEqual(extra.options.map(o=>o.priceCents),[3222,0],'adicional diferente não usa o cache antigo; a retirada continua grátis');
  const none=await sv.quoteShipping('01310102',lines,{env,rules,fetcher:async()=>new Response(JSON.stringify({ShippingSevicesArray:[]}),{status:200})});
  assert.deepEqual(none.options,[],'sem transportadora, o frete segue a combinar (sem só a retirada)');
- assert.match(s.shippingSummary(s.PICKUP_OPTION),/^Retirar na Zangraf · sem custo/);
+ assert.match(s.shippingSummary(s.PICKUP_OPTION),/^Retirar na Zangraf · sem custo · pronto em até 20 dias úteis/);
  assert.equal(s.parseQuoteResponse({ShippingSevicesArray:[{ServiceCode:'retirada',ServiceDescription:'x',Carrier:'y',ShippingPrice:'1',Error:false}]},0).length,0,'a Frenet não pode se passar pela retirada');
  const down=await sv.quoteShipping('20000000',lines,{env,rules,fetcher:async()=>new Response('x',{status:401})});
  assert.equal(down.status,'error');assert.ok(!JSON.stringify(down).includes('tok'));
