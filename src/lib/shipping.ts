@@ -26,14 +26,17 @@ export type ShippingOption = {
 
 export type ShippingLine = {product: Product; configuration: Configuration; quantity: number; amountCents: number};
 
-/** Adicional da Zangraf somado a cada opção de frete. Padrão: R$ 5,00. */
-export const DEFAULT_SHIPPING_EXTRA_CENTS = 500;
+/** Adicional da Zangraf sobre cada opção de frete, em porcentagem do valor da Frenet. Padrão: 20%. */
+export const DEFAULT_SHIPPING_EXTRA_PERCENT = 20;
 
-export function parseExtraCents(value: string | undefined): number {
-  if (value === undefined || value.trim() === '') return DEFAULT_SHIPPING_EXTRA_CENTS;
-  const cents = Number(value.trim());
-  return Number.isInteger(cents) && cents >= 0 && cents <= 100_000 ? cents : DEFAULT_SHIPPING_EXTRA_CENTS;
+export function parseExtraPercent(value: string | undefined): number {
+  if (value === undefined || value.trim() === '') return DEFAULT_SHIPPING_EXTRA_PERCENT;
+  const percent = Number(value.trim().replace('%', '').replace(',', '.'));
+  return Number.isFinite(percent) && percent >= 0 && percent <= 100 ? percent : DEFAULT_SHIPPING_EXTRA_PERCENT;
 }
+
+/** Quanto o adicional soma a um frete, arredondado para o centavo. */
+export const shippingExtraCents = (frenetCents: number, percent: number) => Math.round(frenetCents * percent / 100);
 
 export function parseCep(value: string | undefined): string | null {
   const digits = (value ?? '').replace(/\D/g, '');
@@ -120,7 +123,7 @@ export function priceToCents(value: unknown): number | null {
 }
 
 /** Lê ShippingSevicesArray (assim mesmo, com o erro de grafia da Frenet). Opções com erro ficam de fora. */
-export function parseQuoteResponse(json: unknown, extraCents: number): ShippingOption[] {
+export function parseQuoteResponse(json: unknown, extraPercent: number): ShippingOption[] {
   const list = json && typeof json === 'object' ? (json as Record<string, unknown>).ShippingSevicesArray : null;
   if (!Array.isArray(list)) return [];
   const options: ShippingOption[] = [];
@@ -132,6 +135,7 @@ export function parseQuoteResponse(json: unknown, extraCents: number): ShippingO
     const frenetCents = priceToCents(s.ShippingPrice);
     if (!/^[-\w.]{1,40}$/.test(code) || code === PICKUP_CODE || frenetCents === null || options.some(o => o.code === code)) continue;
     const days = Number.parseInt(String(s.DeliveryTime ?? ''), 10);
+    const extraCents = shippingExtraCents(frenetCents, extraPercent);
     const text = (v: unknown, fallback: string) => typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : fallback;
     options.push({
       code, carrier: text(s.Carrier, 'Transportadora'), service: text(s.ServiceDescription, code),

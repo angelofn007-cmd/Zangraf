@@ -1,5 +1,5 @@
 import 'server-only';
-import {buildQuoteBody, parseCep, parseExtraCents, parseQuoteResponse, PICKUP_OPTION, type PackageRule, type ShippingLine, type ShippingOption} from '@/lib/shipping';
+import {buildQuoteBody, parseCep, parseExtraPercent, parseQuoteResponse, PICKUP_OPTION, type PackageRule, type ShippingLine, type ShippingOption} from '@/lib/shipping';
 import {SHIPPING_PACKAGES} from '@/lib/shipping-packages';
 
 const FRENET_QUOTE_URL = 'https://api.frenet.com.br/shipping/quote';
@@ -14,11 +14,11 @@ export type ShippingQuote =
   | {status: 'unavailable'}
   | {status: 'error'; message: string};
 
-type Settings = {token: string; sellerCep: string; extraCents: number};
+type Settings = {token: string; sellerCep: string; extraPercent: number};
 
 export function shippingSettings(env: Record<string, string | undefined> = process.env): Settings | null {
   const token = env.FRENET_TOKEN?.trim(), sellerCep = parseCep(env.FRENET_CEP_ORIGEM);
-  return token && sellerCep ? {token, sellerCep, extraCents: parseExtraCents(env.FRETE_ADICIONAL_CENTAVOS)} : null;
+  return token && sellerCep ? {token, sellerCep, extraPercent: parseExtraPercent(env.FRETE_ADICIONAL_PERCENTUAL)} : null;
 }
 
 const cache = new Map<string, {at: number; quote: ShippingQuote}>();
@@ -34,7 +34,7 @@ export async function quoteShipping(recipientCep: string, lines: readonly Shippi
   if (!body) return {status: 'unavailable'};
 
   const now = options.now ?? Date.now();
-  const key = JSON.stringify([body, settings.extraCents]);
+  const key = JSON.stringify([body, settings.extraPercent]);
   const hit = cache.get(key);
   if (hit && now - hit.at < CACHE_MS) return hit.quote;
 
@@ -49,7 +49,7 @@ export async function quoteShipping(recipientCep: string, lines: readonly Shippi
       console.error('[frete] Frenet respondeu', response.status);
       return {status: 'error', message: 'Não conseguimos calcular o frete agora. Tente de novo em instantes.'};
     }
-    const carriers = parseQuoteResponse(await response.json(), settings.extraCents);
+    const carriers = parseQuoteResponse(await response.json(), settings.extraPercent);
     // Retirada na Zangraf entra junto, sem custo; sem nenhuma transportadora, o frete segue "a combinar".
     quote = {status: 'ok', options: carriers.length ? [...carriers, PICKUP_OPTION] : []};
   } catch (error) {

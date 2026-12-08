@@ -8,10 +8,11 @@ const rules=[
  {kind:'case',weightKg:0.6,heightCm:8,widthCm:32,lengthCm:38},
 ];
 
-test('Adicional da Zangraf: padrão R$ 5,00; valor inválido volta ao padrão',()=>{
- assert.equal(s.parseExtraCents(undefined),500);assert.equal(s.parseExtraCents(''),500);
- assert.equal(s.parseExtraCents('750'),750);assert.equal(s.parseExtraCents('0'),0);
- assert.equal(s.parseExtraCents('5,00'),500);assert.equal(s.parseExtraCents('-1'),500);
+test('Adicional da Zangraf: padrão 20% do frete; valor inválido volta ao padrão',()=>{
+ assert.equal(s.parseExtraPercent(undefined),20);assert.equal(s.parseExtraPercent(''),20);
+ assert.equal(s.parseExtraPercent('15'),15);assert.equal(s.parseExtraPercent('0'),0);
+ assert.equal(s.parseExtraPercent('12,5%'),12.5);assert.equal(s.parseExtraPercent('-1'),20);assert.equal(s.parseExtraPercent('abc'),20);
+ assert.equal(s.shippingExtraCents(2148,20),430);assert.equal(s.shippingExtraCents(3890,20),778);
 });
 
 test('CEP: só 8 números válidos',()=>{
@@ -75,9 +76,9 @@ test('Resposta da Frenet: ignora erros, soma o adicional e ordena pelo preço',(
   {ServiceCode:'X',ServiceDescription:'Falhou',Carrier:'Jadlog',ShippingPrice:'0',Error:true,Msg:'CEP inválido'},
   {ServiceCode:'04510',ServiceDescription:'PAC repetido',Carrier:'Correios',ShippingPrice:'1',Error:false},
   {ServiceCode:'bad code!',ShippingPrice:'1'},
- ]},500);
- assert.deepEqual(options.map(o=>[o.code,o.priceCents,o.frenetCents,o.extraCents,o.days]),[['04510',2648,2148,500,8],['04014',4390,3890,500,3]]);
- assert.deepEqual(s.parseQuoteResponse({},500),[]);assert.deepEqual(s.parseQuoteResponse(null,500),[]);
+ ]},20);
+ assert.deepEqual(options.map(o=>[o.code,o.priceCents,o.frenetCents,o.extraCents,o.days]),[['04510',2578,2148,430,8],['04014',4668,3890,778,3]]);
+ assert.deepEqual(s.parseQuoteResponse({},20),[]);assert.deepEqual(s.parseQuoteResponse(null,20),[]);
 });
 
 test('Textos do frete',()=>{
@@ -95,12 +96,12 @@ test('Servidor: sem token fica "a confirmar"; cotação em cache por 10 minutos;
  let calls=0,sent;
  const fetcher=async(url,init)=>{calls++;sent={url,init};return new Response(JSON.stringify({ShippingSevicesArray:[{ServiceCode:'04510',ServiceDescription:'PAC',Carrier:'Correios',ShippingPrice:'21.48',DeliveryTime:'8',Error:false}]}),{status:200});};
  const a=await sv.quoteShipping('01310-100',lines,{env,rules,fetcher,now:1000});
- assert.deepEqual(a.options.map(o=>[o.code,o.priceCents]),[['04510',2648],['retirada',0]],'retirada na Zangraf entra por último, sem custo');
+ assert.deepEqual(a.options.map(o=>[o.code,o.priceCents]),[['04510',2578],['retirada',0]],'retirada na Zangraf entra por último, sem custo');
  assert.equal(sent.url,'https://api.frenet.com.br/shipping/quote');assert.equal(sent.init.headers.token,'tok');assert.equal(JSON.parse(sent.init.body).SellerCEP,'16200773');
  await sv.quoteShipping('01310100',lines,{env,rules,fetcher,now:1000+9*60*1000});assert.equal(calls,1,'mesma cotação vem do cache');
  await sv.quoteShipping('01310100',lines,{env,rules,fetcher,now:1000+11*60*1000});assert.equal(calls,2,'depois de 10 min cota de novo');
- const extra=await sv.quoteShipping('01310100',lines,{env:{...env,FRETE_ADICIONAL_CENTAVOS:'1000'},rules,fetcher,now:1000});
- assert.deepEqual(extra.options.map(o=>o.priceCents),[3148,0],'adicional diferente não usa o cache antigo; a retirada continua grátis');
+ const extra=await sv.quoteShipping('01310100',lines,{env:{...env,FRETE_ADICIONAL_PERCENTUAL:'50'},rules,fetcher,now:1000});
+ assert.deepEqual(extra.options.map(o=>o.priceCents),[3222,0],'adicional diferente não usa o cache antigo; a retirada continua grátis');
  const none=await sv.quoteShipping('01310102',lines,{env,rules,fetcher:async()=>new Response(JSON.stringify({ShippingSevicesArray:[]}),{status:200})});
  assert.deepEqual(none.options,[],'sem transportadora, o frete segue a combinar (sem só a retirada)');
  assert.match(s.shippingSummary(s.PICKUP_OPTION),/^Retirar na Zangraf · sem custo/);
