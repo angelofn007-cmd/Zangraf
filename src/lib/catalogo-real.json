@@ -2882,7 +2882,7 @@
   },
   {
     "id": "bolacha-quadrada-10x10",
-    "name": "Bolacha de mesa quadrada 10 × 10 cm",
+    "name": "Bolacha 10 × 10 quadrada",
     "category": "Acessórios",
     "color": "#2b2b2b",
     "kind": "accessory",
@@ -2907,7 +2907,7 @@
   },
   {
     "id": "bolacha-redonda-10x10",
-    "name": "Bolacha de mesa redonda 10 × 10 cm",
+    "name": "Bolacha 10 × 10 redonda",
     "category": "Acessórios",
     "color": "#2b2b2b",
     "kind": "accessory",
