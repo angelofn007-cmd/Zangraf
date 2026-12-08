@@ -19,7 +19,7 @@ import {BuildShow,type BuildShowState} from './diagrammer-build-show';
 import {CoverFinishingGuides} from './cover-finishing-guides';
 import {PHOTO_EFFECTS,isNeutralAdjust,photoFilterCss,photoWarmthLayer,type PhotoAdjust} from '@/lib/photo-adjust';
 import {coverMarginDescription} from '@/lib/cover-production';
-import { singlePhotoSpec, singlePhotoModel, isSinglePhotoProject, frameGeometry, createProject, createSpread, defaultCover, defaultBackCover, defaultPrintSpec, emptySlot, removePhoto, loadProject, saveProjectRevision, validateProjectForPrint, type LayoutProject, type LayoutName, type Photo, type Slot, type AlbumText, type FrameRect, type Spread, spreadRectangles, newAlbumText, projectSpec, projectPageIndices, combinedCover, isReusableSpread, purgeExpiredProjects, projectDaysLeft, PROJECT_LIFETIME_DAYS } from '@/lib/layout-projects';
+import { coverAsFrame, singlePhotoSpec, singlePhotoModel, isSinglePhotoProject, frameGeometry, createProject, createSpread, defaultCover, defaultBackCover, defaultPrintSpec, emptySlot, removePhoto, loadProject, saveProjectRevision, validateProjectForPrint, type LayoutProject, type LayoutName, type Photo, type Slot, type AlbumText, type FrameRect, type Spread, spreadRectangles, newAlbumText, projectSpec, projectPageIndices, combinedCover, isReusableSpread, purgeExpiredProjects, projectDaysLeft, PROJECT_LIFETIME_DAYS } from '@/lib/layout-projects';
 import {configuredSheetCount} from '@/lib/print-rules';
 import {pushHistory,restoreAlbum} from '@/lib/album-history';
 import {autoLayoutProject,readExifDate,dateFromName} from '@/lib/auto-album';
@@ -315,6 +315,12 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   if(toastLeaving)return;setToastLeaving(true);
   window.setTimeout(()=>{setNotice('');setToastLeaving(false);},window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:300);
  }
+ // Capa simples que já tem foto (álbuns salvos antes): vira quadro ao abrir, sem entrar no desfazer.
+ useEffect(()=>{
+  const current=projectRef.current;if(!current||activePage>=0)return;
+  const key=activePage===-2?'backCover':'cover';const c=current[key];
+  if(c&&!c.composition&&c.photo.photoId)apply({...current,[key]:coverAsFrame(c)});
+ },[activePage,project]);
  // No celular o painel cobre a lâmina: se o álbum já tem fotos, ele abre fechado.
  const openedProject=project?.id;
  useEffect(()=>{
@@ -780,7 +786,8 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   // Foto entrando na capa: mostra as duas barras da capa (edição + dorso) juntas.
   if(activePage<0&&patch.photoId)setFrameFocus(true);
   if(activePage<0&&spread)replaceSpread({...spread,slots:spread.slots.map((s,i)=>i===frame?{...s,...patch}:s)});
-  else if (activePage < 0) edit({ ...project!, [backMode ? 'backCover' : 'cover']: { ...cover, photo: { ...cover.photo, ...patch } } });
+  // Capa simples: vira quadro de foto inteira na primeira foto (arrastar, Enquadrar/Mover, mesma barra da capa inteira).
+  else if (activePage < 0) {const framed=coverAsFrame(cover);edit({ ...project!, [backMode ? 'backCover' : 'cover']: {...framed,composition:{...framed.composition!,slots:[{ ...cover.photo, ...patch }]}} });setSlotIndex(0);}
   else edit({ ...project!, spreads: project!.spreads.map((item, i) => i === activePage ? { ...item, slots: item.slots.map((value, j) => j === frame ? { ...value, ...patch } : value) } : item) });
  }
  /** Foco aplicado; com "foto inteira", o quadro também encolhe para a proporção da foto (uma só edição, desfaz de uma vez). */
@@ -1370,7 +1377,6 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
        <strong>Alinhar à lâmina</strong><div className="dm-align-grid">{(['left','center','right','top','middle','bottom'] as const).map((alignment,i)=><button key={alignment} role="menuitem" onClick={()=>alignFrame(alignment)}>{['Esquerda','Centro','Direita','Topo','Meio','Base'][i]}</button>)}</div></>}
       <hr/><button role="menuitem" onClick={()=>{addText();setPositionOpen(false)}}><Type size={15}/>Adicionar texto</button>
      </div>}</div></>}</div></div>
-    {activePage<0&&!spread&&selectedPhoto&&!selectedText&&<div className="dm-cover-crop"><label>Horizontal<input type="range" min="0" max="100" value={slot.x} onChange={e=>field(e.currentTarget,()=>updateSlot({x:Number(e.target.value)}))}/></label><label>Vertical<input type="range" min="0" max="100" value={slot.y} onChange={e=>field(e.currentTarget,()=>updateSlot({y:Number(e.target.value)}))}/></label></div>}
     {activePage===-1&&wrapMode&&spineMm>0&&coverHasPhoto&&frameFocus&&<div className="dm-cover-region-tools"><span>Dorso central: <strong>{formatCm(spineMm)} cm</strong></span><button type="button" role="switch" aria-checked={coverIsSingle} className={'dm-cover-single'+(coverIsSingle?' is-active':'')} onClick={toggleSingleCover}><span className="dm-switch" aria-hidden="true"><i/></span>Capa inteira</button><button onClick={addSpineText}><Type size={14}/>Texto no dorso</button></div>}
     <div className="dm-canvas-area">
     {replaceTarget!==null&&(()=>{const current=spread?.slots[replaceTarget]?.photoId||(activePage<0&&!spread?cover.photo.photoId:null);const list=[...library].sort((a,b)=>Number(usedIds.has(a.id))-Number(usedIds.has(b.id)));

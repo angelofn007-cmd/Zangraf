@@ -90,6 +90,15 @@ export function combinedCover(front:Cover,back:Cover,spineMm=0,widthMm=0):Cover 
  };
  return {...front,photo:emptySlot(),customText:true,composition,texts:[...coverTexts(back,false),...coverTexts(front,true)]};
 }
+/**
+ * Capa simples (frente ou verso separados) vira um quadro de foto inteira, como a capa inteira:
+ * a foto pode ser arrastada, movida e ganha a mesma barra de edição. O título antigo (sem textos próprios) vira texto.
+ */
+export function coverAsFrame(cover:Cover):Cover{
+ if(cover.composition)return cover;
+ const texts=cover.texts?.length||cover.customText||!cover.title?cover.texts:[{...newAlbumText(),text:cover.title,x:12,y:40,width:76,color:cover.textColor}];
+ return {...cover,customText:true,texts,photo:emptySlot(),composition:{...createSpread('inteira'),slots:[{...cover.photo}]}};
+}
 export function newAlbumText():AlbumText{return {id:crypto.randomUUID(),text:'Escreva sua história',x:12,y:15,width:40,fontSize:28,fontFamily:'Montserrat',color:'#292823',bold:false,italic:false,align:'left'};}
 /**
  * Conta que está usando o site agora (definida pelo <ProjectOwner/> do layout).

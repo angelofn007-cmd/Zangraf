@@ -2921,3 +2921,10 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-single-piece.is-round{border-radius:50%;box-shadow:0 22px 35px #181b1826}
 .dm-single-caption{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 0;font-size:13px;text-align:center}
 .dm-single-caption small{font-size:11px;color:var(--dm-muted)}
+/* Linha da dobra da capa prolongada para fora da arte (só ilustração na tela). Mesma cor e traço da linha de dentro. */
+.dm-finishing-marks{position:absolute;inset:0;pointer-events:none;z-index:12;overflow:visible}
+.dm-finishing-mark{position:absolute;border:0 dashed #756207}
+.dm-finishing-mark.vertical{width:0;height:10px;border-left-width:1.5px}
+.dm-finishing-mark.vertical.before{top:-10px}.dm-finishing-mark.vertical.after{bottom:-10px}
+.dm-finishing-mark.horizontal{height:0;width:10px;border-top-width:1.5px}
+.dm-finishing-mark.horizontal.before{left:-10px}.dm-finishing-mark.horizontal.after{right:-10px}
