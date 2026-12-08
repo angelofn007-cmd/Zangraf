@@ -54,7 +54,9 @@ export function ProducaoStatusCard({status, loading, onRefresh}: {status: Produc
           <div><dt>Acesso</dt><dd>{status.modeLabel}{status.tokenLooksValid === false && <> <Pill tone="warn">o token deveria começar com zgf_</Pill></>}</dd></div></>}
         {status.perfil && <div><dt>Usuário</dt><dd>{status.perfil.nome} · {status.perfil.integracao_api ? 'Integração API ✓' : 'sem Integração API'} · {status.perfil.diagramacao ? 'Diagramação ✓' : 'sem Diagramação'}</dd></div>}
         <div><dt>FTP dos JPGs</dt><dd>{status.ftp?.configured ? <><Pill tone="ok">configurado</Pill> <code>{status.ftp.host}:{status.ftp.port}</code> · pasta <code>{status.ftp.folder}</code>{status.ftp.security === 'nenhuma' ? <> · <Pill tone="warn">sem criptografia</Pill></> : null}</> : <><Pill>desligado</Pill><small className="ax-config-hint">Falta PRODUCAO_FTP_HOST, PRODUCAO_FTP_USUARIO e PRODUCAO_FTP_SENHA</small></>}</dd></div>
-        <div><dt>Envio automático</dt><dd>{status.autoDelivery === false ? <Pill>pelo botão do pedido, depois do pagamento ou com autorização</Pill> : <Pill tone="ok">ao confirmar o pagamento integral (ou pelo botão, com autorização)</Pill>}</dd></div>
+        <div><dt>Envio automático</dt><dd>{status.autoDelivery === false
+          ? <><Pill>pelo botão do pedido</Pill><small className="ax-config-hint">Depois do pagamento integral ou com autorização de um administrador</small></>
+          : <><Pill tone="ok">ao confirmar o pagamento</Pill><small className="ax-config-hint">Sem pagamento integral, só pelo botão do pedido, com autorização</small></>}</dd></div>
         <div><dt>Avisos (webhook)</dt><dd>{status.webhook.configured ? <><Pill tone="ok">ativo</Pill> <code>{status.webhook.path}</code></> : <><Pill>desligado</Pill><small className="ax-config-hint">Falta PRODUCAO_WEBHOOK_SECRET</small></>}</dd></div>
         <div><dt>Cliente padrão da OS</dt><dd>{status.defaultClient ? '#' + status.defaultClient : 'nenhum'}</dd></div>
       </dl>
