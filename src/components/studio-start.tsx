@@ -26,6 +26,7 @@ export function StudioStart() {
     </div>
     <div className="ss-choices">
       <Link href="/albuns" className="ss-card is-primary ss-in" style={delay(2)}>
+        <span className="ss-mesh" aria-hidden="true"/>
         <span className="ss-rays-burst" aria-hidden="true"><i/><i/><i/><i/><i/></span>
         <span className="ss-card-icon"><Plus size={24} aria-hidden="true"/></span>
         <span className="ss-card-body">
