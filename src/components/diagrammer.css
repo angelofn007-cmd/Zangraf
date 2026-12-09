@@ -2928,8 +2928,8 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-cover-stage .zg-frame-handles{z-index:14}
 
 /* Travas ao arrastar foto ou texto: só a linha que está travando aparece, enquanto arrasta. */
-.zg-snap-guide{position:absolute;z-index:12;pointer-events:none;background:#e5177e;box-shadow:0 0 0 1px #ffffffb8,0 0 6px #e5177e8c;animation:zg-snap-in .12s ease-out}
-.zg-snap-guide.v{top:0;bottom:0;width:1.5px;margin-left:-.75px}
-.zg-snap-guide.h{left:0;right:0;height:1.5px;margin-top:-.75px}
+.zg-snap-guide{position:absolute;z-index:12;pointer-events:none;background:#00c2ff;background:color(display-p3 .294 .749 1);box-shadow:0 0 0 1px #00365c59,0 0 8px #00c2ff99;animation:zg-snap-in .12s ease-out}
+.zg-snap-guide.v{top:0;bottom:0;width:2px;margin-left:-1px}
+.zg-snap-guide.h{left:0;right:0;height:2px;margin-top:-1px}
 @keyframes zg-snap-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.zg-snap-guide{animation:none}}
