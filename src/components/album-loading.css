@@ -81,3 +81,26 @@ html[data-theme=dark] .alo-shadow{background:radial-gradient(closest-side,rgba(0
  .alo-leaf{display:none}
  .alo.is-leaving{display:none}
 }
+
+/* Tema HP (09/12/2026): sai o bege. Fundo igual ao da página inicial: do branco a um cinza que puxa para o preto, com
+   luzes azul, rosa e amarela; no modo escuro, ao contrário (do preto a um cinza escuro). Fotinhos sem creme. */
+.alo{color:#0a0a0b;background:
+  radial-gradient(48vw 42vh at 8% 22%,rgba(26,138,232,.16),transparent 70%) no-repeat,
+  radial-gradient(46vw 44vh at 94% 40%,rgba(232,26,165,.14),transparent 70%) no-repeat,
+  radial-gradient(44vw 40vh at 30% 92%,rgba(245,226,26,.2),transparent 70%) no-repeat,
+  linear-gradient(90deg,#fff 0,#f8f8f9 22%,#e3e3e7 46%,#c3c3c9 72%,#a3a3ab 100%) #fff}
+html[data-theme=dark] .alo{color:#fff;background:
+  radial-gradient(48vw 42vh at 8% 22%,rgba(26,138,232,.2),transparent 70%) no-repeat,
+  radial-gradient(46vw 44vh at 94% 40%,rgba(232,26,165,.17),transparent 70%) no-repeat,
+  radial-gradient(44vw 40vh at 30% 92%,rgba(245,226,26,.12),transparent 70%) no-repeat,
+  linear-gradient(90deg,#000 0,#050506 24%,#101013 48%,#1c1c20 74%,#29292e 100%) #000}
+.alo.alo-inline,html[data-theme=dark] .alo.alo-inline{background:transparent}
+.alo-page,.alo-face{border-color:#e6e6ea}
+.alo-spine{background:linear-gradient(#e6e6ea,rgba(10,10,11,.2),#e6e6ea)}
+.alo-rays i{background:#e6e6ea}
+.alo-ph.c{background:linear-gradient(200deg,#f5e21a 0 32%,#e8221e 32% 35%,#f4f4f6 35%)}
+.alo-ph.f{background:linear-gradient(150deg,#e8221e 0 36%,#fff 36% 39%,#e81aa5 39%)}
+.alo-leaf:nth-of-type(2) .alo-ph.a{background:linear-gradient(160deg,#e81aa5 0 40%,#fff 40% 43%,#1aa8e8 43%)}
+html[data-theme=dark] .alo-page,html[data-theme=dark] .alo-face{background:#1c1c20;border-color:#2e2e34}
+html[data-theme=dark] .alo-rays i{background:#2e2e34}
+html[data-theme=dark] .alo-copy span{color:#a8a8b0}

@@ -2935,8 +2935,7 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 @media (prefers-reduced-motion:reduce){.zg-snap-guide{animation:none}}
 
 /* ===================== Tema HP do estúdio (09/12/2026) =====================
-   O mesmo tema do resto do site: preto e branco como base, azul HP nas seleções, rosa nos destaques e amarelo HP
-   chapado em poucos selos. Botões principais pretos, de dois jeitos (sem degradê):
+   O mesmo tema do resto do site: preto e branco como base, azul HP nas seleções, rosa nos destaques. Botões principais pretos, de dois jeitos (sem degradê):
    · anel de luz (Finalizar álbum, Montar, Finalizar, Finalizar compra): anel azul, rosa e amarelo girando e brilho em volta;
    · escrita (Adicionar fotos, Adicionar texto, Aplicar…): letra branca com o traço das cinco cores da HP no pé da letra.
    Um preto mais claro dá profundidade (botão ✓, ícone da compra, ao passar o mouse). Ficam como estavam: os avisos (âmbar e vermelho), as marcas de gráfica
@@ -3059,10 +3058,14 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 /* Layouts */
 .dm-layout-grid>button.is-recommended,.dm-studio .dm-layout-grid>.dm-layout-card.is-best{border-color:var(--dm-pink-line);background:var(--dm-pink-soft);box-shadow:0 0 0 2px rgba(232,26,165,.16)}
 @keyframes dm-best-breathe{0%,100%{box-shadow:0 0 0 2px rgba(232,26,165,.16)}50%{box-shadow:0 0 0 5px rgba(232,26,165,.12),0 10px 24px rgba(26,138,232,.14)}}
-.dm-layout-best,.dm-layout-flag.best{background:var(--hp-yellow);color:#0a0a0b;text-shadow:none}
-.dm-layout-flag.best svg{color:#0a0a0b}
-.dm-studio .dm-layout-grid .dm-layout-flag.best{box-shadow:0 4px 12px rgba(10,10,11,.18)}
-.dm-film-count>button[aria-pressed=true]{background:var(--hp-yellow);color:#0a0a0b;text-shadow:none;box-shadow:0 0 12px rgba(245,226,26,.55)}
+.dm-layout-best,.dm-layout-flag.best{background:var(--dm-black);color:#fff!important;text-shadow:none}
+.dm-studio .dm-layout-grid .dm-layout-flag.best:after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent)}
+.dm-layout-flag.best svg{color:#fff}
+/* Selo "Melhor para suas fotos": preto com as luzes azul, rosa e amarela rodando em volta */
+.dm-layout-best{animation:dm-ring-aura 4s linear infinite}
+.dm-studio .dm-layout-grid .dm-layout-flag.best{animation:dm-check .45s cubic-bezier(.34,1.8,.64,1) .15s both,dm-ring-aura 4s linear .6s infinite}
+@media(prefers-reduced-motion:reduce){.dm-studio .dm-layout-grid .dm-layout-flag.best,.dm-layout-best{animation:none;box-shadow:-5px 0 14px -5px rgba(26,138,232,.6),5px 0 14px -5px rgba(232,26,165,.55),0 6px 14px -6px rgba(245,226,26,.6)}}
+.dm-film-count>button[aria-pressed=true]{background:#fff;color:#0a0a0b;text-shadow:none;box-shadow:0 0 12px rgba(26,138,232,.55),0 0 6px rgba(232,26,165,.4)}
 @keyframes dm-frame-develop{0%{opacity:.35;filter:blur(1px)}100%{opacity:1;filter:none}}
 .dm-studio .dm-layout-print .dm-layout-thumb{box-shadow:0 2px 8px rgba(10,10,11,.12),inset 0 0 0 1px #e6e6ea}
 .dm-studio .dm-layout-print .dm-layout-card[aria-pressed=true]{border-color:var(--dm-ink);box-shadow:0 0 0 2px var(--hp-blue)}
@@ -3122,3 +3125,5 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-studio .dm-film-count>button:not([aria-pressed=true]):hover{background:#4a4a52;color:#fff}
 /* 4D da prévia ligado: preto */
 .dm-studio .dm-book-mode.is-4d[aria-pressed=true]{background:var(--dm-black);border-color:var(--dm-black);color:#fff}
+/* Faixa de ferramentas da capa: sem o creme antigo */
+.dm-studio .dm-cover-region-tools{background:var(--dm-chrome);border-bottom-color:var(--dm-line)}

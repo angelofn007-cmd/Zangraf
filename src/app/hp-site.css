@@ -320,3 +320,17 @@ body:not(:has(.diagrammer-page)) :is(.zg-legal>h1,.zp-head){animation:hp-rise .7
  body:not(:has(.diagrammer-page)) .zg-cart-page .zg-cart-diagram{position:relative;font-size:13px}
  body:not(:has(.diagrammer-page)) .zg-cart-page .zg-cart-diagram::after{content:'';position:absolute;inset:-10px -4px}
 }
+
+/* ---------- Restos do tema antigo (09/12/2026): bege e creme que ainda apareciam ---------- */
+/* Rodapé: letra branca (era creme) e o cinza neutro */
+html:root body .zg-foot{--foot-ink:#f5f5f7;--foot-muted:#a3a3ab}
+/* Fundo atrás das fotos dos produtos enquanto carregam: cinza neutro (era bege) */
+body:not(:has(.diagrammer-page)) .zg-product-picture{background:#ececf0}
+html[data-theme=dark] body:not(:has(.diagrammer-page)) .zg-product-picture{background:#17171b}
+/* Contorno dos ícones das categorias na página inicial */
+body:not(:has(.diagrammer-page)) .zg-home .zg-category-strip svg{border-color:#e6e6ea}
+html[data-theme=dark] body:not(:has(.diagrammer-page)) .zg-home .zg-category-strip svg{border-color:#26262b}
+/* Entrar: o painel da foto fica escuro neutro por trás da imagem; o quadro de ajuda de recuperar a senha fica cinza */
+body:not(:has(.diagrammer-page)) .auth-visual{background:#1c1c20}
+body:not(:has(.diagrammer-page)) .auth-support{background:#f4f4f6;border-color:#e6e6ea}
+html[data-theme=dark] body:not(:has(.diagrammer-page)) .auth-support{background:#111114;border-color:#26262b}

@@ -205,3 +205,14 @@ html[data-theme=dark] .zp-finish-stage{background:radial-gradient(130% 100% at 2
 .zp-swatch.matte::after{content:'';position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
 @media(hover:none){.zp-finish-stage{cursor:default}}
 @media(prefers-reduced-motion:reduce){.zp-finish,.zp-finish-panel,.zp-finish-panel-inner,.zp-finish-page,.zp-finish-toggle,.zp-finish-toggle-row>svg,.zp-finish-arrow{transition:none!important;animation:none!important}.zp-swatch.gloss{animation:none}}
+
+/* Tema HP (09/12/2026): sai o bege da prévia de acabamento e das miniaturas. Mesa cinza neutra, papel fosco branco
+   frio, luz das lâmpadas branca, páginas do livrinho sem creme e contorno de foco no azul HP. */
+.zp-finish-stage{background:radial-gradient(130% 100% at 25% 0%,#f7f7f9,#e2e2e7)}
+.zp-finish-side.is-matte{background:#f4f4f6}
+.zp-finish-side.is-gloss{background:#fdfdfe}
+.zp-finish-lamps i::before{background:radial-gradient(closest-side,rgba(255,255,255,.4),rgba(255,255,255,.14) 55%,rgba(255,255,255,0))}
+.zp-finish-stage:has(.zp-finish-range:focus-visible) .zp-finish-page{outline-color:#1a8ae8}
+.zp-swatch.gloss{background:linear-gradient(130deg,#55565c 34%,#fefeff 46%,#b8b8c0 52%,#55565c 64%)}
+.zp-book b{background:repeating-linear-gradient(#fbfbfc 0 calc(var(--leaf) - 1px),#c8c8d0 0 var(--leaf))}
+html[data-theme=dark] .zp-book b{background:repeating-linear-gradient(#e2e2e7 0 calc(var(--leaf) - 1px),#96969e 0 var(--leaf))}
