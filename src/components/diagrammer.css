@@ -2102,7 +2102,7 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 @keyframes dm-fx-blur{0%{opacity:0;filter:blur(7px);transform:scale(1.25)}60%{opacity:1;filter:blur(2px)}100%{opacity:1;filter:none;transform:none}}
 @keyframes dm-fx-ink{to{opacity:1}}
 @keyframes dm-fx-hunt-in{0%{opacity:0;transform:translate(calc(var(--dx) * 2.4),calc(var(--dy) * 2.4))}45%{opacity:1;transform:translate(calc(var(--dx) * -.3),calc(var(--dy) * -.3))}70%{transform:translate(calc(var(--dx) * .4),calc(var(--dy) * .4))}100%{opacity:1;transform:none}}
-@keyframes dm-fx-lock-blink{40%{border-color:#fff7a0;filter:drop-shadow(0 0 6px var(--dm-yellow))}}
+@keyframes dm-fx-lock-blink{40%{border-color:#fff7a0;filter:drop-shadow(0 0 6px #ffd600)}}
 @keyframes dm-fx-sweep{0%{opacity:0;left:8px}15%{opacity:1}85%{opacity:1}100%{opacity:0;left:calc(100% - 11px)}}
 @keyframes dm-fx-lock{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.18)}}
 @keyframes dm-fx-refocus{45%{filter:blur(2.5px);transform:scale(1.06)}}
@@ -3127,3 +3127,31 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-studio .dm-book-mode.is-4d[aria-pressed=true]{background:var(--dm-black);border-color:var(--dm-black);color:#fff}
 /* Faixa de ferramentas da capa: sem o creme antigo */
 .dm-studio .dm-cover-region-tools{background:var(--dm-chrome);border-bottom-color:var(--dm-line)}
+
+/* ===== 09/12: foco amarelo, Aplicar com ✓ verde, guias finas e giro do quadro ===== */
+/* Quadrado do reconhecimento de rosto (foto e título "Foco"): amarelo */
+.dm-fx-reticle>i,.dm-fx-corner{border-color:#ffd600}
+.dm-fx-reticle:after{background:#ffd600;box-shadow:0 0 0 2px #0006,0 0 10px #ffd600}
+/* ✓ do Aplicar: verde */
+.dm-fx-apply svg,.dm-studio .dm-fx-apply svg{color:#22c55e}
+/* Guias azuis ao arrastar: bem finas */
+.zg-snap-guide{box-shadow:0 0 2px #00c2ff80}
+.zg-snap-guide.v{width:1px;margin-left:-.5px}
+.zg-snap-guide.h{height:1px;margin-top:-.5px}
+/* Botão Girar na barra da foto */
+.dm-studio .dm-context-actions>.dm-rotate-toggle{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:32px;gap:4px;padding:0 7px}
+.dm-studio .dm-rotate-value{font:700 12px/1 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+/* Alça de girar, como no Excel: bolinha com a seta, presa ao quadro por uma haste */
+.zg-frame-handles.is-rotating{border:1px solid #252720;box-shadow:0 0 0 1px #ffffffb3}
+.zg-frame-rotate-stem{position:absolute;left:50%;bottom:100%;width:1px;height:22px;margin-left:-.5px;background:#252720;box-shadow:0 0 0 1px #ffffffb3;pointer-events:none}
+.zg-frame-rotate{position:absolute;left:50%;bottom:calc(100% + 20px);z-index:2;display:grid;place-items:center;width:28px;height:28px;margin-left:-14px;box-sizing:border-box;border:1.5px solid #252720;border-radius:50%;background:#fff;color:#252720;box-shadow:0 2px 8px #00000038;pointer-events:auto;cursor:grab;touch-action:none;transition:background .15s,color .15s,transform .18s cubic-bezier(.22,1,.36,1);animation:dr-handle .22s cubic-bezier(.22,1,.36,1) backwards}
+.zg-frame-rotate:before{content:'';position:absolute;inset:-8px;border-radius:50%}
+.zg-frame-rotate:hover{background:#0a0a0b;color:#fff;transform:scale(1.08)}
+.zg-frame-rotate:active{cursor:grabbing;background:#0a0a0b;color:#fff}
+.zg-frame-angle{position:absolute;left:50%;bottom:calc(100% + 56px);padding:4px 9px;border-radius:999px;background:#0a0a0b;color:#fff;font:700 12px/1 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #0004}
+/* Sem espaço acima (quadro encostado na borda): a alça entra no quadro */
+.zg-frame-handles.knob-inside .zg-frame-rotate-stem{display:none}
+.zg-frame-handles.knob-inside .zg-frame-rotate{bottom:auto;top:12px}
+.zg-frame-handles.knob-inside .zg-frame-angle{bottom:auto;top:48px}
+@media(pointer:coarse){.zg-frame-rotate{width:34px;height:34px;margin-left:-17px}}
+@media(prefers-reduced-motion:reduce){.zg-frame-rotate{animation:none;transition:none}}

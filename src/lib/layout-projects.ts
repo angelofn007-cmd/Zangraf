@@ -10,6 +10,7 @@ export type LayoutName = 'inteira' | 'dupla' | 'quatro' | 'editorial' | 'seis' |
 /** `takenAt`: quando a foto foi tirada (EXIF), em ms; ausente se o arquivo não tiver essa informação. */
 export type Photo = { id: string; name: string; blob: Blob; preview?: Blob; thumbnail?: Blob; width?: number; height?: number; takenAt?: number; /** Imagem importada só para usar como fundo (não aparece nas fotos do álbum). */ background?: boolean };
 export type Slot = { photoId: string | null; x: number; y: number; zoom?: number; flipX?: boolean; flipY?: boolean; adjust?: PhotoAdjust;
+ /** Giro do quadro em volta do próprio centro, em graus (0 a 360, sentido do relógio). Ausente ou 0 = reto. */ rotation?: number;
  /** Enquadramento: true = escolhido automaticamente (rosto no centro, recalculado quando o quadro muda); false = ajustado pela pessoa (não mexer). */ auto?: boolean };
 export type FrameRect = {x:number;y:number;w:number;h:number};
 export type AlbumText = {id:string;text:string;x:number;y:number;width:number;fontSize:number;fontFamily:AlbumFont;color:string;bold:boolean;italic:boolean;align:'left'|'center'|'right';rotation?:0|90;/** Altura mínima da caixa, em % da altura da área; o texto fica centralizado nela. */height?:number};

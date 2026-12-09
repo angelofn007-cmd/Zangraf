@@ -28,10 +28,11 @@ async function openPhoto(project:LayoutProject,photo:LayoutProject['photos'][num
   throw new Error(`Não foi possível abrir a foto “${photo.name}”. Recarregue a página e tente de novo; se continuar, envie essa foto outra vez.`,{cause:first});
  }
 }
-async function drawPhoto(ctx:CanvasRenderingContext2D,project:LayoutProject,slot:Slot,x:number,y:number,width:number,height:number){
+/** `trim`: quadro visível (sem a sangria). Quadro girado: gira em volta do centro dele e mostra só ele, igual à tela. */
+async function drawPhoto(ctx:CanvasRenderingContext2D,project:LayoutProject,slot:Slot,x:number,y:number,width:number,height:number,trim?:{x:number;y:number;w:number;h:number}){
  const photo=project.photos.find(p=>p.id===slot.photoId);if(!photo)return;
  const bitmap=await openPhoto(project,photo);
- try{const crop=cropRectangle(bitmap.width,bitmap.height,width,height,slot);ctx.save();ctx.translate(x+(slot.flipX?width:0),y+(slot.flipY?height:0));ctx.scale(slot.flipX?-1:1,slot.flipY?-1:1);const piece=isNeutralAdjust(slot.adjust)?undefined:adjustedPhoto(ctx,bitmap,crop,width,height,slot);if(piece){ctx.drawImage(piece,0,0,width,height);piece.width=1;piece.height=1;}else ctx.drawImage(bitmap,crop.x,crop.y,crop.width,crop.height,0,0,width,height);ctx.restore();}finally{bitmap.close();}
+ try{const crop=cropRectangle(bitmap.width,bitmap.height,width,height,slot);ctx.save();if(slot.rotation){const t=trim||{x,y,w:width,h:height},cx=t.x+t.w/2,cy=t.y+t.h/2;ctx.translate(cx,cy);ctx.rotate(slot.rotation*Math.PI/180);ctx.translate(-cx,-cy);ctx.beginPath();ctx.rect(t.x,t.y,t.w,t.h);ctx.clip();}ctx.translate(x+(slot.flipX?width:0),y+(slot.flipY?height:0));ctx.scale(slot.flipX?-1:1,slot.flipY?-1:1);const piece=isNeutralAdjust(slot.adjust)?undefined:adjustedPhoto(ctx,bitmap,crop,width,height,slot);if(piece){ctx.drawImage(piece,0,0,width,height);piece.width=1;piece.height=1;}else ctx.drawImage(bitmap,crop.x,crop.y,crop.width,crop.height,0,0,width,height);ctx.restore();}finally{bitmap.close();}
 }
 const surfaces=new Map<string,Promise<ImageBitmap>>();
 /** Carrega a textura fotográfica em resolução de impressão (uma vez por sessão). */
@@ -63,7 +64,7 @@ async function drawComposition(ctx:CanvasRenderingContext2D,project:LayoutProjec
   if(cover.photo.photoId&&!cover.customText){ctx.fillStyle='rgba(0,0,0,.16)';ctx.fillRect(-bleed,-bleed,spec.widthMm+bleed*2,spec.heightMm+bleed*2)}
   if(cover.composition){
    const composition=cover.composition;const physical={...spec,widthMm:spec.widthMm/2};
-   for(const [i,rect] of spreadRectangles(composition).entries()){const image=frameGeometry(rect,physical,false,composition.spacing).image;await drawPhoto(ctx,project,composition.slots[i],image.x,image.y,image.w,image.h);}
+   for(const [i,rect] of spreadRectangles(composition).entries()){const {image,trim}=frameGeometry(rect,physical,false,composition.spacing);await drawPhoto(ctx,project,composition.slots[i],image.x,image.y,image.w,image.h,trim);}
   }
   drawCoverText(ctx,cover,spec.widthMm,spec.heightMm,index===-2);
   drawAlbumTexts(ctx,cover.texts||[],spec.widthMm,spec.heightMm);
@@ -76,8 +77,8 @@ async function drawComposition(ctx:CanvasRenderingContext2D,project:LayoutProjec
   if(spread.rightBackground){ctx.fillStyle=spread.rightBackground;ctx.fillRect(spec.widthMm,-spec.bleedMm,spec.widthMm+spec.bleedMm,spec.heightMm+spec.bleedMm*2);}
   drawTexture(ctx,spread.texture,spec.widthMm*2,spec.heightMm,spec.bleedMm);
   for(const [frameIndex,rect] of spreadRectangles(spread).entries()){
-   const image=frameGeometry(rect,spec,true,spread.spacing).image;
-   await drawPhoto(ctx,project,spread.slots[frameIndex],image.x,image.y,image.w,image.h);
+   const {image,trim}=frameGeometry(rect,spec,true,spread.spacing);
+   await drawPhoto(ctx,project,spread.slots[frameIndex],image.x,image.y,image.w,image.h,trim);
   }
   drawAlbumTexts(ctx,spread.texts||[],spec.widthMm*2,spec.heightMm);
   drawIcons(ctx,spread.icons||[],spec.widthMm*2,spec.heightMm);
