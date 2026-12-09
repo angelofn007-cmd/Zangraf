@@ -58,8 +58,10 @@ export function ProductPhotoEditor({photos,disabled,onChange,onBusy}:{photos:str
         <button type="button" title="Remover" aria-label={`Remover foto ${index+1}`} disabled={disabled||busy} onClick={()=>onChange(photos.filter((_,i)=>i!==index))}><Trash2 size={16}/></button>
       </div>
     </div>)}
-      {photos.length<12&&<button type="button" className="aw-photo-add" onClick={()=>input.current?.click()} aria-label="Adicionar fotos">{busy?<span role="status" aria-live="polite">{progress}</span>:<><Plus size={28}/><span>Adicionar</span></>}</button>}
+      {photos.length<12&&<button type="button" className="aw-photo-add" onClick={()=>input.current?.click()} aria-label="Adicionar fotos">{busy?<span>{progress}</span>:<><Plus size={28}/><span>Adicionar</span></>}</button>}
     </div>
+    {/* Fora do botão: o nome do botão (aria-label) esconderia o andamento do leitor de tela. */}
+    <p className="sr-only" role="status" aria-live="polite">{progress}</p>
     <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={e=>{void addFiles(Array.from(e.target.files??[]));e.target.value=''}}/>
   </fieldset>;
 }

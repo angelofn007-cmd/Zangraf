@@ -30,7 +30,7 @@ export async function PUT(request: Request) {
         const product = found.get(choice.id)!;
         if (![product.imageUrl, ...(product.imageUrls ?? [])].includes(choice.image)) throw new AdminError('A foto escolhida não é de “' + product.name + '”.', 400);
       }
-      await client.query("UPDATE zangraf_products SET data=JSON_REMOVE(data,'$.homeFan','$.homeFanImage','$.homeFeatured') WHERE JSON_EXTRACT(data,'$.homeFan') IS NOT NULL OR JSON_EXTRACT(data,'$.homeFanImage') IS NOT NULL OR JSON_EXTRACT(data,'$.homeFeatured') IS NOT NULL");
+      await client.query("UPDATE zangraf_products SET data=JSON_REMOVE(data,'$.homeFan','$.homeFanImage','$.homeFeatured'),updated_at=now(3) WHERE JSON_EXTRACT(data,'$.homeFan') IS NOT NULL OR JSON_EXTRACT(data,'$.homeFanImage') IS NOT NULL OR JSON_EXTRACT(data,'$.homeFeatured') IS NOT NULL");
       for (const [index, choice] of fan.entries()) {
         if (!choice) continue;
         if (choice.image) await client.query("UPDATE zangraf_products SET data=JSON_SET(data,'$.homeFan',$1,'$.homeFanImage',$2),updated_at=now(3) WHERE id=$3", [index + 1, choice.image, choice.id]);

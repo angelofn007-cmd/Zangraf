@@ -54,3 +54,5 @@ html[data-theme=dark] .sop-page{background:#2c2c27;border-color:#3b3a34}
 /* Tema HP (09/12/2026): abertura em fundo branco e a palavra com o traço das cinco cores da HP no pé da letra */
 .sop{background:#fff;color:#0a0a0b}
 .sop-copy strong em{padding:0 .02em;background:linear-gradient(90deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0) no-repeat 0 82%/100% max(3px,.08em)}
+html[data-theme=dark] .sop-page{background:#fff;border-color:#e6e6ea}
+.sop .sop-copy span{color:#5e5e66}

@@ -970,7 +970,6 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 @keyframes dm-sparkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(18deg)}}
 /* O cartão recomendado respira de leve */
 .dm-studio .dm-layout-grid>.dm-layout-card.is-best{animation:dm-best-breathe 3s ease-in-out 1s infinite}
-@keyframes dm-best-breathe{0%,100%{box-shadow:0 0 0 2px #fdf15355}50%{box-shadow:0 0 0 5px #fdf15340,0 10px 24px #e4d30026}}
 @media(prefers-reduced-motion:reduce){.dm-studio .dm-layout-grid .dm-layout-flag,.dm-studio .dm-layout-grid .dm-layout-flag *,.dm-studio .dm-layout-grid .dm-layout-flag:after,.dm-studio .dm-layout-grid>.dm-layout-card.is-best{animation:none!important}}
 
 /* ===================== Painel de fotos simplificado ===================== */
@@ -1000,7 +999,6 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-replace-banner strong{font-size:13px;color:var(--dm-ink)}
 .dm-replace-banner .dm-icon{width:28px;height:28px}
 .dm-studio:has(.dm-replace-banner) .zg-frame.is-selected{outline:3px solid #fdf153;outline-offset:-3px;animation:dm-replace-pulse 1.4s ease-in-out infinite}
-@keyframes dm-replace-pulse{50%{outline-color:#e4d300}}
 .dm-studio:has(.dm-replace-banner) .dm-photo>button:first-child{cursor:copy}
 
 /* ===================== Fotos no estilo Canva: botão amarelo, abas e mosaico ===================== */
@@ -1047,7 +1045,6 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 
 /* Iluminação em volta dos botões do topo (Finalizar continua o principal) */
 .dm-topbar .dm-button:not(.primary):not(.dm-save-button){background:#fff;border:1px solid var(--dm-line-strong);box-shadow:0 0 0 0 #fdf15300,0 0 14px #fdf1532e;animation:dm-preview-halo 3.4s ease-in-out 2s infinite}
-@keyframes dm-preview-halo{0%,100%{box-shadow:0 0 0 0 #fdf15300,0 0 12px #fdf15326}50%{box-shadow:0 0 0 3px #fdf15333,0 0 20px #fdf15347}}
 .dm-topbar .dm-button:not(.primary):not(.dm-save-button):hover:not(:disabled){border-color:#d9c900;box-shadow:0 0 0 3px #fdf15340,0 8px 22px #e4d30033}
 .dm-topbar .dm-button.primary{animation:dm-final-halo 2.6s ease-in-out 1s infinite}
 @keyframes dm-final-halo{0%,100%{box-shadow:0 2px 0 #d9c900,0 0 18px #fdf15370,0 0 0 0 #fdf15300}50%{box-shadow:0 2px 0 #d9c900,0 0 34px #fdf153b3,0 0 0 6px #fdf15355}}
@@ -1349,7 +1346,6 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-import-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .dm-import-line strong{font-size:15px}
 .dm-import-line strong b{display:inline-block;animation:dm-count-tick .3s cubic-bezier(.34,1.8,.64,1)}
-@keyframes dm-count-tick{from{transform:translateY(-6px) scale(1.25);color:#b39a00}}
 .dm-import-line>span{font-size:12px;font-weight:700;color:#8a7a00;font-variant-numeric:tabular-nums}
 .dm-import-bar{display:none}
 .dm-import-track{position:relative;display:block;height:9px;border-radius:6px;background:#ffffffd9;box-shadow:inset 0 1px 2px #8a7a001f}
@@ -1371,7 +1367,6 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-import-mask>.dm-import-fill{position:absolute;inset:0;clip-path:none;transition:transform .5s cubic-bezier(.25,.8,.3,1);will-change:transform}
 .dm-import-runner{position:absolute;inset:0;pointer-events:none;transition:transform .5s cubic-bezier(.25,.8,.3,1);will-change:transform}
 .dm-import-runner i{position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffffffa0,0 0 14px 5px #fff6a8;animation:dm-runner-pulse 1s ease-in-out infinite}
-@keyframes dm-runner-pulse{50%{box-shadow:0 0 0 5px #ffffff60,0 0 20px 8px #fff6a8}}
 .dm-import-track{overflow:visible}
 .dm-import-glow{display:none}
 /* Final: comemoração dentro da aba de fotos e depois as fotos entram em cascata */
@@ -1613,7 +1608,6 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-film-count>button:hover{background:#4a4a42;color:#fff;transform:translateY(-2px)}
 .dm-film-count>button.is-here:after{content:'';position:absolute;right:2px;top:2px;width:5px;height:5px;border-radius:50%;background:#00aeef;box-shadow:0 0 5px #00aeef}
 .dm-film-count>button[aria-pressed=true]{background:#fdf153;color:#2a2a22;transform:translateY(-2px) scale(1.06);box-shadow:0 0 12px #fdf15380;animation:dm-frame-develop .6s ease-out}
-@keyframes dm-frame-develop{0%{background:#fff;color:#fff;filter:blur(1px)}100%{background:#fdf153}}
 /* Cartões de layout: as fotos são "impressas" pela cabeça CMYK ao passar o mouse */
 .dm-studio .dm-layout-print{gap:10px}
 .dm-studio .dm-layout-print>.dm-layout-card{animation:dm-photo-in .45s cubic-bezier(.34,1.3,.64,1) both}
@@ -1794,7 +1788,6 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-studio .dm-build-button:not(:disabled):hover{box-shadow:0 0 24px #fdf153b3,0 0 3px #fdf153;animation-play-state:paused}
 .dm-studio .dm-build-button.is-pop{animation:dm-build-pop .7s ease-out!important}
 .dm-studio .dm-build-button.is-pop>svg{animation:dm-wand-pop .7s cubic-bezier(.34,1.8,.64,1)!important;filter:drop-shadow(0 0 6px #fdf153) drop-shadow(0 0 14px #fff6a8)}
-@keyframes dm-build-pop{0%{box-shadow:0 0 0 0 #fdf153cc}40%{box-shadow:0 0 0 10px #fdf15355,0 0 30px #fdf153}100%{box-shadow:0 0 0 18px #fdf15300,0 0 12px #fdf15340}}
 @keyframes dm-wand-pop{0%{transform:scale(1) rotate(0)}40%{transform:scale(1.45) rotate(-25deg)}100%{transform:scale(1) rotate(0)}}
 .dm-studio .dm-build-button:not(:disabled):active{transform:scale(.97)}
 /* Título Layouts na ordem dos frascos de tinta HP: ciano, magenta, amarelo e preto */
@@ -1803,7 +1796,6 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-print-word.is-letters{color:inherit}
 .dm-print-word.is-letters:after{display:none}
 .dm-print-word.is-letters b{display:inline-block;font-weight:400;color:#ece8dd;animation:dm-letter-ink .35s ease-out calc(.25s + var(--k) * .17s) forwards}
-@keyframes dm-letter-ink{0%{color:#ece8dd;transform:translateY(0)}50%{color:var(--ink);transform:translateY(-2px) scale(1.06)}100%{color:var(--ink);transform:none}}
 .dm-print-word.is-letters b:nth-child(4n){text-shadow:0 1px 0 #0000001a}
 .dm-print-title:hover .dm-print-word.is-letters b{animation:dm-letter-ink .35s ease-out calc(var(--k) * .12s) forwards}
 @media(prefers-reduced-motion:reduce){.dm-print-word.is-letters b{animation:none;color:var(--ink)}}
@@ -2928,9 +2920,9 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-cover-stage .zg-frame-handles{z-index:14}
 
 /* Travas ao arrastar foto ou texto: só a linha que está travando aparece, enquanto arrasta. */
-.zg-snap-guide{position:absolute;z-index:12;pointer-events:none;background:#00c2ff;background:color(display-p3 .294 .749 1);box-shadow:0 0 0 1px #00365c59,0 0 8px #00c2ff99;animation:zg-snap-in .12s ease-out}
-.zg-snap-guide.v{top:0;bottom:0;width:2px;margin-left:-1px}
-.zg-snap-guide.h{left:0;right:0;height:2px;margin-top:-1px}
+.zg-snap-guide{position:absolute;z-index:12;pointer-events:none;background:#00c2ff;background:color(display-p3 .294 .749 1);box-shadow:0 0 2px #00c2ff80;animation:zg-snap-in .12s ease-out}
+.zg-snap-guide.v{top:0;bottom:0;width:1px;margin-left:-.5px}
+.zg-snap-guide.h{left:0;right:0;height:1px;margin-top:-.5px}
 @keyframes zg-snap-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.zg-snap-guide{animation:none}}
 
@@ -2951,7 +2943,7 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
  --dm-ink-shadow-up:inset 0 1px 0 rgba(255,255,255,.16),0 16px 28px -12px rgba(10,10,11,.7);
  --dm-pick:#eef6fe;--dm-pick-line:#9ccbf5;--dm-pink-soft:#fff3fa;--dm-pink-line:#f4a6d6;
  /* O token antigo do amarelo vira o azul HP (bordas, anéis, marcadores); os botões ganham o degradê logo abaixo */
- --dm-yellow:#1a8ae8;--dm-yellow-hover:#1577c9;--dm-yellow-ink:#fff;
+ --dm-yellow:#0d6fd0;--dm-yellow-hover:#0b5fb3;--dm-yellow-ink:#fff;
  --dm-ink:#0a0a0b;--dm-muted:#5e5e66;--dm-faint:#9a9aa2;
  --dm-line:#e6e6ea;--dm-line-strong:#d4d4da;
  --dm-soft:#f4f4f6;--dm-chrome:#fbfbfc;--dm-work:#e9e9ed;
@@ -3009,7 +3001,7 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-studio .dm-dropzone:hover:not(:disabled){border-color:var(--hp-blue);background:var(--dm-pick)}
 .dm-studio .dm-dropzone svg{color:var(--hp-blue)}
 .dm-studio .dm-photo-tabs>button[role=tab]:after{background:var(--dm-hp-line)}
-.dm-photo-tabs>button>span{background:var(--hp-pink);color:#fff}
+.dm-photo-tabs>button>span{background:#c8138c;color:#fff}
 .dm-studio .dm-tab-ink{background:var(--dm-hp-line)}
 .dm-studio .dm-photo-check{color:#fff}
 .dm-studio .dm-photo.is-checked .dm-photo-check{border-color:#fff;background:var(--hp-blue)}
@@ -3049,7 +3041,7 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-studio .dm-build-button>svg>path:nth-child(3n){stroke:#1a8ae8;animation-delay:.2s}
 .dm-studio .dm-build-button>svg>path:nth-child(3n+1):not(:first-child){stroke:#e6c200;animation-delay:.45s}
 @keyframes dm-wand-spark{0%,50%,100%{opacity:1;transform:none}62%{opacity:.25;transform:scale(.4)}74%{opacity:1;transform:scale(1.35)}}
-.dm-studio .dm-build-button:not(:disabled):hover>svg{animation-duration:1.2s}
+.dm-studio .dm-build-button:not(:disabled):hover>svg{animation:dm-wand-wave 1.2s ease-in-out infinite}
 .dm-studio .dm-build-button:hover>svg>path:nth-child(n+3){animation-duration:1.2s}
 .dm-studio .dm-build-button:not(:disabled):hover>svg{filter:drop-shadow(0 0 4px rgba(232,26,165,.7)) drop-shadow(0 0 8px rgba(26,138,232,.45));color:var(--hp-pink)}
 .dm-studio .dm-build-button.is-pop>svg{filter:drop-shadow(0 0 6px rgba(232,26,165,.8)) drop-shadow(0 0 14px rgba(26,138,232,.6))}
@@ -3092,7 +3084,6 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-texture-grid button[aria-pressed=true]{border-color:var(--hp-blue);box-shadow:0 0 0 1px var(--hp-blue)}
 .dm-decoration-layer>button.selected{outline-color:var(--hp-blue)}
 .dm-decoration-layer>button:hover{outline-color:var(--hp-blue)}
-.dm-toast{color:#f5f5f7}
 
 /* Montar automático (animação): mesa clara e o check no degradê */
 .dm-bs-scene{background:radial-gradient(rgba(10,10,11,.07) 1px,transparent 1.3px) 0 0/14px 14px,linear-gradient(160deg,#f7f8fb,#eceef3)}
@@ -3134,15 +3125,10 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-fx-reticle:after{background:#ffd600;box-shadow:0 0 0 2px #0006,0 0 10px #ffd600}
 /* ✓ do Aplicar: verde */
 .dm-fx-apply svg,.dm-studio .dm-fx-apply svg{color:#22c55e}
-/* Guias azuis ao arrastar: bem finas */
-.zg-snap-guide{box-shadow:0 0 2px #00c2ff80}
-.zg-snap-guide.v{width:1px;margin-left:-.5px}
-.zg-snap-guide.h{height:1px;margin-top:-.5px}
 /* Botão Girar na barra da foto */
 .dm-studio .dm-context-actions>.dm-rotate-toggle{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:32px;gap:4px;padding:0 7px}
 .dm-studio .dm-rotate-value{font:700 12px/1 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 /* Alça de girar, como no Excel: bolinha com a seta, presa ao quadro por uma haste */
-.zg-frame-handles.is-rotating{border:1px solid #252720;box-shadow:0 0 0 1px #ffffffb3}
 .zg-frame-rotate-stem{position:absolute;left:50%;bottom:100%;width:1px;height:22px;margin-left:-.5px;background:#252720;box-shadow:0 0 0 1px #ffffffb3;pointer-events:none}
 .zg-frame-rotate{position:absolute;left:50%;bottom:calc(100% + 20px);z-index:2;display:grid;place-items:center;width:28px;height:28px;margin-left:-14px;box-sizing:border-box;border:1.5px solid #252720;border-radius:50%;background:#fff;color:#252720;box-shadow:0 2px 8px #00000038;pointer-events:auto;cursor:grab;touch-action:none;transition:background .15s,color .15s,transform .18s cubic-bezier(.22,1,.36,1);animation:dr-handle .22s cubic-bezier(.22,1,.36,1) backwards}
 .zg-frame-rotate:before{content:'';position:absolute;inset:-8px;border-radius:50%}
@@ -3155,3 +3141,9 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .zg-frame-handles.knob-inside .zg-frame-angle{bottom:auto;top:48px}
 @media(pointer:coarse){.zg-frame-rotate{width:34px;height:34px;margin-left:-17px}}
 @media(prefers-reduced-motion:reduce){.zg-frame-rotate{animation:none;transition:none}}
+/* Revisão 09/12: Montar desligado enquanto monta (sem o creme antigo), foco visível em fundo escuro e campos com foco azul */
+.dm-studio .dm-build-button:disabled,.dm-studio .dm-build-button.is-ready:disabled{border:0;background:#fff;color:var(--dm-black);box-shadow:0 0 0 1px var(--dm-line);animation:none}
+.dm-studio .dm-build-button:disabled:after,.dm-studio .dm-build-button:disabled:before{display:none}
+.dm-studio .dm-build-button:disabled svg{color:var(--dm-muted);animation:none}
+.dm-studio :focus-visible{outline-color:var(--hp-blue)}
+.dm-studio input:not([type=range]):not([type=checkbox]):not([type=color]):focus,.dm-studio textarea:focus,.dm-studio select:focus{border-color:var(--hp-blue);box-shadow:0 0 0 3px rgba(26,138,232,.2)}

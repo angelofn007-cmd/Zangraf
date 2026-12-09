@@ -42,3 +42,20 @@ test('Redimensionar quadro girado: o canto oposto não sai do lugar',()=>{
  assert.equal(fixed.w,.4);assert.equal(fixed.h,.5);
  assert.deepEqual(keepAnchor(before,after,'se',0,W,H),after,'sem giro, nada muda');
 });
+
+test('Quadro girado rente à borda continua pela sangria (90°, 180°, 270°)',()=>{
+ const {rotatedImageBox}=load('src/lib/frame-rotation.ts');
+ const page={w:600,h:300},bleed=3;
+ // Página inteira girada 180°: sangria nos quatro lados, igual ao quadro reto
+ assert.deepEqual(rotatedImageBox({x:0,y:0,w:600,h:300},180,page.w,page.h,bleed),{x:-3,y:-3,w:606,h:306});
+ // Quadro encostado só à esquerda, girado 180°: depois de girar ele continua encostado à esquerda,
+ // então a sangria vai para o lado direito do quadro antes de girar
+ assert.deepEqual(rotatedImageBox({x:0,y:50,w:100,h:200},180,page.w,page.h,bleed),{x:0,y:50,w:103,h:200});
+ // Quadro 200×100 no canto de cima, girado 90°: vira 100×200 com o mesmo centro (100,50),
+ // ocupa x 50..150 e y -50..150 → passa da borda de cima, não da de baixo nem dos lados.
+ const r=rotatedImageBox({x:0,y:0,w:200,h:100},90,page.w,page.h,bleed);
+ // Em cima da página = lado esquerdo do quadro antes de girar
+ assert.deepEqual(r,{x:-3,y:0,w:203,h:100});
+ // Ângulo qualquer: só o quadro, sem sangria
+ assert.deepEqual(rotatedImageBox({x:0,y:0,w:600,h:300},30,page.w,page.h,bleed),{x:0,y:0,w:600,h:300});
+});

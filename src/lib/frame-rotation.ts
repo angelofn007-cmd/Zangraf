@@ -47,3 +47,21 @@ export function keepAnchor(before:Rect,after:Rect,handle:string,deg:number,width
  const want=screen(before),got=screen(after);
  return {...after,x:after.x+(want.x-got.x)/width,y:after.y+(want.y-got.y)/height};
 }
+
+/**
+ * Área onde a foto é desenhada num quadro girado (antes de girar, em volta do centro do quadro visível `trim`).
+ * Girado 90°, 180° ou 270°, o quadro pode encostar na borda da página: do lado que encosta (depois de girar),
+ * a foto continua pela sangria, como num quadro reto. Em outros ângulos nada fica rente à borda: só o quadro.
+ * `pageW`/`pageH`: área inteira sem sangria, na mesma unidade de `trim`.
+ */
+export function rotatedImageBox(trim:Rect,deg:number,pageW:number,pageH:number,bleed:number):Rect{
+ const turn=normalizeRotation(deg),q=Math.round(turn/90)%4;
+ if(Math.abs(turn-Math.round(turn/90)*90)>.01||bleed<=0)return trim;
+ const cx=trim.x+trim.w/2,cy=trim.y+trim.h/2,odd=q%2===1;
+ const bw=odd?trim.h:trim.w,bh=odd?trim.w:trim.h,bx=cx-bw/2,by=cy-bh/2,eps=.01;
+ // Quanto o quadro já girado vai do centro até cada lado da página (com a sangria onde encosta na borda).
+ const pl=bw/2+(bx<=eps?bleed:0),pr=bw/2+(bx+bw>=pageW-eps?bleed:0),pt=bh/2+(by<=eps?bleed:0),pb=bh/2+(by+bh>=pageH-eps?bleed:0);
+ // De volta ao quadro antes de girar (no sentido do relógio): em 90°, o topo do quadro aponta para a direita da página, etc.
+ const [t,r,b,l]=q===0?[pt,pr,pb,pl]:q===1?[pr,pb,pl,pt]:q===2?[pb,pl,pt,pr]:[pl,pt,pr,pb];
+ return {x:cx-l,y:cy-t,w:l+r,h:t+b};
+}

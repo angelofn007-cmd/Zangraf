@@ -1,9 +1,9 @@
 'use client';
-import {useEffect,useRef,useState,type CSSProperties,type DragEvent,type PointerEvent,type ReactNode} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type DragEvent,type PointerEvent,type ReactNode} from 'react';
 import {ensureTextFonts} from '@/lib/album-fonts';
 import {TextureLayer,IconLayer,type IconInteractions} from './diagrammer-decoration';
 import {ImagePlus,TriangleAlert, RefreshCw, RotateCw} from 'lucide-react';
-import {keepAnchor,pointerAngle,snapRotation,unrotateDelta} from '@/lib/frame-rotation';
+import {keepAnchor,pointerAngle,rotatedImageBox,snapRotation,unrotateDelta} from '@/lib/frame-rotation';
 import {spreadRectangles,frameGeometry,defaultPrintSpec,effectiveDpi,resolutionLevel,type Cover,type Slot,type Spread,type PrintSpec,type AlbumText,type FrameRect} from '@/lib/layout-projects';
 
 /** Tipo de arraste usado para trocar fotos entre quadros da mesma área. */
@@ -112,33 +112,38 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
  const physical=spec||{...defaultPrintSpec(),widthMm:150*ratio};const stage=useRef<HTMLDivElement>(null);
  // Tamanho da lâmina na tela, só enquanto a alça de girar aparece (para ela não sumir fora da borda).
  const [stageSize,setStageSize]=useState<{w:number;h:number}|null>(null);
- useEffect(()=>{const el=stage.current;if(!rotating||!el)return;const read=()=>setStageSize({w:el.clientWidth,h:el.clientHeight});read();const observer=new ResizeObserver(read);observer.observe(el);return()=>observer.disconnect();},[rotating]);
+ useLayoutEffect(()=>{const el=stage.current;if(!rotating||!el)return;const read=()=>setStageSize({w:el.clientWidth,h:el.clientHeight});read();const observer=new ResizeObserver(read);observer.observe(el);return()=>observer.disconnect();},[rotating]);
  // Foto única (bolacha, quadro…): uma peça inteira, sem dobra no meio.
  const noFold=hideFold||physical.single!==undefined;
  const lines=snap||spreadSnapLines(!noFold);
  /** Quadro movido com a trava: o que trava é a área que aparece da foto (já com margens e espaços entre fotos). */
- function snapFrame(rect:FrameRect,range:number,w:number,h:number):{rect:FrameRect;guide:SnapGuide}{
+ function snapFrame(rect:FrameRect,range:number,w:number,h:number,turned=false):{rect:FrameRect;guide:SnapGuide}{
   const W=physical.widthMm*2,H=physical.heightMm;const trim=frameGeometry(rect,physical,!noFold,spread.spacing).trim;
   const box={x:trim.x/W,y:trim.y/H,w:trim.w/W,h:trim.h/H};
   // Quanto a área visível anda para cada passo do quadro (as margens da lâmina encolhem o espaço útil).
   const margin=spread.spacing?Math.min(Math.max(0,spread.spacing.marginMm),Math.min(W,H)*.2):0;
-  const sx=snapAxis(box.x,box.w,lines.x,lines.edgeX,range/w),sy=snapAxis(box.y,box.h,lines.y,undefined,range/h);
+  // Quadro girado: só o centro trava (as bordas dele não ficam mais retas).
+  const sx=snapAxis(box.x,box.w,lines.x,turned?undefined:lines.edgeX,range/w),sy=snapAxis(box.y,box.h,lines.y,undefined,range/h);
   return {rect:{...rect,x:clamp(rect.x+(sx.start-box.x)*W/(W-margin*2),0,1-rect.w),y:clamp(rect.y+(sy.start-box.y)*H/(H-margin*2),0,1-rect.h)},guide:guideOf(sx.line,sy.line)};
  }
- const drag=useRef<{index:number;px:number;py:number;w:number;h:number;slot:Slot;rect:FrameRect;resize:Handle|null;overflowX:number;overflowY:number;slop:number;range:number;nextSlot?:Slot;nextRect?:FrameRect;turn?:{cx:number;cy:number;start:number;from:number};nextRotation?:number}|null>(null);
+ const drag=useRef<{index:number;px:number;py:number;w:number;h:number;slot:Slot;rect:FrameRect;resize:Handle|null;overflowX:number;overflowY:number;slop:number;range:number;nextSlot?:Slot;nextRect?:FrameRect;turn?:{cx:number;cy:number;start:number;from:number;inside:boolean};nextRotation?:number}|null>(null);
  const [draft,setDraft]=useState<{index:number;slot?:Slot;rect?:FrameRect}|null>(null);const [guide,setGuide]=useState<SnapGuide>(null);
  const cancel=()=>{drag.current=null;setDraft(null);setGuide(null)};
+ // Alça some no meio do giro (Esc): o giro para sem salvar.
+ useEffect(()=>{if(!rotating&&drag.current?.turn)cancel();},[rotating]);
  function start(event:PointerEvent,index:number,resize:Handle|null=null){if(event.button!==0)return;onSelect?.(index);if(!onSlotChange&&!onFrameChange)return;event.preventDefault();event.stopPropagation();const r=stage.current!.getBoundingClientRect();drag.current={index,px:event.clientX,py:event.clientY,w:r.width,h:r.height,slot:spread.slots[index],rect:spreadRectangles(spread)[index],resize,overflowX:0,overflowY:0,slop:event.pointerType==='mouse'?3:8,range:snapRange(event.pointerType)};const img=event.currentTarget.querySelector('img');if(img){const scale=Math.max(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight)*(spread.slots[index].zoom||1);drag.current.overflowX=img.naturalWidth*scale-img.clientWidth;drag.current.overflowY=img.naturalHeight*scale-img.clientHeight;}event.currentTarget.setPointerCapture(event.pointerId);}
  /** Alça de girar: o quadro gira em volta do centro, seguindo o ponteiro, com trava leve nos ângulos retos. */
- function startTurn(event:PointerEvent,index:number){if(event.button!==0||!onSlotChange)return;event.preventDefault();event.stopPropagation();const box=(event.currentTarget.parentElement as HTMLElement).getBoundingClientRect(),r=stage.current!.getBoundingClientRect();const cx=box.left+box.width/2,cy=box.top+box.height/2;const slot=spread.slots[index];drag.current={index,px:event.clientX,py:event.clientY,w:r.width,h:r.height,slot,rect:spreadRectangles(spread)[index],resize:null,overflowX:0,overflowY:0,slop:0,range:0,turn:{cx,cy,start:pointerAngle(cx,cy,event.clientX,event.clientY),from:slot.rotation||0}};event.currentTarget.setPointerCapture(event.pointerId);}
+ function startTurn(event:PointerEvent,index:number){if(event.button!==0||!onSlotChange)return;event.preventDefault();event.stopPropagation();const box=(event.currentTarget.parentElement as HTMLElement).getBoundingClientRect(),r=stage.current!.getBoundingClientRect();const cx=box.left+box.width/2,cy=box.top+box.height/2;const slot=spread.slots[index];drag.current={index,px:event.clientX,py:event.clientY,w:r.width,h:r.height,slot,rect:spreadRectangles(spread)[index],resize:null,overflowX:0,overflowY:0,slop:event.pointerType==='mouse'?3:8,range:0,turn:{cx,cy,start:pointerAngle(cx,cy,event.clientX,event.clientY),from:slot.rotation||0,inside:(event.currentTarget.parentElement as HTMLElement).classList.contains('knob-inside')}};event.currentTarget.setPointerCapture(event.pointerId);}
  function move(event:PointerEvent){const d=drag.current;if(!d)return;
-  if(d.turn){const t=d.turn;d.nextRotation=snapRotation(t.from+pointerAngle(t.cx,t.cy,event.clientX,event.clientY)-t.start,event.shiftKey);setDraft({index:d.index,slot:{...d.slot,rotation:d.nextRotation}});return;}
-  // Um toque (o dedo sempre treme um pouco) não mexe no corte nem no quadro: só depois de alguns pixels vira arrastar.
+  // Um toque (o dedo sempre treme um pouco) não mexe no corte, no quadro nem no giro: só depois de alguns pixels vira arrastar.
   if(d.slop){if(Math.hypot(event.clientX-d.px,event.clientY-d.py)<d.slop)return;d.slop=0;}
+  if(d.turn){const t=d.turn;d.nextRotation=snapRotation(t.from+pointerAngle(t.cx,t.cy,event.clientX,event.clientY)-t.start,event.shiftKey);setDraft({index:d.index,slot:{...d.slot,rotation:d.nextRotation}});return;}
   const dx=(event.clientX-d.px)/d.w,dy=(event.clientY-d.py)/d.h;
   // Quadro girado: enquadrar e redimensionar andam na direção do quadro, não da tela.
   const deg=d.slot.rotation||0,local=unrotateDelta(event.clientX-d.px,event.clientY-d.py,deg);
-  if(mode==='position'||d.resize){const r=d.rect;if(d.resize){const next=keepAnchor(r,resizeRect(r,d.resize,local.dx/d.w,local.dy/d.h),d.resize,deg,d.w,d.h);d.nextRect={...next,x:clamp(next.x,0,1-next.w),y:clamp(next.y,0,1-next.h)};}else{const snapped=snapFrame({...r,x:clamp(r.x+dx,0,1-r.w),y:clamp(r.y+dy,0,1-r.h)},d.range,d.w,d.h);d.nextRect=snapped.rect;setGuide(current=>sameGuide(current,snapped.guide)?current:snapped.guide);}setDraft({index:d.index,rect:d.nextRect});}
+  // Com margem na lâmina, cada passo do quadro anda menos na tela (como em snapFrame).
+  const W=physical.widthMm*2,H=physical.heightMm,margin=spread.spacing?Math.min(Math.max(0,spread.spacing.marginMm),Math.min(W,H)*.2):0,innerX=(W-margin*2)/W,innerY=(H-margin*2)/H;
+  if(mode==='position'||d.resize){const r=d.rect;if(d.resize){const next=keepAnchor(r,resizeRect(r,d.resize,local.dx/d.w,local.dy/d.h),d.resize,deg,d.w*innerX,d.h*innerY);d.nextRect={...next,x:clamp(next.x,0,1-next.w),y:clamp(next.y,0,1-next.h)};}else{const snapped=snapFrame({...r,x:clamp(r.x+dx,0,1-r.w),y:clamp(r.y+dy,0,1-r.h)},d.range,d.w,d.h,!!d.slot.rotation);d.nextRect=snapped.rect;setGuide(current=>sameGuide(current,snapped.guide)?current:snapped.guide);}setDraft({index:d.index,rect:d.nextRect});}
   else if(d.slot.photoId){d.nextSlot={...d.slot,auto:false,x:d.overflowX>1?clamp(d.slot.x-local.dx/d.overflowX*100*(d.slot.flipX?-1:1),0,100):d.slot.x,y:d.overflowY>1?clamp(d.slot.y-local.dy/d.overflowY*100*(d.slot.flipY?-1:1),0,100):d.slot.y};setDraft({index:d.index,slot:d.nextSlot});}
  }
  function end(){const d=drag.current;drag.current=null;setDraft(null);setGuide(null);if(d?.turn){if(d.nextRotation!==undefined&&d.nextRotation!==(d.slot.rotation||0))onSlotChange?.(d.index,{rotation:d.nextRotation});return;}if(d?.nextRect)onFrameChange?.(d.index,d.nextRect);else if(d?.nextSlot)onSlotChange?.(d.index,d.nextSlot);}
@@ -151,14 +156,16 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
    const rect=draft?.index===index&&draft.rect?draft.rect:original;const geometry=frameGeometry(rect,physical,!noFold,spread.spacing);const frame=geometry.trim;
    const slot=draft?.index===index&&draft.slot?draft.slot:spread.slots[index];
    const style:CSSProperties={left:`${frame.x/(physical.widthMm*2)*100}%`,top:`${frame.y/physical.heightMm*100}%`,width:`${frame.w/(physical.widthMm*2)*100}%`,height:`${frame.h/physical.heightMm*100}%`,...(slot?.rotation?{transform:`rotate(${slot.rotation}deg)`}:{})};
-   const content=<div><PhotoFrame slot={slot} urls={urls} geometry={geometry} alt={`Foto ${index+1}`}/></div>;
+   // Quadro girado rente à borda (90°, 180°, 270°): a foto continua pela sangria do lado que encosta, igual à impressão.
+   const shown=slot?.rotation?{trim:frame,image:rotatedImageBox(frame,slot.rotation,physical.widthMm*2,physical.heightMm,physical.bleedMm)}:geometry;
+   const content=<div><PhotoFrame slot={slot} urls={urls} geometry={shown} alt={`Foto ${index+1}`}/></div>;
    if(!onSelect)return <div className={`zg-frame ${slot?.photoId?'':'empty'} ${frame.w<frame.h*.3?'is-narrow':''}`} key={index} style={style}>{content}</div>;
    function drop(event:DragEvent){event.preventDefault();event.stopPropagation();setSwapTarget(null);
     const from=event.dataTransfer.getData(SLOT_DRAG_TYPE);
     if(from!==''){const source=Number(from);if(Number.isInteger(source)&&source!==index)onSlotSwap?.(source,index);return;}
     const id=event.dataTransfer.getData('application/x-zangraf-photo');if(id)onPhotoDrop?.(index,id)}
    const photo=slot?.photoId?photoSizes?.[slot.photoId]:undefined;
-   const dpi=photo?effectiveDpi(photo,geometry.image.w,geometry.image.h,slot):undefined;
+   const dpi=photo?effectiveDpi(photo,shown.image.w,shown.image.h,slot):undefined;
    const quality=resolutionLevel(dpi,physical.dpi);
    const accepts=(event:DragEvent)=>event.dataTransfer.types.includes('application/x-zangraf-photo')||(!!onSlotSwap&&event.dataTransfer.types.includes(SLOT_DRAG_TYPE));
    return <div key={index} className={`zg-frame ${slot?.photoId?'':'empty'} ${frame.w<frame.h*.3?'is-narrow':''} ${selected===index?'is-selected':''} ${mode==='position'?'move-frame':''} ${swapTarget===index?'is-swap-target':''}`} style={style}>
@@ -184,9 +191,10 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
    const frame=frameGeometry(rect,physical,!noFold,spread.spacing).trim;
    const turn=(draft?.index===selected&&draft.slot?draft.slot:spread.slots[selected]).rotation||0;
    // A alça fica acima do quadro (como no Excel); se ali ela sairia da lâmina, entra para dentro do quadro.
-   const knobInside=rotating&&!!stageSize&&(()=>{const W=stageSize.w,H=stageSize.h,a=turn*Math.PI/180;const cx=(frame.x+frame.w/2)/(physical.widthMm*2)*W,cy=(frame.y+frame.h/2)/physical.heightMm*H,d=frame.h/physical.heightMm*H/2+36;const kx=cx+Math.sin(a)*d,ky=cy-Math.cos(a)*d;return kx<16||ky<16||kx>W-16||ky>H-16;})();
+   const turning=drag.current?.turn&&drag.current.index===selected?drag.current.turn:undefined;
+   const knobInside=turning?turning.inside:rotating&&!!stageSize&&(()=>{const W=stageSize.w,H=stageSize.h,a=turn*Math.PI/180;const cx=(frame.x+frame.w/2)/(physical.widthMm*2)*W,cy=(frame.y+frame.h/2)/physical.heightMm*H,d=frame.h/physical.heightMm*H/2+36;const kx=cx+Math.sin(a)*d,ky=cy-Math.cos(a)*d;return kx<16||ky<16||kx>W-16||ky>H-16;})();
    return <div className={'zg-frame-handles'+(rotating?' is-rotating':'')+(knobInside?' knob-inside':'')} style={{left:`${frame.x/(physical.widthMm*2)*100}%`,top:`${frame.y/physical.heightMm*100}%`,width:`${frame.w/(physical.widthMm*2)*100}%`,height:`${frame.h/physical.heightMm*100}%`,...(turn?{transform:`rotate(${turn}deg)`}:{})}}>
-    {rotating&&<><i className="zg-frame-rotate-stem" aria-hidden="true"/><span className="zg-frame-rotate" aria-hidden="true" title="Arraste para girar · trava em 0°, 90°, 180° e 270° · Shift: de 15° em 15° · dois cliques: endireitar" onPointerDown={e=>startTurn(e,selected)} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onDoubleClick={()=>onSlotChange?.(selected,{rotation:0})}><RotateCw size={15} strokeWidth={2.4}/></span>{draft?.index===selected&&draft.slot&&<span className="zg-frame-angle" style={{transform:`translateX(-50%) rotate(${-turn}deg)`}}>{Math.round(turn)}°</span>}</>}
+    {rotating&&<><i className="zg-frame-rotate-stem" aria-hidden="true"/><span className="zg-frame-rotate" aria-hidden="true" title="Arraste para girar · trava em 0°, 90°, 180° e 270° · Shift: de 15° em 15° · teclas [ e ]: 1° · dois cliques: endireitar" onPointerDown={e=>startTurn(e,selected)} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onLostPointerCapture={()=>{if(drag.current?.turn)cancel()}} onDoubleClick={()=>onSlotChange?.(selected,{rotation:0})}><RotateCw size={15} strokeWidth={2.4}/></span>{draft?.index===selected&&draft.slot&&<span className="zg-frame-angle" style={{transform:`translateX(-50%) rotate(${-turn}deg)`}}>{Math.round(turn)%360}°</span>}</>}
     {mode==='position'&&!!onFrameChange&&HANDLES.map(side=><span key={side} className={`zg-text-resize zg-frame-resize ${side}`} aria-hidden="true" title={side.length===2?'Arraste para aumentar ou diminuir a foto':side==='n'||side==='s'?'Arraste para mudar a altura':'Arraste para mudar a largura'} onPointerDown={e=>start(e,selected,side)} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel}/>)}</div>;
   })()}
  </div>;

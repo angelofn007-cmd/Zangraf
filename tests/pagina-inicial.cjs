@@ -12,12 +12,10 @@ test('Página inicial: o produto guarda a posição no carrossel, a foto dele e 
   assert.equal(none.homeFan,undefined);assert.equal(none.homeFeatured,undefined);
 });
 
-test('Página inicial: rejeita posição fora do lugar e foto que não é do produto',()=>{
-  assert.throws(()=>parseProduct({...base,homeFan:4}),/carrossel/);
-  assert.throws(()=>parseProduct({...base,homeFan:'1'}),/carrossel/);
-  assert.throws(()=>parseProduct({...base,homeFeatured:13}),/destaques/);
-  assert.throws(()=>parseProduct({...base,homeFeatured:1.5}),/destaques/);
-  assert.throws(()=>parseProduct({...base,homeFan:1,homeFanImage:'/catalogo/outra.jpg'}),/foto do carrossel/);
+test('Página inicial: valor inválido é ignorado (o produto continua podendo ser vendido)',()=>{
+  for(const bad of [{homeFan:4},{homeFan:'1'},{homeFeatured:13},{homeFeatured:1.5}]){const p=parseProduct({...base,...bad});assert.equal(p.homeFan,undefined);assert.equal(p.homeFeatured,undefined);}
+  const p=parseProduct({...base,homeFan:1,homeFanImage:'/catalogo/outra.jpg'});
+  assert.equal(p.homeFan,1);assert.equal(p.homeFanImage,undefined,'foto que não é do produto fica de fora');
 });
 
 test('Página inicial: sem carrossel, a foto do carrossel é descartada',()=>{

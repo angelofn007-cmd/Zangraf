@@ -28,7 +28,11 @@ function pointOnPage(page: HTMLElement, clientX: number, clientY: number) {
 export function FinishPreview({gloss, matte, value, onPick}: {gloss: string; matte: string; value: string; onPick: (option: string) => void}) {
  const page = useRef<HTMLDivElement>(null);
  const drag = useRef(false);
- const [split, setSplit] = useState(50);
+ const [split, setSplit] = useState(() => value === gloss ? 78 : value === matte ? 22 : 50);
+ // No celular, o arraste só começa quando o dedo anda para o lado (andar para cima/baixo rola a página).
+ const touch = useRef<{x: number; y: number} | null>(null);
+ // A foto da comparação só é baixada quando a pessoa abre o quadro pela primeira vez.
+ const [seen, setSeen] = useState(false);
  const [dragging, setDragging] = useState(false);
  const [open, setOpen] = useState(false);
  const [reveal, setReveal] = useState<'' | 'jump' | 'sweep'>('');
@@ -54,6 +58,7 @@ export function FinishPreview({gloss, matte, value, onPick}: {gloss: string; mat
   revealTimers.current = [];
   if (open) { setOpen(false); setReveal(''); return; }
   setOpen(true);
+  setSeen(true);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const target = split;
   // Primeiro salta para a ponta sem animar; depois desliza de volta enquanto o quadro abre.
@@ -78,23 +83,36 @@ export function FinishPreview({gloss, matte, value, onPick}: {gloss: string; mat
    onPointerDown={event => {
     if (event.button !== 0) return;
     setReveal('');
+    if (event.pointerType === 'touch') { touch.current = {x: event.clientX, y: event.clientY}; return; }
     drag.current = true;
     setDragging(true);
     follow(event);
     event.currentTarget.setPointerCapture(event.pointerId);
    }}
-   onPointerMove={event => { if (drag.current) follow(event); }}
-   onPointerUp={stop}
-   onPointerCancel={stop}
+   onPointerMove={event => {
+    const start = touch.current;
+    if (start) {
+     const dx = Math.abs(event.clientX - start.x), dy = Math.abs(event.clientY - start.y);
+     if (dx < 6 && dy < 6) return;
+     touch.current = null;
+     if (dy >= dx) return;
+     drag.current = true;
+     setDragging(true);
+     event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    if (drag.current) follow(event);
+   }}
+   onPointerUp={event => { if (touch.current) follow(event); touch.current = null; stop(); }}
+   onPointerCancel={() => { touch.current = null; stop(); }}
   >
    <div className="zp-finish-page" ref={page}>
     <div className="zp-finish-side is-gloss">
-     <div className="zp-finish-photo"><img src={PHOTO} alt="" draggable={false}/></div>
+     <div className="zp-finish-photo">{seen && <img src={PHOTO} alt="" draggable={false}/>}</div>
      <span className="zp-finish-window"/>
      <span className="zp-finish-lamps"><i/><i/></span>
     </div>
     <div className="zp-finish-side is-matte">
-     <div className="zp-finish-photo"><img src={PHOTO} alt="" draggable={false}/></div>
+     <div className="zp-finish-photo">{seen && <img src={PHOTO} alt="" draggable={false}/>}</div>
      <span className="zp-finish-grain"/>
     </div>
     <span className="zp-finish-line"><i><ChevronsLeftRight size={14} strokeWidth={2.4}/></i></span>

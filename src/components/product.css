@@ -213,6 +213,12 @@ html[data-theme=dark] .zp-finish-stage{background:radial-gradient(130% 100% at 2
 .zp-finish-side.is-gloss{background:#fdfdfe}
 .zp-finish-lamps i::before{background:radial-gradient(closest-side,rgba(255,255,255,.4),rgba(255,255,255,.14) 55%,rgba(255,255,255,0))}
 .zp-finish-stage:has(.zp-finish-range:focus-visible) .zp-finish-page{outline-color:#1a8ae8}
-.zp-swatch.gloss{background:linear-gradient(130deg,#55565c 34%,#fefeff 46%,#b8b8c0 52%,#55565c 64%)}
+.zp-swatch.gloss{background-image:linear-gradient(130deg,#55565c 34%,#fefeff 46%,#b8b8c0 52%,#55565c 64%)}
 .zp-book b{background:repeating-linear-gradient(#fbfbfc 0 calc(var(--leaf) - 1px),#c8c8d0 0 var(--leaf))}
 html[data-theme=dark] .zp-book b{background:repeating-linear-gradient(#e2e2e7 0 calc(var(--leaf) - 1px),#96969e 0 var(--leaf))}
+/* Revisão 09/12: contornos de foco no azul HP (sem o oliva antigo), frase da dúvida em azul mais escuro no tema claro
+   (contraste AA) e sem transição com movimento reduzido. */
+.zp-option:has(:focus-visible),.zp-finish-toggle:focus-visible,.zp-finish-tag:focus-visible{outline-color:#1a8ae8}
+html:not([data-theme=dark]) .zp-finish.is-open .zp-finish-toggle{color:#1270c4}
+@media(hover:hover){html:not([data-theme=dark]) .zp-finish-toggle:hover{color:#1270c4}}
+@media(prefers-reduced-motion:reduce){.zp-finish-line i,.zp-finish-tag{transition:none!important}}

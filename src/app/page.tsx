@@ -25,18 +25,20 @@ export default async function Home() {
   // Automático: nunca aparecem duas fotos iguais (produtos diferentes com a mesma foto ficam só no primeiro)
   const preferred=['album-24x30-acrilico','album-24x24-tecido','album-22x30-1500-gramas','album-24x34-antirrisco'];
   const seenImages=new Set<string>();
-  const collection=chosenFeatured.length?chosenFeatured:[...preferred.map(id=>availableAlbums.find(product=>product.id===id)).filter((product):product is NonNullable<typeof product>=>!!product),...availableAlbums]
-    .filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index&&(preferred.includes(product.id)||!fanIds.includes(product.id)))
+  const collection=(chosenFeatured.length?chosenFeatured:[...preferred.map(id=>availableAlbums.find(product=>product.id===id)).filter((product):product is NonNullable<typeof product>=>!!product),...availableAlbums]
+    .filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index&&(preferred.includes(product.id)||!fanIds.includes(product.id))))
     .filter(product=>{if(!product.imageUrl)return true;if(seenImages.has(product.imageUrl))return false;seenImages.add(product.imageUrl);return true;})
     .slice(0,6);
   return <div className="zg-home zg-wash">
     <HomeHero title={content.heroTitle}/>
 
-    <HomeFan albums={featured.map(product => {
+    <HomeFan albums={featured.map((product, index) => {
       // Nomes curtos para caber no cartão do leque: "Estojo 30 × 30 cm"; na bolacha, o formato vai para o rótulo de cima,
       // como o acabamento nos álbuns ("Quadrada" / "Bolacha 10 × 10")
       const name=shortProductName(product).replace(/ para álbum /i, ' '), shape=/^(.+?) (quadrada|redonda)$/i.exec(name);
-      return {id: product.id, href: (!product.kind||product.kind==='album' ? '/albuns/' : '/produtos/') + product.id, name: shape ? shape[1] : name, category: shape ? shape[2][0].toUpperCase()+shape[2].slice(1) : product.category, imageUrl: product.homeFanImage || product.imageUrl};
+      return {id: product.id, href: (!product.kind||product.kind==='album' ? '/albuns/' : '/produtos/') + product.id, name: shape ? shape[1] : name, category: shape ? shape[2][0].toUpperCase()+shape[2].slice(1) : product.category, imageUrl: product.homeFanImage || product.imageUrl,
+        // Lugar escolhido no painel (1 a 3); um produto só fica no meio. Sem escolha, na ordem.
+        slot: chosenFan.length === 1 ? 1 : chosenFan.length ? product.homeFan! - 1 : index};
     })}/>
 
     <Reveal className="zg-category-strip" label="Explore as coleções">
