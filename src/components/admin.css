@@ -761,3 +761,15 @@ html[data-theme=dark] .admin-workspace.ax .ax-switch:not([aria-checked=true]){ba
   .admin-workspace.ax :is(.ax-act,.aw-panel-heading>button,.aw-link,.aw-profile .back,.ax-switch,.ax-switch>span,.ax-stat-go){transition:none}
   .admin-workspace.ax :is(.ax-quick,.ax-report,.ax-tech[open]>.ax-facts){animation:none}
 }
+/* Filtros em pílulas: o número aparece só no filtro escolhido, com um pulinho ao surgir */
+.admin-workspace.ax .ax-chips small{animation:ax-count-in .35s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes ax-count-in{from{opacity:0;transform:scale(.4)}}
+@media(prefers-reduced-motion:reduce){.admin-workspace.ax .ax-chips small{animation:none}}
+/* Produção → produtos: "Adicionar/Editar códigos" e "Limpar filtros" na mesma pílula do resto do painel */
+.admin-workspace.ax .ax-act.ax-map-edit{margin-right:auto;min-height:32px;font-size:12px}
+.admin-workspace.ax .ax-act.ax-map-clear{min-height:30px;padding:0 12px;font-size:11px}
+.admin-workspace.ax .ax-shelf button small{display:inline-block;animation:ax-count-in .35s cubic-bezier(.34,1.56,.64,1) both}
+.admin-workspace.ax .ax-map-actions select{-webkit-appearance:none;appearance:none;min-height:32px;padding:0 30px 0 13px;border:1px solid var(--ax-border);border-radius:999px;color:var(--ax-ink);font-size:12px;font-weight:600;cursor:pointer;
+  background:var(--ax-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235e5e66' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/10px 7px;transition:border-color .18s}
+.admin-workspace.ax .ax-map-actions select:hover{border-color:var(--ax-ink)}
+html[data-theme=dark] .admin-workspace.ax .ax-map-actions select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a3a3ab' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}

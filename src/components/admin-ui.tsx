@@ -51,11 +51,11 @@ export function Pill({tone = 'muted', children, title}: {tone?: Tone; children: 
   return <span className={'ax-pill ' + tone} title={title}>{children}</span>;
 }
 
-/** Grupo de filtros em pílulas (radio acessível). */
+/** Grupo de filtros em pílulas (radio acessível). A contagem aparece só no filtro escolhido. */
 export function Chips<T extends string>({label, value, options, onChange}: {label: string; value: T; options: {value: T; label: string; count?: number}[]; onChange: (value: T) => void}) {
   return <div className="ax-chips" role="radiogroup" aria-label={label}>
     {options.map(option => <button type="button" role="radio" aria-checked={value === option.value} key={option.value} className={value === option.value ? 'on' : ''} onClick={() => onChange(option.value)}>
-      {option.label}{option.count !== undefined && <small>{option.count}</small>}
+      {option.label}{option.count !== undefined && value === option.value && <small>{option.count}</small>}
     </button>)}
   </div>;
 }

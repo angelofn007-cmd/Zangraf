@@ -1,6 +1,6 @@
 'use client';
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {AlertTriangle, CheckCircle2, ClipboardList, ExternalLink, FileSearch, Plug, RefreshCw, Ruler, Search, ShieldAlert, Trash2, Type, X} from 'lucide-react';
+import {AlertTriangle, CheckCircle2, ClipboardList, ExternalLink, FileSearch, Pencil, Plug, Plus, RefreshCw, Ruler, Search, ShieldAlert, Trash2, Type, X} from 'lucide-react';
 import {ProductSaxCodes} from './admin-sax-codes';
 import {canCheck, codeCount, isBook, mapStatuses, matchesFilters, NO_FILTERS, productGroup, productSize, type MapFilters, type MapStatus} from '@/lib/product-map-view';
 import type {ProductLike, SaxSlot} from '@/lib/sax-codes.mjs';
@@ -246,18 +246,19 @@ function ProductMapping({connected, notify}: {connected: boolean; notify: Notify
     </div>
     {sizes.length > 1 && <div className="ax-shelf" role="group" aria-label="Tamanho">
       {sizes.map((s, i) => { const n = countBy('size', r => r.size === s.label); return <button type="button" key={s.label} aria-pressed={filters.size === s.label} className={n ? '' : 'none'} onClick={() => toggle('size', s.label)} style={{'--i': i} as React.CSSProperties}>
-        <AlbumDrawing size={s} group="" scale={1.9}/><span>{s.label}<span className="ax-sr"> centímetros,</span> <small>{n}<span className="ax-sr"> produtos</span></small></span>
+        <AlbumDrawing size={s} group="" scale={1.9}/><span>{s.label}<span className="ax-sr"> centímetros</span>{filters.size === s.label && <> <small>{n}<span className="ax-sr"> produtos</span></small></>}</span>
       </button>; })}
     </div>}
     <div className="ax-map-bar">
       <div className="ax-chips" role="group" aria-label="Material">
-        {groups.map(group => <button type="button" key={group} aria-pressed={filters.group === group} className={filters.group === group ? 'on' : ''} onClick={() => toggle('group', group)}>{group}<small>{countBy('group', r => r.group === group)}</small></button>)}
+        <button type="button" aria-pressed={!filters.group} className={!filters.group ? 'on' : ''} onClick={() => set({group: null})}>Todos{!filters.group && <small>{countBy('group', () => true)}</small>}</button>
+        {groups.map(group => <button type="button" key={group} aria-pressed={filters.group === group} className={filters.group === group ? 'on' : ''} onClick={() => toggle('group', group)}>{group}{filters.group === group && <small>{countBy('group', r => r.group === group)}</small>}</button>)}
       </div>
       <label className="aw-search ax-search"><Search size={17} aria-hidden="true"/><span className="ax-sr">Buscar produto ou código</span><input type="search" placeholder="Produto ou código" value={filters.search} onChange={e => set({search: e.target.value})}/></label>
     </div>
     <div className="ax-map-count">
       <span role="status">{plural(visible.length, 'produto', 'produtos')}</span>
-      {filtering && <button type="button" className="ax-map-clear" onClick={() => setFilters(NO_FILTERS)}><X size={13} aria-hidden="true"/>Limpar filtros</button>}
+      {filtering && <button type="button" className="ax-act ax-map-clear" onClick={() => setFilters(NO_FILTERS)}><X size={13} aria-hidden="true"/>Limpar filtros</button>}
       {connected && (batch
         ? <button type="button" className="aw-button aw-secondary ax-small ax-map-all" onClick={() => { stop.current = true; }}>Parar ({batch.done} de {batch.total})</button>
         : toCheck.length > 0 && <button type="button" className="aw-button ax-small ax-map-all" disabled={checking !== null} onClick={() => checkAll(toCheck)}><Ruler size={14} aria-hidden="true"/>Conferir {plural(toCheck.length, 'produto', 'produtos')}</button>)}
@@ -286,7 +287,7 @@ function ProductMapping({connected, notify}: {connected: boolean; notify: Notify
           </div>
           {issues.length > 0 && <ul className="ax-issues">{issues.map((issue, n) => <li key={n}><AlertTriangle size={13} aria-hidden="true"/>{issue}</li>)}</ul>}
           <div className="ax-map-actions">
-            <button type="button" className="ax-map-edit" onClick={() => setEditing(open ? null : key)} aria-expanded={open} aria-label={`${open ? 'Fechar' : map ? 'Editar códigos' : 'Adicionar códigos'}: ${name}`}>{open ? 'Fechar' : map ? 'Editar códigos' : 'Adicionar códigos'}</button>
+            <button type="button" className="ax-act ax-map-edit" onClick={() => setEditing(open ? null : key)} aria-expanded={open} aria-label={`${open ? 'Fechar' : map ? 'Editar códigos' : 'Adicionar códigos'}: ${name}`}>{open ? <X size={14} aria-hidden="true"/> : map ? <Pencil size={14} aria-hidden="true"/> : <Plus size={14} aria-hidden="true"/>}{open ? 'Fechar' : map ? 'Editar códigos' : 'Adicionar códigos'}</button>
             {gramaturas.length > 0 && <select aria-label={`Adicionar gramatura: ${name}`} value="" onChange={e => { if (e.target.value) setEditing(product.id + '@' + e.target.value); }}><option value="">+ gramatura</option>{gramaturas.map(s => <option key={s} value={s}>{s}</option>)}</select>}
             {canCheck(product.kind, map) && connected && <button type="button" className="ax-map-icon" disabled={checking !== null || !!batch} onClick={() => runCheck(key)} aria-label={`Conferir medidas: ${name}`} title={map?.checkedAt ? `Conferir medidas (última vez: ${dateTime(map.checkedAt)})` : 'Conferir medidas'}><Ruler size={16} aria-hidden="true"/></button>}
             {map && <button type="button" className="ax-map-icon danger" onClick={() => remove(key)} aria-label={`Remover códigos: ${name}`} title="Remover códigos"><Trash2 size={16} aria-hidden="true"/></button>}
