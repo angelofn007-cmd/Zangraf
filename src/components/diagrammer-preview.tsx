@@ -11,7 +11,7 @@ export type PhotoSizes=Record<string,{width?:number;height?:number}>;
 import {drawCoverText,drawAlbumTexts,albumTextLines} from './diagrammer-text';
 import {surfaceFit,surfaceUrl} from '@/lib/album-decorations';
 import {photoFilterCss,photoWarmthLayer} from '@/lib/photo-adjust';
-import {spreadSnapLines,snapStart,type SnapLines} from '@/lib/snap-lines';
+import {spreadSnapLines,snapAxis,type SnapLines} from '@/lib/snap-lines';
 
 type Images=Record<string,string>;
 type Box={x:number;y:number;w:number;h:number};
@@ -40,6 +40,14 @@ const HANDLES:Handle[]=['nw','n','ne','e','se','s','sw','w'];
 const MIN_FRAME=.08;
 /** Distância (em pixels da tela) para a trava invisível puxar a foto ou o texto para a linha. */
 const snapRange=(pointerType:string)=>pointerType==='mouse'?8:14;
+type SnapGuide={x?:number;y?:number}|null;
+const sameGuide=(a:SnapGuide,b:SnapGuide)=>a?.x===b?.x&&a?.y===b?.y;
+const guideOf=(x?:number,y?:number):SnapGuide=>x===undefined&&y===undefined?null:{x,y};
+/** Só as linhas em que a foto ou o texto está travado agora, enquanto arrasta. */
+function SnapGuides({guide}:{guide:SnapGuide}){
+ if(!guide)return null;
+ return <>{guide.x!==undefined&&<span className="zg-snap-guide v" aria-hidden="true" style={{left:guide.x*100+'%'}}/>}{guide.y!==undefined&&<span className="zg-snap-guide h" aria-hidden="true" style={{top:guide.y*100+'%'}}/>}</>;
+}
 /** Novo tamanho do quadro: os cantos mantêm a proporção, os lados esticam; o lado oposto fica parado. */
 export function resizeRect(r:FrameRect,handle:Handle,dx:number,dy:number):FrameRect{
  const west=handle.includes('w'),north=handle.includes('n'),east=handle.includes('e'),south=handle.includes('s');
@@ -60,7 +68,7 @@ export function resizeRect(r:FrameRect,handle:Handle,dx:number,dy:number):FrameR
 export function TextLayer({texts,width,height,selectedText,onTextSelect,onTextChange,compact=false,snap={x:[.5],y:[.5]}}:{texts:AlbumText[];width:number;height:number;compact?:boolean;snap?:SnapLines}&TextProps&IconInteractions){
  const canvas=useRef<HTMLCanvasElement>(null);const stage=useRef<HTMLDivElement>(null);
  const drag=useRef<{id:string;px:number;py:number;x:number;y:number;width:number;boxH:number;textH:number;fontSize:number;w:number;h:number;mode:Handle|'move';next:AlbumText;slop:number;range:number}|null>(null);
- const [draft,setDraft]=useState<AlbumText|null>(null);const [boxes,setBoxes]=useState<Record<string,number>>({});
+ const [draft,setDraft]=useState<AlbumText|null>(null);const [guide,setGuide]=useState<SnapGuide>(null);const [boxes,setBoxes]=useState<Record<string,number>>({});
  useEffect(()=>{
   const c=canvas.current;if(!c)return;c.width=compact?240:1600;c.height=Math.round(c.width*height/width);const ctx=c.getContext('2d');if(!ctx)return;
   ctx.scale(c.width/width,c.width/width);const displayed=texts.map(t=>draft?.id===t.id?draft:t);let active=true;void ensureTextFonts(displayed).then(()=>{if(!active)return;drawAlbumTexts(ctx,displayed,width,height);
@@ -74,7 +82,9 @@ export function TextLayer({texts,width,height,selectedText,onTextSelect,onTextCh
     if(m==='move'){
      // Trava invisível: o centro da caixa gruda no meio da página, da lâmina ou do dorso.
      const x=clamp(d.x+dx,0,100-hitWidth),y=clamp(d.y+dy,0,Math.max(0,100-hitHeight));
-     d.next={...t,x:clamp(snapStart(x/100,hitWidth/100,snap.x,snap.edgeX,d.range/d.w)*100,0,100-hitWidth),y:clamp(snapStart(y/100,hitHeight/100,snap.y,undefined,d.range/d.h)*100,0,Math.max(0,100-hitHeight))};setDraft(d.next);return;}
+     const sx=snapAxis(x/100,hitWidth/100,snap.x,snap.edgeX,d.range/d.w),sy=snapAxis(y/100,hitHeight/100,snap.y,undefined,d.range/d.h);
+     d.next={...t,x:clamp(sx.start*100,0,100-hitWidth),y:clamp(sy.start*100,0,Math.max(0,100-hitHeight))};setDraft(d.next);
+     const g=guideOf(sx.line,sy.line);setGuide(current=>sameGuide(current,g)?current:g);return;}
     if(t.rotation===90&&m==='s'){d.next={...t,width:clamp(d.width+dy*height/width,5,100)};setDraft(d.next);return;}
     if(m.length===2){
      // Canto: aumenta ou diminui o texto inteiro, na proporção, preso ao canto oposto.
@@ -88,10 +98,10 @@ export function TextLayer({texts,width,height,selectedText,onTextSelect,onTextCh
     else if(m==='s')d.next={...t,height:clamp(d.boxH+dy,d.textH,100-d.y)};
     else {const y=clamp(d.y+dy,0,d.y+d.boxH-d.textH);d.next={...t,y,height:d.boxH-(y-d.y)};}
     setDraft(d.next)}}
-   onPointerUp={e=>{const d=drag.current;if(!d)return;drag.current=null;setDraft(null);const n=d.next;onTextChange?.(t.id,d.mode==='move'?{x:n.x,y:n.y}:{x:n.x,y:n.y,width:Math.round(n.width*10)/10,fontSize:Math.max(8,Math.min(144,Math.round(n.fontSize))),...(n.height!==undefined?{height:Math.round(n.height*10)/10}:{})});if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}}
-   onPointerCancel={()=>{drag.current=null;setDraft(null)}}><span className="sr-only">{t.text}</span>
+   onPointerUp={e=>{const d=drag.current;if(!d)return;drag.current=null;setDraft(null);setGuide(null);const n=d.next;onTextChange?.(t.id,d.mode==='move'?{x:n.x,y:n.y}:{x:n.x,y:n.y,width:Math.round(n.width*10)/10,fontSize:Math.max(8,Math.min(144,Math.round(n.fontSize))),...(n.height!==undefined?{height:Math.round(n.height*10)/10}:{})});if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}}
+   onPointerCancel={()=>{drag.current=null;setDraft(null);setGuide(null)}}><span className="sr-only">{t.text}</span>
    {selectedText===t.id&&handles.map(side=><span key={side} className={`zg-text-resize ${side}`} aria-hidden="true" title={side.length===2?'Arraste para aumentar ou diminuir o texto':side==='n'||side==='s'?'Arraste para mudar a altura':'Arraste para mudar a largura'} onPointerDown={e=>{if(e.button!==0)return;e.stopPropagation();e.preventDefault();begin(e,side,e.currentTarget.parentElement as HTMLElement)}}/>)}
-  </button>:<span className="sr-only" key={t.id}>{t.text}</span>})}</div>;
+  </button>:<span className="sr-only" key={t.id}>{t.text}</span>})}<SnapGuides guide={guide}/></div>;
 }
 type Interaction={mode?:'crop'|'position';onCropRequest?:()=>void;onSlotChange?:(index:number,patch:Partial<Slot>)=>void;onFrameChange?:(index:number,rect:FrameRect)=>void;onSlotSwap?:(from:number,to:number)=>void;onReplaceRequest?:(index:number)=>void;photoSizes?:PhotoSizes;guides?:boolean;hideFold?:boolean;compact?:boolean;
  /** Travas invisíveis ao arrastar fotos e textos; sem isto, valem as da lâmina (meio de cada página e da lâmina). */ snap?:SnapLines;
@@ -103,25 +113,26 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
  const noFold=hideFold||physical.single!==undefined;
  const lines=snap||spreadSnapLines(!noFold);
  /** Quadro movido com a trava: o que trava é a área que aparece da foto (já com margens e espaços entre fotos). */
- function snapFrame(rect:FrameRect,range:number,w:number,h:number):FrameRect{
+ function snapFrame(rect:FrameRect,range:number,w:number,h:number):{rect:FrameRect;guide:SnapGuide}{
   const W=physical.widthMm*2,H=physical.heightMm;const trim=frameGeometry(rect,physical,!noFold,spread.spacing).trim;
   const box={x:trim.x/W,y:trim.y/H,w:trim.w/W,h:trim.h/H};
   // Quanto a área visível anda para cada passo do quadro (as margens da lâmina encolhem o espaço útil).
   const margin=spread.spacing?Math.min(Math.max(0,spread.spacing.marginMm),Math.min(W,H)*.2):0;
-  const tx=snapStart(box.x,box.w,lines.x,lines.edgeX,range/w),ty=snapStart(box.y,box.h,lines.y,undefined,range/h);
-  return {...rect,x:clamp(rect.x+(tx-box.x)*W/(W-margin*2),0,1-rect.w),y:clamp(rect.y+(ty-box.y)*H/(H-margin*2),0,1-rect.h)};
+  const sx=snapAxis(box.x,box.w,lines.x,lines.edgeX,range/w),sy=snapAxis(box.y,box.h,lines.y,undefined,range/h);
+  return {rect:{...rect,x:clamp(rect.x+(sx.start-box.x)*W/(W-margin*2),0,1-rect.w),y:clamp(rect.y+(sy.start-box.y)*H/(H-margin*2),0,1-rect.h)},guide:guideOf(sx.line,sy.line)};
  }
  const drag=useRef<{index:number;px:number;py:number;w:number;h:number;slot:Slot;rect:FrameRect;resize:Handle|null;overflowX:number;overflowY:number;slop:number;range:number;nextSlot?:Slot;nextRect?:FrameRect}|null>(null);
- const [draft,setDraft]=useState<{index:number;slot?:Slot;rect?:FrameRect}|null>(null);
+ const [draft,setDraft]=useState<{index:number;slot?:Slot;rect?:FrameRect}|null>(null);const [guide,setGuide]=useState<SnapGuide>(null);
+ const cancel=()=>{drag.current=null;setDraft(null);setGuide(null)};
  function start(event:PointerEvent,index:number,resize:Handle|null=null){if(event.button!==0)return;onSelect?.(index);if(!onSlotChange&&!onFrameChange)return;event.preventDefault();event.stopPropagation();const r=stage.current!.getBoundingClientRect();drag.current={index,px:event.clientX,py:event.clientY,w:r.width,h:r.height,slot:spread.slots[index],rect:spreadRectangles(spread)[index],resize,overflowX:0,overflowY:0,slop:event.pointerType==='mouse'?3:8,range:snapRange(event.pointerType)};const img=event.currentTarget.querySelector('img');if(img){const scale=Math.max(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight)*(spread.slots[index].zoom||1);drag.current.overflowX=img.naturalWidth*scale-img.clientWidth;drag.current.overflowY=img.naturalHeight*scale-img.clientHeight;}event.currentTarget.setPointerCapture(event.pointerId);}
  function move(event:PointerEvent){const d=drag.current;if(!d)return;
   // Um toque (o dedo sempre treme um pouco) não mexe no corte nem no quadro: só depois de alguns pixels vira arrastar.
   if(d.slop){if(Math.hypot(event.clientX-d.px,event.clientY-d.py)<d.slop)return;d.slop=0;}
   const dx=(event.clientX-d.px)/d.w,dy=(event.clientY-d.py)/d.h;
-  if(mode==='position'||d.resize){const r=d.rect;d.nextRect=d.resize?resizeRect(r,d.resize,dx,dy):snapFrame({...r,x:clamp(r.x+dx,0,1-r.w),y:clamp(r.y+dy,0,1-r.h)},d.range,d.w,d.h);setDraft({index:d.index,rect:d.nextRect});}
+  if(mode==='position'||d.resize){const r=d.rect;if(d.resize)d.nextRect=resizeRect(r,d.resize,dx,dy);else{const snapped=snapFrame({...r,x:clamp(r.x+dx,0,1-r.w),y:clamp(r.y+dy,0,1-r.h)},d.range,d.w,d.h);d.nextRect=snapped.rect;setGuide(current=>sameGuide(current,snapped.guide)?current:snapped.guide);}setDraft({index:d.index,rect:d.nextRect});}
   else if(d.slot.photoId){d.nextSlot={...d.slot,auto:false,x:d.overflowX>1?clamp(d.slot.x-(event.clientX-d.px)/d.overflowX*100*(d.slot.flipX?-1:1),0,100):d.slot.x,y:d.overflowY>1?clamp(d.slot.y-(event.clientY-d.py)/d.overflowY*100*(d.slot.flipY?-1:1),0,100):d.slot.y};setDraft({index:d.index,slot:d.nextSlot});}
  }
- function end(){const d=drag.current;drag.current=null;setDraft(null);if(d?.nextRect)onFrameChange?.(d.index,d.nextRect);else if(d?.nextSlot)onSlotChange?.(d.index,d.nextSlot);}
+ function end(){const d=drag.current;drag.current=null;setDraft(null);setGuide(null);if(d?.nextRect)onFrameChange?.(d.index,d.nextRect);else if(d?.nextSlot)onSlotChange?.(d.index,d.nextSlot);}
  return <div ref={stage} className="zg-spread" aria-label="Lâmina do álbum" style={{aspectRatio:ratio,background:spread.background||'#ffffff'}}>
   <SurfaceLayer surface={spread.surface} width={physical.widthMm*2} height={physical.heightMm} bleed={physical.bleedMm} compact={compact}/>
   <BackgroundImage id={spread.backgroundPhotoId} urls={urls}/>
@@ -142,7 +153,7 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
    const quality=resolutionLevel(dpi,physical.dpi);
    const accepts=(event:DragEvent)=>event.dataTransfer.types.includes('application/x-zangraf-photo')||(!!onSlotSwap&&event.dataTransfer.types.includes(SLOT_DRAG_TYPE));
    return <div key={index} className={`zg-frame ${slot?.photoId?'':'empty'} ${frame.w<frame.h*.3?'is-narrow':''} ${selected===index?'is-selected':''} ${mode==='position'?'move-frame':''} ${swapTarget===index?'is-swap-target':''}`} style={style}>
-    <button type="button" className="zg-frame-hit" aria-label={`Selecionar quadro ${index+1}${slot?.photoId?' com foto':', vazio'}${quality==='low'?', resolução baixa':quality==='limit'?', resolução no limite':''}`} aria-pressed={selected===index} onClick={()=>onSelect(index)} onDoubleClick={()=>onCropRequest?.()} onPointerDown={e=>start(e,index)} onPointerMove={move} onPointerUp={end} onPointerCancel={()=>{drag.current=null;setDraft(null)}} onDragOver={event=>{if(accepts(event)){event.preventDefault();if(swapTarget!==index)setSwapTarget(index)}}} onDragLeave={()=>setSwapTarget(current=>current===index?null:current)} onDrop={drop}>{content}</button>
+    <button type="button" className="zg-frame-hit" aria-label={`Selecionar quadro ${index+1}${slot?.photoId?' com foto':', vazio'}${quality==='low'?', resolução baixa':quality==='limit'?', resolução no limite':''}`} aria-pressed={selected===index} onClick={()=>onSelect(index)} onDoubleClick={()=>onCropRequest?.()} onPointerDown={e=>start(e,index)} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onDragOver={event=>{if(accepts(event)){event.preventDefault();if(swapTarget!==index)setSwapTarget(index)}}} onDragLeave={()=>setSwapTarget(current=>current===index?null:current)} onDrop={drop}>{content}</button>
     {!compact&&quality!=='ok'&&dpi!==undefined&&<span className={`zg-dpi-badge ${quality}`} tabIndex={0} aria-describedby={`zg-dpi-tip-${index}`}><TriangleAlert size={12} aria-hidden="true"/>{Math.round(dpi)} DPI
      <span role="tooltip" id={`zg-dpi-tip-${index}`} className={`zg-dpi-tip ${frame.y/physical.heightMm>.45?'up':''}`}>
       <strong>{quality==='low'?'Esta foto pode sair borrada':'Qualidade no limite'}</strong>
@@ -157,12 +168,12 @@ export function AlbumSpread({spread,urls,selected,onSelect,onPhotoDrop,ratio=2,s
   })}
   {!!spread.texts?.length&&<TextLayer texts={spread.texts} width={physical.widthMm*2} height={physical.heightMm} compact={compact} snap={lines} {...textProps}/>}
   {!!spread.icons?.length&&<IconLayer icons={spread.icons} width={physical.widthMm*2} height={physical.heightMm} selectedIcon={selectedIcon} onIconSelect={onIconSelect} onIconChange={onIconChange}/>}
-  {!noFold&&<span className="zg-fold" aria-hidden="true"/>}{physical.single==='round'&&<span className="zg-round-cut" aria-hidden="true"/>}{overlay}{guides&&<div className="zg-safe-guide" aria-hidden="true" style={{inset:`${5/physical.heightMm*100}% ${5/(physical.widthMm*2)*100}%`,...(physical.single==='round'?{borderRadius:'50%'}:{})}}/>}
+  {!noFold&&<span className="zg-fold" aria-hidden="true"/>}{physical.single==='round'&&<span className="zg-round-cut" aria-hidden="true"/>}{overlay}<SnapGuides guide={guide}/>{guides&&<div className="zg-safe-guide" aria-hidden="true" style={{inset:`${5/physical.heightMm*100}% ${5/(physical.widthMm*2)*100}%`,...(physical.single==='round'?{borderRadius:'50%'}:{})}}/>}
   {/* Alças por cima das guias, para não ficarem apagadas na margem. */}
   {mode==='position'&&!!onSelect&&!!onFrameChange&&selected!==undefined&&spread.slots[selected]&&(()=>{
    const rect=draft?.index===selected&&draft.rect?draft.rect:spreadRectangles(spread)[selected];if(!rect)return null;
    const frame=frameGeometry(rect,physical,!noFold,spread.spacing).trim;
-   return <div className="zg-frame-handles" style={{left:`${frame.x/(physical.widthMm*2)*100}%`,top:`${frame.y/physical.heightMm*100}%`,width:`${frame.w/(physical.widthMm*2)*100}%`,height:`${frame.h/physical.heightMm*100}%`}}>{HANDLES.map(side=><span key={side} className={`zg-text-resize zg-frame-resize ${side}`} aria-hidden="true" title={side.length===2?'Arraste para aumentar ou diminuir a foto':side==='n'||side==='s'?'Arraste para mudar a altura':'Arraste para mudar a largura'} onPointerDown={e=>start(e,selected,side)} onPointerMove={move} onPointerUp={end} onPointerCancel={()=>{drag.current=null;setDraft(null)}}/>)}</div>;
+   return <div className="zg-frame-handles" style={{left:`${frame.x/(physical.widthMm*2)*100}%`,top:`${frame.y/physical.heightMm*100}%`,width:`${frame.w/(physical.widthMm*2)*100}%`,height:`${frame.h/physical.heightMm*100}%`}}>{HANDLES.map(side=><span key={side} className={`zg-text-resize zg-frame-resize ${side}`} aria-hidden="true" title={side.length===2?'Arraste para aumentar ou diminuir a foto':side==='n'||side==='s'?'Arraste para mudar a altura':'Arraste para mudar a largura'} onPointerDown={e=>start(e,selected,side)} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel}/>)}</div>;
   })()}
  </div>;
 }

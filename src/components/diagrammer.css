@@ -2926,3 +2926,10 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-cover-stage .zg-frame.is-selected,.dm-cover-stage .zg-frame.is-swap-target{z-index:auto}
 .dm-cover-stage .zg-swap-handle{z-index:13}
 .dm-cover-stage .zg-frame-handles{z-index:14}
+
+/* Travas ao arrastar foto ou texto: só a linha que está travando aparece, enquanto arrasta. */
+.zg-snap-guide{position:absolute;z-index:12;pointer-events:none;background:#e5177e;box-shadow:0 0 0 1px #ffffffb8,0 0 6px #e5177e8c;animation:zg-snap-in .12s ease-out}
+.zg-snap-guide.v{top:0;bottom:0;width:1.5px;margin-left:-.75px}
+.zg-snap-guide.h{left:0;right:0;height:1.5px;margin-top:-.75px}
+@keyframes zg-snap-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.zg-snap-guide{animation:none}}

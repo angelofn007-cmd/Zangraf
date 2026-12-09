@@ -34,8 +34,12 @@ export function coverSnapLines({widthMm,heightMm,bleedMm,margins,wrap,spineMm,hi
  * `range` é a distância máxima (na mesma unidade) para a trava pegar; fora dela, devolve a posição como veio.
  */
 export function snapStart(start:number,size:number,centers:number[],edges:number[]|undefined,range:number):number{
- let best=start,gap=range;
- const tryLine=(line:number,anchor:number)=>{const d=Math.abs(line-anchor);if(d<=gap){gap=d;best=start+(line-anchor);}};
+ return snapAxis(start,size,centers,edges,range).start;
+}
+/** Igual a `snapStart`, e diz também em qual linha travou (para mostrar a guia na tela). */
+export function snapAxis(start:number,size:number,centers:number[],edges:number[]|undefined,range:number):{start:number;line?:number}{
+ let best:{start:number;line?:number}={start},gap=range;
+ const tryLine=(line:number,anchor:number)=>{const d=Math.abs(line-anchor);if(d<=gap){gap=d;best={start:start+(line-anchor),line};}};
  for(const line of centers)tryLine(line,start+size/2);
  for(const line of edges||[]){tryLine(line,start);tryLine(line,start+size);}
  return best;
