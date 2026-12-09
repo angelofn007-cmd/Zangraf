@@ -2,78 +2,82 @@
 import {useEffect, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
 import {ChevronsLeftRight} from 'lucide-react';
 
-// A mesma paisagem impressa em papel com brilho (esquerda) e fosco (direita).
-// A luz segue o mouse ou o dedo: no brilho as lâmpadas viram manchas de reflexo, no fosco viram um véu leitoso.
-// Foto: Philippe Wuyts, Unsplash (licença Unsplash).
+// A mesma lâmina, apoiada na mesa, impressa em papel com brilho (esquerda) e fosco (direita).
+// No brilho a luz da sala vira reflexo (faixa da janela e manchas das lâmpadas); no fosco não há reflexo.
+// Foto: Stan Jacobs, Unsplash (licença Unsplash).
 const PHOTO = '/images/acabamento/paisagem.webp';
+
+// A lâmina está inclinada em 3D; converte o ponto da tela para a posição dentro dela (0 a 1, da esquerda para a direita).
+function pointOnPage(page: HTMLElement, clientX: number, clientY: number) {
+ const parent = page.offsetParent as HTMLElement | null;
+ if (!parent) return null;
+ const box = parent.getBoundingClientRect();
+ const width = page.offsetWidth, height = page.offsetHeight;
+ const transform = getComputedStyle(page).transform;
+ const m = new DOMMatrix(transform && transform !== 'none' ? transform : undefined);
+ const x = clientX - (box.left + page.offsetLeft + width / 2);
+ const y = clientY - (box.top + page.offsetTop + height / 2);
+ const a = m.m11 - x * m.m14, b = m.m21 - x * m.m24, e = x * m.m44 - m.m41;
+ const c = m.m12 - y * m.m14, d = m.m22 - y * m.m24, f = y * m.m44 - m.m42;
+ const det = a * d - b * c;
+ if (!det) return null;
+ const u = (e * d - b * f) / det;
+ return Math.min(1, Math.max(0, (u + width / 2) / width));
+}
 
 export function FinishPreview({gloss, matte, value, onPick}: {gloss: string; matte: string; value: string; onPick: (option: string) => void}) {
  const page = useRef<HTMLDivElement>(null);
  const drag = useRef(false);
- const idleTimer = useRef<number | undefined>(undefined);
  const [split, setSplit] = useState(50);
- const [light, setLight] = useState<{x: number; y: number} | null>(null);
  const [dragging, setDragging] = useState(false);
 
- // Ao escolher uma textura, a foto mostra mais daquele lado.
+ // Ao escolher uma textura, a lâmina mostra mais daquele lado.
  useEffect(() => {
   if (value === gloss) setSplit(78);
   else if (value === matte) setSplit(22);
  }, [value, gloss, matte]);
- useEffect(() => () => window.clearTimeout(idleTimer.current), []);
 
- function place(event: PointerEvent<HTMLDivElement>) {
-  const box = page.current?.getBoundingClientRect();
-  if (!box) return null;
-  const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
-  const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
-  window.clearTimeout(idleTimer.current);
-  setLight({x, y});
-  return x;
+ function follow(event: PointerEvent<HTMLDivElement>) {
+  const x = page.current && pointOnPage(page.current, event.clientX, event.clientY);
+  if (x !== null && x !== undefined) setSplit(Math.round(x * 100));
  }
- function rest() {
-  window.clearTimeout(idleTimer.current);
-  idleTimer.current = window.setTimeout(() => setLight(null), 1400);
+ // A etiqueta some quando o lado dela fica estreito demais; escondida, não recebe clique nem foco.
+ const glossOff = split < 28, matteOff = split > 72;
+ function stop() {
+  drag.current = false;
+  setDragging(false);
  }
 
- const style = {'--split': split, ...(light ? {'--px': light.x, '--py': light.y} : {})} as CSSProperties;
- return <div className={'zp-finish' + (light ? ' is-live' : '') + (dragging ? ' is-drag' : '')} style={style}>
+ return <div className={'zp-finish' + (dragging ? ' is-drag' : '')} style={{'--split': split} as CSSProperties}>
   <div
    className="zp-finish-stage"
    onPointerDown={event => {
-    const x = place(event);
-    if (x === null) return;
+    if (event.button !== 0) return;
     drag.current = true;
     setDragging(true);
-    setSplit(Math.round(x * 100));
+    follow(event);
     event.currentTarget.setPointerCapture(event.pointerId);
    }}
-   onPointerMove={event => {
-    const x = place(event);
-    if (drag.current && x !== null) setSplit(Math.round(x * 100));
-   }}
-   onPointerUp={() => { drag.current = false; setDragging(false); rest(); }}
-   onPointerCancel={() => { drag.current = false; setDragging(false); rest(); }}
-   onPointerLeave={() => { if (!drag.current) rest(); }}
+   onPointerMove={event => { if (drag.current) follow(event); }}
+   onPointerUp={stop}
+   onPointerCancel={stop}
   >
    <div className="zp-finish-page" ref={page}>
     <div className="zp-finish-side is-gloss">
-     <img src={PHOTO} alt="" draggable={false}/>
-     <span className="zp-finish-glare"/>
-     <span className="zp-finish-peel"/>
-     <span className="zp-finish-lamps"><i/><i/><i/></span>
+     <div className="zp-finish-photo"><img src={PHOTO} alt="" draggable={false}/></div>
+     <span className="zp-finish-window"/>
+     <span className="zp-finish-lamps"><i/><i/></span>
     </div>
     <div className="zp-finish-side is-matte">
-     <img src={PHOTO} alt="" draggable={false}/>
+     <div className="zp-finish-photo"><img src={PHOTO} alt="" draggable={false}/></div>
      <span className="zp-finish-grain"/>
-     <span className="zp-finish-veil"/>
     </div>
     <span className="zp-finish-line"><i><ChevronsLeftRight size={14} strokeWidth={2.4}/></i></span>
-    <button type="button" className={'zp-finish-tag is-gloss' + (value === gloss ? ' is-on' : '')} onPointerDown={event => event.stopPropagation()} onClick={() => onPick(gloss)}>Brilho</button>
-    <button type="button" className={'zp-finish-tag is-matte' + (value === matte ? ' is-on' : '')} onPointerDown={event => event.stopPropagation()} onClick={() => onPick(matte)}>Fosco</button>
+    <button type="button" className={'zp-finish-tag is-gloss' + (value === gloss ? ' is-on' : '') + (glossOff ? ' is-off' : '')} tabIndex={glossOff ? -1 : undefined} aria-hidden={glossOff || undefined} onPointerDown={event => event.stopPropagation()} onClick={() => onPick(gloss)}>Brilho</button>
+    <button type="button" className={'zp-finish-tag is-matte' + (value === matte ? ' is-on' : '') + (matteOff ? ' is-off' : '')} tabIndex={matteOff ? -1 : undefined} aria-hidden={matteOff || undefined} onPointerDown={event => event.stopPropagation()} onClick={() => onPick(matte)}>Fosco</button>
    </div>
    <input className="zp-finish-range" type="range" min={0} max={100} value={split} aria-label="Comparar brilho e fosco" aria-valuetext={`${split}% brilho, ${100 - split}% fosco`} onChange={event => setSplit(Number(event.target.value))}/>
   </div>
-  <p className="zp-finish-hint">Arraste para comparar. A luz acompanha o dedo ou o mouse.</p>
+  <p className="zp-finish-hint">Arraste para comparar.</p>
  </div>;
 }
