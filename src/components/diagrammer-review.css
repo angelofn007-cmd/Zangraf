@@ -74,3 +74,13 @@
 .dm-studio[data-night=true] .dr-blocked{background:#42231f;color:#ffc9c0}
 @media(max-width:520px){.dr-head{gap:15px;padding:22px 58px 16px 18px}.dr-list{padding-inline:14px}.dr-item{grid-template-columns:56px minmax(0,1fr) auto;gap:12px;padding:13px 6px 13px 12px}.dr-art{zoom:.74}.dr-foot{padding:14px 18px 20px}.dr-blocked{margin-inline:18px}.dm-studio .dr-head h2{font-size:21px}.dr-x:not(.dr-close){width:40px;height:40px}.dm-studio .dr-pages button{min-height:36px}}
 @media(prefers-reduced-motion:reduce){.dr,.dr *,.dr::backdrop{animation:none!important;transition:none!important}}
+
+/* Tema HP (09/12/2026): o botão de finalizar ganha o degradê da HP com letra branca.
+   A gota amarela das cinco tintas fica amarela (o token antigo do amarelo agora é azul). */
+.dr-ink i:nth-child(3){background:#f5e21a}
+.dm-studio .dr-finish{background:linear-gradient(90deg,#0d6fd0 0%,#1a8ae8 12%,#7a4fd6 32%,#e81aa5 52%,#ff7a3d 74%,#f5c21a 89%,#f5e21a 100%) 0 0/125% 100%;color:#fff;text-shadow:0 1px 2px rgba(30,10,60,.32);box-shadow:0 8px 20px -8px rgba(122,79,214,.5),-8px 10px 22px -14px rgba(26,138,232,.75),8px 10px 22px -14px rgba(232,26,165,.65);animation:dr-hp-drift 6s ease-in-out infinite alternate}
+.dm-studio .dr-finish svg{color:#fff}
+.dr-finish:hover:not(:disabled){box-shadow:0 12px 26px -8px rgba(122,79,214,.55),-12px 14px 28px -14px rgba(26,138,232,.85),12px 14px 28px -14px rgba(232,26,165,.75)}
+@keyframes dr-hp-drift{to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){.dm-studio .dr-finish{animation:none}}
+.dr-spread b{background:#ececf0}

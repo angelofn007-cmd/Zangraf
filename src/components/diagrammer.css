@@ -2933,3 +2933,163 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .zg-snap-guide.h{left:0;right:0;height:2px;margin-top:-1px}
 @keyframes zg-snap-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.zg-snap-guide{animation:none}}
+
+/* ===================== Tema HP do estúdio (09/12/2026) =====================
+   O mesmo tema do resto do site: preto e branco como base, azul HP nas seleções, rosa nos destaques e o degradê
+   da HP (azul → roxo → rosa → laranja → amarelo, com letra branca) no lugar do amarelo chapado dos botões principais.
+   A faixa de cinco cores continua nos detalhes. Ficam como estavam: os avisos (âmbar e vermelho), as marcas de gráfica
+   (dorso, dobra, margem), as ilustrações das animações e a arte do álbum. Só aparência: nenhuma função mudou.
+   Fica no fim do arquivo para valer sobre as camadas antigas (mesmos seletores, depois delas). */
+.dm-studio{
+ --hp-blue:#1a8ae8;--hp-pink:#e81aa5;--hp-yellow:#f5e21a;
+ --dm-hp-grad:linear-gradient(90deg,#0d6fd0 0%,#1a8ae8 12%,#7a4fd6 32%,#e81aa5 52%,#ff7a3d 74%,#f5c21a 89%,#f5e21a 100%);
+ --dm-hp-line:linear-gradient(90deg,#1a8ae8,#e81aa5 52%,#f5e21a);
+ --dm-hp-shadow:0 8px 20px -8px rgba(122,79,214,.5),-8px 10px 22px -14px rgba(26,138,232,.75),8px 10px 22px -14px rgba(232,26,165,.65);
+ --dm-hp-shadow-up:0 12px 26px -8px rgba(122,79,214,.55),-12px 14px 28px -14px rgba(26,138,232,.85),12px 14px 28px -14px rgba(232,26,165,.75);
+ --dm-hp-text:0 1px 2px rgba(30,10,60,.32);
+ --dm-pick:#eef6fe;--dm-pick-line:#9ccbf5;--dm-pink-soft:#fff3fa;--dm-pink-line:#f4a6d6;
+ /* O token antigo do amarelo vira o azul HP (bordas, anéis, marcadores); os botões ganham o degradê logo abaixo */
+ --dm-yellow:#1a8ae8;--dm-yellow-hover:#1577c9;--dm-yellow-ink:#fff;
+ --dm-ink:#0a0a0b;--dm-muted:#5e5e66;--dm-faint:#9a9aa2;
+ --dm-line:#e6e6ea;--dm-line-strong:#d4d4da;
+ --dm-soft:#f4f4f6;--dm-chrome:#fbfbfc;--dm-work:#e9e9ed;
+ --dm-accent:#0a0a0b;--dm-accent-soft:#f0f0f3;--dm-accent-line:#b8b8c0}
+@keyframes dm-hp-drift{to{background-position:100% 0}}
+
+/* Botões que eram amarelos chapados: degradê da HP com letra branca */
+.dm-button.primary,.dm-studio .dm-rebuild,.dm-studio .dm-photo-action.primary,.dm-studio .dm-upload-main,.dm-studio .dm-upload-more,
+.dm-studio .dm-replace-upload,.dm-fx-apply,.dm-studio .dm-pv-buy,.dm-studio .dm-book-mode.is-4d[aria-pressed=true]{
+ border-color:transparent;background:var(--dm-hp-grad) 0 0/125% 100%;color:#fff;text-shadow:var(--dm-hp-text);box-shadow:var(--dm-hp-shadow)}
+.dm-button.primary svg,.dm-studio .dm-rebuild svg,.dm-studio .dm-photo-action.primary svg,.dm-studio .dm-upload-main svg,.dm-studio .dm-upload-more svg,.dm-studio .dm-replace-upload svg{color:#fff;filter:drop-shadow(0 1px 1.5px rgba(30,10,60,.35))}
+.dm-button.primary:hover:not(:disabled),.dm-studio .dm-rebuild:hover:not(:disabled),.dm-studio .dm-photo-action.primary:hover:not(:disabled),.dm-fx-apply:hover,.dm-studio .dm-replace-upload:hover{
+ border-color:transparent;background:var(--dm-hp-grad) 100% 0/125% 100%;box-shadow:var(--dm-hp-shadow-up)}
+.dm-button.primary,.dm-studio .dm-rebuild,.dm-studio .dm-photo-action.primary,.dm-studio .dm-replace-upload,.dm-fx-apply{transition:background-position .6s cubic-bezier(.22,1,.36,1),transform .25s cubic-bezier(.34,1.4,.64,1),box-shadow .3s}
+/* Adicionar fotos e ⋯: o degradê corre devagar, sozinho */
+.dm-studio .dm-upload-main,.dm-studio .dm-upload-more{animation:dm-hp-drift 7s ease-in-out infinite alternate}
+.dm-studio .dm-upload-main:hover:not(:disabled),.dm-studio .dm-upload-more:hover:not(:disabled){background:var(--dm-hp-grad) 0 0/125% 100%;box-shadow:var(--dm-hp-shadow-up);animation-duration:2.4s}
+.dm-studio .dm-upload-main:active:not(:disabled),.dm-studio .dm-upload-more:active:not(:disabled){background:var(--dm-hp-grad) 50% 0/125% 100%;box-shadow:var(--dm-hp-shadow)}
+/* ⋯ virado em "selecionar todas" (ligado): azul HP mais fundo, afundado */
+.dm-studio .dm-select-all.is-on{background:#0d5fa8;box-shadow:inset 0 1px 4px rgba(0,0,0,.35);animation:none}
+
+/* Finalizar álbum: degradê que corre, aura azul e rosa pulsando, brilho passando e seta que anda */
+.dm-topbar .dm-button.primary{background:var(--dm-hp-grad) 0 0/125% 100%;animation:dm-final-halo 2.6s ease-in-out 1s infinite,dm-hp-drift 6s ease-in-out infinite alternate}
+@keyframes dm-final-glow{0%,100%{box-shadow:var(--dm-hp-shadow),0 0 0 0 rgba(232,26,165,0)}50%{box-shadow:var(--dm-hp-shadow),0 0 0 6px rgba(232,26,165,.18)}}
+@keyframes dm-final-halo{0%,100%{box-shadow:var(--dm-hp-shadow),0 0 16px rgba(232,26,165,.25),0 0 0 0 rgba(26,138,232,0)}50%{box-shadow:var(--dm-hp-shadow-up),0 0 30px rgba(232,26,165,.45),0 0 0 5px rgba(26,138,232,.18)}}
+.dm-topbar .dm-button.primary:hover:not(:disabled){box-shadow:var(--dm-hp-shadow-up),0 0 30px rgba(232,26,165,.4)}
+/* Pré-view e os outros botões do topo: brilho azul suave em volta */
+.dm-topbar .dm-button:not(.primary):not(.dm-save-button){box-shadow:0 0 0 0 rgba(26,138,232,0),0 0 14px rgba(26,138,232,.16)}
+@keyframes dm-preview-halo{0%,100%{box-shadow:0 0 0 0 rgba(26,138,232,0),0 0 12px rgba(26,138,232,.14)}50%{box-shadow:0 0 0 3px rgba(26,138,232,.14),0 0 20px rgba(232,26,165,.18)}}
+.dm-topbar .dm-button:not(.primary):not(.dm-save-button):hover:not(:disabled){border-color:var(--dm-pick-line);box-shadow:0 0 0 3px rgba(26,138,232,.16),0 8px 22px rgba(232,26,165,.16)}
+.dm-topbar .dm-button:not(.primary):hover:not(:disabled){background:#ececf0}
+
+/* Ferramenta aberta: fio com o degradê e luz azul e rosa atrás do ícone */
+.dm-rail>button[data-tab]{--tab:#e81aa5;--tab-ink:#0d6fd0}
+.dm-rail>button.active:before{background:linear-gradient(180deg,#1a8ae8,#e81aa5 55%,#f5e21a)}
+.dm-rail>button:after{background:radial-gradient(closest-side,rgba(232,26,165,.22),rgba(26,138,232,.12) 60%,transparent)}
+
+/* Fotos */
+.dm-studio .dm-dropzone:hover:not(:disabled){border-color:var(--hp-blue);background:var(--dm-pick)}
+.dm-studio .dm-dropzone svg{color:var(--hp-blue)}
+.dm-studio .dm-photo-tabs>button[role=tab]:after{background:var(--dm-hp-line)}
+.dm-photo-tabs>button>span{background:var(--hp-blue);color:#fff}
+.dm-studio .dm-tab-ink{background:var(--dm-hp-line)}
+.dm-studio .dm-photo-check{color:#fff}
+.dm-studio .dm-photo.is-checked .dm-photo-check{border-color:#fff;background:var(--hp-blue)}
+.dm-studio .dm-photos-masonry>.dm-photo>button[aria-pressed=true],.dm-photo button[aria-pressed=true]{outline-color:var(--hp-blue)}
+.dm-multi-actions{border-color:#cfe3f8;background:#f5f9fe}
+.dm-studio .dm-fill-empty:hover:not(:disabled){background:var(--dm-pick)}
+.dm-replace-banner{border-color:var(--dm-pick-line);background:var(--dm-pick)}
+.dm-replace-banner>svg,.dm-replace-picker>header>svg{color:var(--hp-blue)}
+.dm-studio:has(.dm-replace-banner) .zg-frame.is-selected{outline-color:var(--hp-blue)}
+@keyframes dm-replace-pulse{50%{outline-color:var(--hp-pink)}}
+.dm-studio .dm-replace-grid>button:hover:not(:disabled){box-shadow:0 0 0 3px var(--hp-blue),0 8px 18px rgba(10,10,11,.18)}
+.dm-studio .zg-swap-handle:hover{background:var(--hp-blue);color:#fff}
+.dm-studio .zg-frame.is-swap-target{outline-color:var(--hp-blue)}
+.dm-studio .zg-frame>div,.dm-studio .zg-frame-hit,.dm-studio .zg-frame-hit>div{background:#efeff3}
+.dm-layout-grid i{background:#dcdce2}
+/* Carregando fotos: cartão claro com toque azul e rosa */
+.dm-import{background:linear-gradient(135deg,#f1f7fe,#fdf1f8);box-shadow:inset 0 0 0 1px #dbe7f5,0 6px 18px rgba(26,138,232,.12)}
+.dm-import-line>span{color:var(--hp-blue)}
+@keyframes dm-count-tick{from{transform:translateY(-6px) scale(1.25);color:var(--hp-pink)}}
+.dm-import-track{box-shadow:inset 0 1px 3px rgba(10,10,11,.12),0 0 0 1px #dbe7f5}
+.dm-import-glow{box-shadow:0 0 0 3px #ffffff80,0 0 12px 4px rgba(232,26,165,.45)}
+.dm-import-runner i{box-shadow:0 0 0 3px #ffffffa0,0 0 14px 5px rgba(232,26,165,.45)}
+@keyframes dm-runner-pulse{50%{box-shadow:0 0 0 5px #ffffff60,0 0 20px 8px rgba(26,138,232,.45)}}
+.dm-import-flash{background:radial-gradient(circle,#fff 0 30%,rgba(238,246,254,.7) 45%,transparent 70%)}
+
+/* Montar automático: borda com o degradê, brilho azul e rosa pulsando e varinha rosa */
+.dm-studio .dm-build-button:not(:disabled){border:1.5px solid transparent;background:linear-gradient(var(--dm-surface),var(--dm-surface)) padding-box,var(--dm-hp-line) border-box;animation:dm-build-glow 3.2s ease-in-out infinite}
+.dm-studio .dm-build-button.is-ready:not(:disabled),.dm-studio .dm-build-button.is-ready{border:1.5px solid transparent;background:linear-gradient(135deg,#f3f8fe,#fff3fa) padding-box,var(--dm-hp-line) border-box}
+@keyframes dm-build-glow{0%,100%{box-shadow:0 0 8px rgba(26,138,232,.22)}50%{box-shadow:0 0 18px rgba(232,26,165,.35),0 0 2px rgba(26,138,232,.5)}}
+@keyframes dm-ready-glow{0%,100%{box-shadow:0 0 0 0 rgba(232,26,165,0)}50%{box-shadow:0 0 0 5px rgba(232,26,165,.28)}}
+.dm-studio .dm-build-button:not(:disabled)>svg{color:var(--hp-pink)}
+.dm-studio .dm-build-button:not(:disabled):hover>svg{filter:drop-shadow(0 0 4px rgba(232,26,165,.7)) drop-shadow(0 0 8px rgba(26,138,232,.45));color:var(--hp-pink)}
+.dm-studio .dm-build-button:not(:disabled):hover{box-shadow:0 0 22px rgba(232,26,165,.4),0 0 3px rgba(26,138,232,.6)}
+.dm-studio .dm-build-button.is-pop>svg{filter:drop-shadow(0 0 6px rgba(232,26,165,.8)) drop-shadow(0 0 14px rgba(26,138,232,.6))}
+@keyframes dm-build-pop{0%{box-shadow:0 0 0 0 rgba(232,26,165,.7)}40%{box-shadow:0 0 0 10px rgba(232,26,165,.25),0 0 30px rgba(26,138,232,.6)}100%{box-shadow:0 0 0 18px rgba(232,26,165,0),0 0 12px rgba(26,138,232,.2)}}
+
+/* Layouts */
+.dm-layout-grid>button.is-recommended,.dm-studio .dm-layout-grid>.dm-layout-card.is-best{border-color:var(--dm-pink-line);background:var(--dm-pink-soft);box-shadow:0 0 0 2px rgba(232,26,165,.16)}
+@keyframes dm-best-breathe{0%,100%{box-shadow:0 0 0 2px rgba(232,26,165,.16)}50%{box-shadow:0 0 0 5px rgba(232,26,165,.12),0 10px 24px rgba(26,138,232,.14)}}
+.dm-layout-best,.dm-layout-flag.best{background:var(--dm-hp-grad);color:#fff;text-shadow:var(--dm-hp-text)}
+.dm-layout-flag.best svg{color:#fff}
+.dm-studio .dm-layout-grid .dm-layout-flag.best{box-shadow:0 4px 12px rgba(232,26,165,.3)}
+.dm-film-count>button[aria-pressed=true]{background:var(--dm-hp-grad);color:#fff;text-shadow:var(--dm-hp-text);box-shadow:0 0 12px rgba(232,26,165,.55)}
+@keyframes dm-frame-develop{0%{opacity:.35;filter:blur(1px)}100%{opacity:1;filter:none}}
+.dm-studio .dm-layout-print .dm-layout-thumb{box-shadow:0 2px 8px rgba(10,10,11,.12),inset 0 0 0 1px #e6e6ea}
+.dm-studio .dm-layout-print .dm-layout-card[aria-pressed=true]{border-color:var(--dm-ink);box-shadow:0 0 0 2px var(--hp-blue)}
+.dm-studio .dm-layout-print .dm-layout-card.is-best .dm-layout-thumb{box-shadow:0 0 0 2px var(--hp-pink),0 4px 14px rgba(232,26,165,.3)}
+.dm-print-word,.dm-print-word.is-letters b{color:#e6e6ea}
+@keyframes dm-letter-ink{0%{color:#e6e6ea;transform:translateY(0)}50%{color:var(--ink);transform:translateY(-2px) scale(1.06)}100%{color:var(--ink);transform:none}}
+.dm-photo-word b{box-shadow:0 3px 8px rgba(10,10,11,.14),inset 0 0 0 1px #e6e6ea}
+.dm-ink-tabs{background:linear-gradient(180deg,#f2f2f5,#fbfbfc)}
+
+/* Capa, fundo, ícones e texto */
+.dm-studio .dm-cover-region-tools .dm-cover-single.is-active{border-color:var(--hp-blue);background:var(--dm-pick);box-shadow:0 0 0 3px rgba(26,138,232,.18)}
+.dm-cover-single.is-active .dm-switch>i{background:var(--hp-blue)}
+.dm-cover-region-tools{border-bottom-color:var(--dm-line)}
+.dm-cover-region-tools button:hover{background:var(--dm-pick)}
+.dm-studio .dm-bg-scope>button[aria-checked=true]{border-color:var(--hp-blue);background:var(--dm-pick);box-shadow:0 0 0 4px rgba(26,138,232,.16),0 3px 0 var(--hp-blue)}
+.dm-bg-scope>button[aria-checked=true]:after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat,var(--dm-hp-grad);box-shadow:0 2px 6px rgba(232,26,165,.35)}
+.dm-bg-scope>button[aria-checked=true]>em{background:var(--hp-blue);color:#fff}
+.dm-bg-import{background:repeating-linear-gradient(135deg,#fbfcfe 0 10px,#f1f6fd 10px 20px)}
+.dm-bg-import:hover:not(:disabled){border-color:var(--hp-blue)}
+.dm-bg-import>svg{background:var(--hp-blue);color:#fff}
+.dm-category-tabs button[aria-pressed=true]{background:var(--dm-pick);border-color:var(--dm-pick-line);color:#0d5fa8}
+.dm-icon-grid button:hover{border-color:var(--dm-pick-line);background:#f5f9fe}
+.dm-theme-grid>button:hover{border-color:var(--dm-pick-line)}
+.dm-texture-grid button[aria-pressed=true]{border-color:var(--hp-blue);box-shadow:0 0 0 1px var(--hp-blue)}
+.dm-decoration-layer>button.selected{outline-color:var(--hp-blue)}
+.dm-decoration-layer>button:hover{outline-color:var(--hp-blue)}
+.dm-toast{color:#f5f5f7}
+
+/* Montar automático (animação): mesa clara e o check no degradê */
+.dm-bs-scene{background:radial-gradient(rgba(10,10,11,.07) 1px,transparent 1.3px) 0 0/14px 14px,linear-gradient(160deg,#f7f8fb,#eceef3)}
+.dm-bs-feed{background:linear-gradient(#fff,#efeff3)}
+.dm-bs-face>i{filter:drop-shadow(0 0 4px rgba(26,138,232,.6))}
+.dm-bs-check{background:var(--dm-hp-grad);color:#fff;box-shadow:var(--dm-hp-shadow-up)}
+
+/* Pré-view */
+.dm-pv-eye{background:var(--dm-hp-grad);color:#fff;box-shadow:0 6px 16px rgba(232,26,165,.35)}
+.dm-mode-knob{background:var(--dm-hp-grad);box-shadow:0 4px 12px rgba(232,26,165,.35),inset 0 -2px 0 #0000001a}
+.dm-studio .dm-mode-toggle>button[aria-pressed=true]{color:#fff;text-shadow:var(--dm-hp-text)}
+.dm-studio .dm-pv-buy{animation:dm-hp-drift 6s ease-in-out infinite alternate}
+.dm-studio .dm-pv-buy:hover:not(:disabled),.dm-studio .dm-pv-buy[aria-busy=true]:disabled{box-shadow:var(--dm-hp-shadow-up)}
+.dm-pv-buy .dm-pv-btn-icon{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.dm-studio .dm-preview-close:hover,.dm-book-arrow:hover:not(:disabled){background:var(--hp-blue);color:#fff}
+.dm-studio .dm-book-stage{background:radial-gradient(ellipse 38% 50% at 36% 45%,rgba(26,138,232,.09),transparent 70%),radial-gradient(ellipse 38% 50% at 64% 45%,rgba(232,26,165,.08),transparent 70%)}
+.dm-book-thumbs>button[aria-current=true]>span{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--hp-blue),0 6px 14px rgba(10,10,11,.16)}
+.dm-studio .dm-preview-order{box-shadow:0 8px 22px rgba(232,26,165,.3)}
+.dm-4d-glow{background:radial-gradient(closest-side,rgba(255,255,255,.9) 0%,rgba(26,138,232,.22) 34%,rgba(232,26,165,.1) 60%,transparent)}
+
+@media(prefers-reduced-motion:reduce){.dm-studio .dm-upload-main,.dm-studio .dm-upload-more,.dm-topbar .dm-button.primary,.dm-studio .dm-pv-buy{animation:none}}
+/* Restos do bege antigo: miniaturas de layout, tira de filme, letras de foto e brilho do botão Montar */
+.dm-studio .dm-layout-print .dm-layout-thumb>i,.dm-studio .dm-layout-print .dm-layout-card:hover .dm-layout-thumb>i,.dm-studio .dm-layout-print .dm-layout-card[aria-pressed=true] .dm-layout-thumb>i{background:#e3e3e9}
+.dm-studio .dm-film-count{background:
+  repeating-linear-gradient(90deg,transparent 0 3px,#f4f4f6 3px 7px,transparent 7px 10px) 0 2px/10px 3px repeat-x,
+  repeating-linear-gradient(90deg,transparent 0 3px,#f4f4f6 3px 7px,transparent 7px 10px) 0 calc(100% - 2px)/10px 3px repeat-x,#1f1f23;box-shadow:0 4px 12px rgba(10,10,20,.22)}
+.dm-studio .dm-film-count>button:not([aria-pressed=true]){background:#36363c;color:#b9b9c3}
+.dm-studio .dm-photo-word b i{background-color:#f4f4f6}
+.dm-studio .dm-build-button:not(:disabled):before{background:conic-gradient(from 0deg,#9ccbf5 0deg,#9ccbf5 200deg,#1a8ae8 245deg,#e81aa5 290deg,#f5e21a 325deg,#9ccbf5 360deg)}
+.dm-studio .dm-bg-import{border-color:#c4c4cc}
+.dm-studio .dm-film-count>button:not([aria-pressed=true]):hover{background:#4a4a52;color:#fff}

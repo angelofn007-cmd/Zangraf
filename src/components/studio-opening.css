@@ -50,3 +50,7 @@
 
 html[data-theme=dark] .sop-page{background:#2c2c27;border-color:#3b3a34}
 @media(prefers-reduced-motion:reduce){.sop{display:none}}
+
+/* Tema HP (09/12/2026): abertura em fundo branco e o grifo da palavra no degradê azul, rosa e amarelo */
+.sop{background:#fff;color:#0a0a0b}
+.sop-copy strong em{background:linear-gradient(90deg,rgba(26,138,232,.38),rgba(232,26,165,.34) 55%,rgba(245,226,26,.6)) 0 100%/100% 42% no-repeat}
