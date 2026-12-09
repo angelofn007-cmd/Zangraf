@@ -521,3 +521,16 @@ html[data-theme=dark] .admin-workspace.ax .aw-stat:nth-child(4n+3){--si:var(--ax
 }
 /* Marcador da seção ativa (à esquerda): a faixa da HP na vertical */
 .admin-workspace.ax .aw-sidebar nav button.active:before{background:linear-gradient(180deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0)}
+
+/* Produto → Página inicial: posições no carrossel e nos destaques, e a foto do carrossel (miniaturas para escolher) */
+.aw-home-placement .aw-home-swap{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:rgba(26,138,232,.08);color:var(--aw-ink,#262b25);font-size:12.5px}
+.aw-home-photos{display:grid;gap:8px;margin-top:12px}
+.aw-home-photos>span{font-size:13px;font-weight:600}
+.aw-home-photos>div{display:flex;flex-wrap:wrap;gap:8px}
+.aw-home-photos label{position:relative;display:block;width:72px;height:72px;border-radius:12px;overflow:hidden;border:2px solid transparent;cursor:pointer;transition:border-color .2s,transform .2s}
+.aw-home-photos label:hover{transform:translateY(-2px)}
+.aw-home-photos label.is-active{border-color:#1a8ae8;box-shadow:0 0 0 3px rgba(26,138,232,.25)}
+.aw-home-photos label:has(input:focus-visible){outline:2px solid #1a8ae8;outline-offset:2px}
+.aw-home-photos input{position:absolute;opacity:0;pointer-events:none}
+.aw-home-photos img{width:100%;height:100%;object-fit:cover}
+html[data-theme=dark] .aw-home-placement .aw-home-swap{background:rgba(26,138,232,.16);color:#f5f5f7}

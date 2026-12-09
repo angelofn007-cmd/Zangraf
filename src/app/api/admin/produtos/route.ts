@@ -22,6 +22,9 @@ export async function POST(request: Request) {
     try {
       await client.query('BEGIN');
       await client.query('INSERT INTO zangraf_products(id,data,active,demonstrative) VALUES($1,$2,$3,$4) AS novo ON DUPLICATE KEY UPDATE data=novo.data,active=novo.active,demonstrative=novo.demonstrative,updated_at=now(3)', [product.id, JSON.stringify(product), body.active, product.isDemo === true]);
+      // Cada posição da página inicial tem um só produto: quem estava nela sai, para dar lugar a este
+      if (product.homeFan) await client.query("UPDATE zangraf_products SET data=JSON_REMOVE(data,'$.homeFan','$.homeFanImage') WHERE id<>$1 AND JSON_EXTRACT(data,'$.homeFan')=$2", [product.id, product.homeFan]);
+      if (product.homeFeatured) await client.query("UPDATE zangraf_products SET data=JSON_REMOVE(data,'$.homeFeatured') WHERE id<>$1 AND JSON_EXTRACT(data,'$.homeFeatured')=$2", [product.id, product.homeFeatured]);
       await client.query("INSERT INTO zangraf_admin_audit(user_id,action,target_id) VALUES($1,'save-product',$2)", [session.user.id, product.id]);
       await client.query('COMMIT');
     } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }

@@ -58,6 +58,19 @@ export function parseProduct(value: unknown): Product {
     }))];
     if(!product.imageUrl&&product.imageUrls.length)product.imageUrl=product.imageUrls[0];
   }
+  // Página inicial: carrossel do topo (1, 2 ou 3), a foto dele (uma das fotos do produto) e a posição nos destaques (1 a 12)
+  if (p.homeFan != null) {
+    if (p.homeFan !== 1 && p.homeFan !== 2 && p.homeFan !== 3) throw new Error('Posição no carrossel inválida.');
+    product.homeFan = p.homeFan;
+    if (p.homeFanImage != null && p.homeFanImage !== '') {
+      if (typeof p.homeFanImage !== 'string' || ![product.imageUrl, ...(product.imageUrls ?? [])].includes(p.homeFanImage.trim())) throw new Error('A foto do carrossel precisa ser uma das fotos do produto.');
+      product.homeFanImage = p.homeFanImage.trim();
+    }
+  }
+  if (p.homeFeatured != null) {
+    if (typeof p.homeFeatured !== 'number' || !Number.isInteger(p.homeFeatured) || p.homeFeatured < 1 || p.homeFeatured > 12) throw new Error('Posição nos destaques inválida.');
+    product.homeFeatured = p.homeFeatured;
+  }
   if (p.printSizes !== undefined) {
     if (!Array.isArray(p.printSizes) || p.printSizes.length > 40) throw new Error('Formatos de impressão inválidos.');
     product.printSizes = p.printSizes.map(rawSize => {

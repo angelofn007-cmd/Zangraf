@@ -6,6 +6,8 @@ export type ProductKind = 'album' | 'accessory' | 'case' | 'kit';
 export type Product = { id: string; name: string; category: string; color: string; description: string; kind?: ProductKind; priceCents?: number; albumPricing?:AlbumPriceRule[]; imageUrl?: string; imageUrls?: string[]; isDemo?: boolean; /** Estojo ou acessório feito com fotos, nomes ou arte do cliente. */ personalizable?: boolean;
  /** Acessório ou estojo de uma foto só (bolacha, quadro…): abre no diagramador sem lâminas e sem capa, no tamanho de printSizes. */ singlePhoto?: boolean;
  /** Corte da foto única: redondo mostra a guia circular no diagramador (o arquivo continua quadrado). */ photoShape?: 'square' | 'round';
+ /** Página inicial: posição no carrossel (leque) do topo — 1 esquerda, 2 meio, 3 direita — e a foto mostrada nele. */ homeFan?: 1 | 2 | 3; homeFanImage?: string;
+ /** Página inicial: posição na lista de destaques ("Encontre o seu próximo álbum"), de 1 a 12. */ homeFeatured?: number;
  printSizes?: PrintSize[]; options: { sizes: string[]; sheets: string[]; covers: string[]; finishes: string[] } };
 export function usesAlbumLayout(product:Pick<Product,'kind'>){return !product.kind || product.kind==='album' || product.kind==='kit';}
 /** Feito com fotos ou escolhas próprias do cliente? Álbuns e kits sempre; os outros conforme o admin marcar. */
