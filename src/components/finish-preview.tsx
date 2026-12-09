@@ -2,9 +2,10 @@
 import {useEffect, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
 import {ChevronsLeftRight} from 'lucide-react';
 
-// Mostra a mesma foto de uma lâmina impressa em papel com brilho (esquerda) e fosco (direita).
-// A luz segue o mouse ou o dedo: no brilho ela vira um reflexo forte, no fosco se espalha sem reflexo.
-const PHOTO = '/images/home-book/pagina-1a.webp';
+// A mesma paisagem impressa em papel com brilho (esquerda) e fosco (direita).
+// A luz segue o mouse ou o dedo: no brilho as lâmpadas viram manchas de reflexo, no fosco viram um véu leitoso.
+// Foto: Philippe Wuyts, Unsplash (licença Unsplash).
+const PHOTO = '/images/acabamento/paisagem.webp';
 
 export function FinishPreview({gloss, matte, value, onPick}: {gloss: string; matte: string; value: string; onPick: (option: string) => void}) {
  const page = useRef<HTMLDivElement>(null);
@@ -59,14 +60,15 @@ export function FinishPreview({gloss, matte, value, onPick}: {gloss: string; mat
     <div className="zp-finish-side is-gloss">
      <img src={PHOTO} alt="" draggable={false}/>
      <span className="zp-finish-glare"/>
-     <span className="zp-finish-spot"/>
+     <span className="zp-finish-peel"/>
+     <span className="zp-finish-lamps"><i/><i/><i/></span>
     </div>
     <div className="zp-finish-side is-matte">
      <img src={PHOTO} alt="" draggable={false}/>
      <span className="zp-finish-grain"/>
-     <span className="zp-finish-spot"/>
+     <span className="zp-finish-veil"/>
     </div>
-    <span className="zp-finish-line"><i><ChevronsLeftRight size={16} strokeWidth={2.4}/></i></span>
+    <span className="zp-finish-line"><i><ChevronsLeftRight size={14} strokeWidth={2.4}/></i></span>
     <button type="button" className={'zp-finish-tag is-gloss' + (value === gloss ? ' is-on' : '')} onPointerDown={event => event.stopPropagation()} onClick={() => onPick(gloss)}>Brilho</button>
     <button type="button" className={'zp-finish-tag is-matte' + (value === matte ? ' is-on' : '')} onPointerDown={event => event.stopPropagation()} onClick={() => onPick(matte)}>Fosco</button>
    </div>
