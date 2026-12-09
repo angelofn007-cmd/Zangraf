@@ -3037,17 +3037,13 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-import-flash{background:radial-gradient(circle,#fff 0 30%,rgba(238,246,254,.7) 45%,transparent 70%)}
 
 /* Montar automático: botão branco sem borda, só o brilho azul, rosa e amarelo rodando em volta da silhueta;
-   palavra preta com o traço das cinco cores no pé da letra; varinha rosa acenando e as faíscas piscando em azul, rosa e amarelo */
+   palavra preta; varinha rosa acenando e as faíscas piscando em azul, rosa e amarelo */
 @keyframes dm-soft-aura{
  0%,100%{box-shadow:0 -5px 18px -4px rgba(26,138,232,.7),7px 5px 18px -4px rgba(232,26,165,.6),-7px 5px 18px -4px rgba(245,226,26,.75)}
  33%{box-shadow:0 -5px 18px -4px rgba(245,226,26,.75),7px 5px 18px -4px rgba(26,138,232,.7),-7px 5px 18px -4px rgba(232,26,165,.6)}
  66%{box-shadow:0 -5px 18px -4px rgba(232,26,165,.6),7px 5px 18px -4px rgba(245,226,26,.75),-7px 5px 18px -4px rgba(26,138,232,.7)}}
 .dm-studio .dm-build-button:not(:disabled),.dm-studio .dm-build-button.is-ready:not(:disabled){border:0;background:#fff;color:var(--dm-black);animation:dm-soft-aura 4s linear infinite}
 .dm-studio .dm-build-button:not(:disabled):hover,.dm-studio .dm-build-button.is-ready:not(:disabled){background:#fff;animation-play-state:running}
-.dm-studio .dm-build-button .dm-ink-label{background-size:100% 3px}
-@keyframes dm-label-draw-3{from{background-size:0 3px}}
-.dm-studio .dm-build-button .dm-ink-label{animation-name:dm-label-draw-3}
-.dm-studio .dm-build-button:hover:not(:disabled)>.dm-ink-label{background-size:100% 4px}
 .dm-studio .dm-build-button:not(:disabled)>svg{color:var(--hp-pink);overflow:visible;transform-origin:20% 80%;animation:dm-wand-wave 2.4s ease-in-out infinite}
 @keyframes dm-wand-wave{0%,55%,100%{transform:none}65%{transform:rotate(-16deg) scale(1.12)}78%{transform:rotate(9deg) scale(1.04)}88%{transform:rotate(-3deg)}}
 .dm-studio .dm-build-button>svg>path:nth-child(n+3){transform-box:fill-box;transform-origin:center;animation:dm-wand-spark 2.4s ease-in-out infinite}
