@@ -12,6 +12,7 @@ import {addToCart} from '@/lib/cart';
 import {productPrice,minimumProductPrice} from '@/lib/pricing';
 import {ProductGallery} from './product-gallery';
 import {CameraArt} from './camera-art';
+import {FinishPreview} from './finish-preview';
 import {productSheetOptions, ALBUM_STOCK_OPTIONS} from '@/lib/album-options';
 import type {PrintModel} from '@/lib/diagrammer-models';
 
@@ -100,6 +101,9 @@ export function Configurator({product, models = [], contact}: {product: Product;
  const sheetCount = Number.parseInt(values.sheets, 10) || 0;
  const bookStyle = {'--pages': Math.max(5, Math.round(sheetCount * (SHEET_MM[values.stock ?? ''] ?? .6) * .9)) + 'px', '--leaf': values.stock === '800 g' ? '4px' : '3px'} as CSSProperties;
 
+ const glossOption = product.options.finishes.find(option => /brilh/i.test(option));
+ const matteOption = product.options.finishes.find(option => /fosc/i.test(option));
+
  function renderField(field: Field) {
   if (isAlbum && field.key === 'sheets') return <div className="zp-field" key={field.key} data-field={field.key}>
    <div className="zp-field-head"><label htmlFor="zp-sheets">{field.label}</label></div>
@@ -126,10 +130,11 @@ export function Configurator({product, models = [], contact}: {product: Product;
      {size && <span className="zp-format" style={{aspectRatio: size.widthMm / size.heightMm}} aria-hidden="true"/>}
      {field.key === 'stock' && SHEET_MM[option] && <span className="zp-leaf" style={{'--mm': SHEET_MM[option]} as CSSProperties} aria-hidden="true"/>}
      {finish && <span className={'zp-swatch ' + finish} aria-hidden="true"/>}
-     <span className="zp-option-text">{option}{field.key === 'stock' && SHEET_MM[option] && <small>{String(SHEET_MM[option]).replace('.', ',')} mm por lâmina</small>}</span>
+     <span className="zp-option-text">{option}{field.key === 'stock' && SHEET_MM[option] && <small>{String(SHEET_MM[option]).replace('.', ',')} mm por lâmina</small>}{finish && <small>{finish === 'gloss' ? 'Cores vivas, reflete a luz' : 'Sem reflexo, toque suave'}</small>}</span>
      <Check className="zp-check" size={16} strokeWidth={2.4} aria-hidden="true"/>
     </label>;
    })}</div>
+   {glossOption && matteOption && field.key === 'finish' && <FinishPreview gloss={glossOption} matte={matteOption} value={values.finish} onPick={option => choose('finish', option)}/>}
   </fieldset>;
  }
 
