@@ -215,16 +215,39 @@ html[data-theme=dark] .ss-v2 .ss-tags em{background:#17171b;color:#a3a3ab}
 .ss-v2 .ss-tags em:nth-child(2){box-shadow:inset 2px 0 0 var(--hp-pink)}
 .ss-v2 .ss-tags em:nth-child(3){box-shadow:inset 2px 0 0 var(--hp-yellow)}
 
-/* Cartão principal: o amarelo da HP, com a faixa das cinco cores no pé e o reflexo que passa */
-.ss-v2 .ss-card.is-primary{border-color:#e9d50f;background:linear-gradient(140deg,#fbeb3c,#f5e21a 55%,#f1d90c);color:#0a0a0b;box-shadow:0 22px 50px -26px rgba(160,140,0,.55)}
-.ss-v2 .ss-card.is-primary:hover{border-color:#e0cb00;box-shadow:-14px 28px 54px -24px rgba(26,138,232,.4),14px 28px 54px -24px rgba(232,26,165,.35)}
-.ss-v2 .ss-card.is-primary .ss-card-icon{background:#0a0a0b;border-color:#0a0a0b;color:#f5e21a}
-.ss-v2 a.ss-card.is-primary:hover .ss-card-icon{transform:rotate(90deg) scale(1.08)}
-.ss-v2 .ss-card.is-primary .ss-card-body>span{color:#3b3a2a}
+/* Cartão principal: o degradê da HP (azul → rosa → laranja → amarelo), vivo e em movimento lento.
+   Três camadas: o degradê de base que desliza devagar, manchas de luz que flutuam por cima (::before) e o reflexo que
+   passa de tempos em tempos (::after). O azul fica sempre no canto do texto e o amarelo no canto do álbum, para a letra
+   branca ter contraste o tempo todo. Os raios do logo viram fachos de luz brancos. */
+.ss-v2 .ss-card.is-primary{border-color:transparent;color:#fff;
+  background:linear-gradient(125deg,#0d6fd0 0%,#1a8ae8 16%,#7a4fd6 34%,#e81aa5 52%,#ff7a3d 70%,#f5c21a 84%,#f5e21a 100%) 0 0/150% 150%;
+  box-shadow:-18px 26px 60px -30px rgba(26,138,232,.75),18px 26px 60px -30px rgba(232,26,165,.6);
+  animation:ss-in-hp .7s cubic-bezier(.22,.8,.24,1) both,ss-hp-flow 10s ease-in-out infinite alternate;animation-delay:calc(var(--d,0) * 70ms),0s}
+@keyframes ss-in-hp{from{opacity:0;translate:0 18px}}
+@keyframes ss-hp-flow{to{background-position:100% 100%}}
+.ss-v2 .ss-card.is-primary:before{content:'';position:absolute;inset:-35%;z-index:-1;pointer-events:none;mix-blend-mode:soft-light;
+  background:radial-gradient(28% 32% at 22% 24%,rgba(255,255,255,.75),transparent 70%),
+    radial-gradient(30% 34% at 70% 30%,rgba(232,26,165,.9),transparent 70%),
+    radial-gradient(34% 36% at 80% 78%,rgba(245,226,26,.95),transparent 70%),
+    radial-gradient(30% 34% at 30% 80%,rgba(26,138,232,.9),transparent 70%);
+  animation:ss-hp-blobs 16s ease-in-out infinite alternate}
+@keyframes ss-hp-blobs{50%{transform:translate(4%,-3%) rotate(8deg) scale(1.05)}to{transform:translate(-3%,4%) rotate(-6deg)}}
+.ss-v2 .ss-card.is-primary:after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent)}
+.ss-v2 .ss-card.is-primary:hover{border-color:transparent;box-shadow:-22px 34px 70px -28px rgba(26,138,232,.85),22px 34px 70px -28px rgba(232,26,165,.75),0 0 0 1px rgba(255,255,255,.25) inset}
+.ss-v2 .ss-card.is-primary .ss-card-body>strong{text-shadow:0 2px 18px rgba(10,10,40,.25)}
+.ss-v2 .ss-card.is-primary .ss-card-body>span{color:rgba(255,255,255,.9)}
+/* Ícone: vidro fosco branco com o "+" branco; gira ao passar o mouse */
+.ss-v2 .ss-card.is-primary .ss-card-icon{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#fff;backdrop-filter:blur(6px);box-shadow:0 10px 24px -12px rgba(10,10,40,.4)}
+.ss-v2 a.ss-card.is-primary:hover .ss-card-icon{background:#fff;color:var(--hp-pink);transform:rotate(90deg) scale(1.08)}
 .ss-v2 .ss-card.is-primary .ss-card-body,.ss-v2 .ss-card.is-primary .ss-card-icon{z-index:2}
-.ss-v2 .ss-card.is-primary:before{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--hp-stripe);transform-origin:left;animation:ss-draw .9s cubic-bezier(.22,1,.36,1) .7s both}
-html[data-theme=dark] .ss-v2 .ss-card.is-primary{border-color:#f5e21a;box-shadow:0 22px 50px -26px rgba(245,226,26,.35)}
-html[data-theme=dark] .ss-v2 .ss-rays-burst i:nth-child(5){background:#0a0a0b}
+/* Raios: fachos de luz brancos que piscam em sequência */
+.ss-v2 .ss-card.is-primary .ss-rays-burst i{background:linear-gradient(#fff,rgba(255,255,255,.15));opacity:.85;animation:ss-hp-ray 3.6s ease-in-out infinite}
+.ss-v2 .ss-card.is-primary .ss-rays-burst i:nth-child(2){animation-delay:-.7s}
+.ss-v2 .ss-card.is-primary .ss-rays-burst i:nth-child(3){animation-delay:-1.4s}
+.ss-v2 .ss-card.is-primary .ss-rays-burst i:nth-child(4){animation-delay:-2.1s}
+.ss-v2 .ss-card.is-primary .ss-rays-burst i:nth-child(5){animation-delay:-2.8s;background:linear-gradient(#0a0a0b,rgba(10,10,11,.2))}
+@keyframes ss-hp-ray{50%{opacity:.35}}
+html[data-theme=dark] .ss-v2 .ss-card.is-primary{box-shadow:-18px 26px 60px -30px rgba(26,138,232,.6),18px 26px 60px -30px rgba(232,26,165,.5)}
 
 /* Álbum fechado: capa preta com a lombada nas cores da HP; flutua devagar */
 .ss-v2 .ss-closed-book{background:linear-gradient(90deg,#1a1a1d 0 9px,#0a0a0b 9px);color:#fff;box-shadow:inset 3px 0 4px rgba(255,255,255,.12),0 24px 40px rgba(10,10,20,.35)}
@@ -246,19 +269,20 @@ html[data-theme=dark] .ss-v2 .ss-open-book{background:#f5f5f7;box-shadow:0 2px 0
 /* Botões dos cartões: o anel de luz azul, rosa e amarelo do "Diagramador" (técnica em hp-site.css).
    Não podem ter z-index nem transform: o brilho fica atrás deles, dentro do cartão (que isola a camada). */
 .ss-v2 .ss-card{isolation:isolate}
-.ss-v2 .ss-card-cta{--zg-fill:#0a0a0b;--zg-on:#fff;z-index:auto;position:relative;padding:11px 18px;color:var(--zg-on);border:2px solid transparent;
+/* :root e .ss-card dobrado: ganham das regras antigas do modo noturno, que pintavam o botão de chapado */
+:root .ss-v2 .ss-card.ss-card .ss-card-cta{--zg-fill:#0a0a0b;--zg-on:#fff;z-index:auto;position:relative;padding:11px 18px;color:var(--zg-on);border:2px solid transparent;
   background:linear-gradient(var(--zg-fill),var(--zg-fill)) padding-box,conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8) border-box;
   transition:--zg-k .6s cubic-bezier(.22,1,.36,1),gap .3s ease;animation:zg-studio-spin 5s linear infinite,zg-studio-fast 1.6s linear infinite}
 .ss-v2 .ss-card-cta:before{content:'';position:absolute;inset:-4px;z-index:-1;border-radius:inherit;pointer-events:none;
   background:conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8);
   filter:blur(10px);opacity:calc(.45 + .4 * var(--zg-k));scale:calc(1 + .12 * var(--zg-k));animation:zg-studio-breathe 2.6s ease-in-out infinite alternate}
-html[data-theme=dark] .ss-v2 .ss-card:not(.is-primary) .ss-card-cta{--zg-fill:#fff;--zg-on:#0a0a0b}
+html[data-theme=dark] .ss-v2 .ss-card.ss-card:not(.is-primary) .ss-card-cta{--zg-fill:#fff;--zg-on:#0a0a0b}
 .ss-v2 a.ss-card:is(:hover,:focus-visible) .ss-card-cta{--zg-k:1}
 
 /* Celular: os álbuns desenhados ficavam apagados por baixo do texto e viravam manchas; saem */
 @media(max-width:860px){.ss-v2 :is(.ss-closed-book,.ss-open-book){display:none}}
 
 @media(prefers-reduced-motion:reduce){
-  .ss-v2 .ss-card-cta,.ss-v2 .ss-card-cta:before,.ss-v2 .ss-closed-book,.ss-v2 .ss-open-book,.ss-v2 .ss-open-book i{animation:none}
+  .ss-v2 .ss-card-cta,.ss-v2 .ss-card-cta:before,.ss-v2 .ss-card.is-primary,.ss-v2 .ss-card.is-primary:before,.ss-v2 .ss-rays-burst i,.ss-v2 .ss-closed-book,.ss-v2 .ss-open-book,.ss-v2 .ss-open-book i{animation:none}
   .ss-v2 h1 em{animation:none}
 }
