@@ -1,6 +1,6 @@
 'use client';
-import {useEffect, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
-import {ChevronsLeftRight} from 'lucide-react';
+import {useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
+import {ChevronDown, ChevronsLeftRight, CircleHelp} from 'lucide-react';
 
 // A mesma lâmina, apoiada na mesa, impressa em papel com brilho (esquerda) e fosco (direita).
 // No brilho a luz da sala vira reflexo (faixa da janela e manchas das lâmpadas); no fosco não há reflexo.
@@ -30,6 +30,11 @@ export function FinishPreview({gloss, matte, value, onPick}: {gloss: string; mat
  const drag = useRef(false);
  const [split, setSplit] = useState(50);
  const [dragging, setDragging] = useState(false);
+ const [open, setOpen] = useState(false);
+ const [reveal, setReveal] = useState<'' | 'jump' | 'sweep'>('');
+ const panelId = useId();
+ const revealTimers = useRef<number[]>([]);
+ useEffect(() => () => revealTimers.current.forEach(timer => window.clearTimeout(timer)), []);
 
  // Ao escolher uma textura, a lâmina mostra mais daquele lado.
  useEffect(() => {
@@ -43,16 +48,37 @@ export function FinishPreview({gloss, matte, value, onPick}: {gloss: string; mat
  }
  // A etiqueta some quando o lado dela fica estreito demais; escondida, não recebe clique nem foco.
  const glossOff = split < 28, matteOff = split > 72;
+ // Ao abrir, a divisória atravessa a lâmina uma vez e para onde estava: o cliente já vê a diferença sem mexer.
+ function toggle() {
+  revealTimers.current.forEach(timer => window.clearTimeout(timer));
+  revealTimers.current = [];
+  if (open) { setOpen(false); setReveal(''); return; }
+  setOpen(true);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const target = split;
+  // Primeiro salta para a ponta sem animar; depois desliza de volta enquanto o quadro abre.
+  setReveal('jump');
+  setSplit(target <= 50 ? 100 : 0);
+  revealTimers.current.push(window.setTimeout(() => { setReveal('sweep'); setSplit(target); }, 50));
+  revealTimers.current.push(window.setTimeout(() => setReveal(''), 1900));
+ }
  function stop() {
   drag.current = false;
   setDragging(false);
  }
 
- return <div className={'zp-finish' + (dragging ? ' is-drag' : '')} style={{'--split': split} as CSSProperties}>
+ return <div className={'zp-finish' + (open ? ' is-open' : '') + (dragging || reveal === 'jump' ? ' is-drag' : '') + (reveal === 'sweep' ? ' is-reveal' : '')} style={{'--split': split} as CSSProperties}>
+  <button type="button" className="zp-finish-toggle" aria-expanded={open} aria-controls={panelId} onClick={toggle}>
+   <CircleHelp size={17} strokeWidth={2.1} aria-hidden="true"/>
+   <span>Dúvida em qual textura escolher?</span>
+   <ChevronDown className="zp-finish-chevron" size={16} strokeWidth={2.2} aria-hidden="true"/>
+  </button>
+  <div className="zp-finish-panel" id={panelId} inert={!open}><div className="zp-finish-panel-inner">
   <div
    className="zp-finish-stage"
    onPointerDown={event => {
     if (event.button !== 0) return;
+    setReveal('');
     drag.current = true;
     setDragging(true);
     follow(event);
@@ -79,5 +105,6 @@ export function FinishPreview({gloss, matte, value, onPick}: {gloss: string; mat
    <input className="zp-finish-range" type="range" min={0} max={100} value={split} aria-label="Comparar brilho e fosco" aria-valuetext={`${split}% brilho, ${100 - split}% fosco`} onChange={event => setSplit(Number(event.target.value))}/>
   </div>
   <p className="zp-finish-hint">Arraste para comparar.</p>
+  </div></div>
  </div>;
 }
