@@ -143,16 +143,12 @@ html[data-theme=dark] .zp-book b{border-color:#0e0e0c;background:repeating-linea
 .zp-finish.is-drag{transition:none}
 .zp-finish.is-reveal{transition:--split 1.3s cubic-bezier(.65,0,.25,1) .3s}
 /* Botão que abre a comparação. */
-.zp-finish-toggle{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:9px 14px 9px 12px;border:1px solid var(--zp-edge);border-radius:999px;background:var(--zp-card);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .25s,transform .16s ease-out}
-.zp-finish-toggle>svg:first-child{flex:none;width:26px;height:26px;padding:4px;border-radius:50%;background:var(--zp-pick);color:var(--zp-pick-edge);transition:transform .45s var(--zp-ease)}
-.zp-finish-toggle:hover{border-color:var(--zp-pick-edge);box-shadow:0 6px 18px -10px rgba(60,50,10,.45)}
-.zp-finish-toggle:hover>svg:first-child{transform:rotate(-12deg) scale(1.06)}
-.zp-finish-toggle:active{transform:scale(.97)}
-.zp-finish-toggle:focus-visible{outline:3px solid #8e810f;outline-offset:3px}
-.zp-finish-chevron{flex:none;color:var(--muted);transition:transform .45s var(--zp-ease)}
-.zp-finish.is-open .zp-finish-toggle{background:var(--zp-pick);border-color:var(--zp-pick-edge)}
-.zp-finish.is-open .zp-finish-toggle>svg:first-child{background:var(--zp-card)}
-.zp-finish.is-open .zp-finish-chevron{transform:rotate(180deg)}
+.zp-finish-toggle{position:relative;isolation:isolate;padding:6px 12px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:color .2s,transform .16s ease-out}
+.zp-finish-toggle::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--zp-pick);box-shadow:0 4px 14px -6px color-mix(in srgb,var(--zp-pick-edge) 55%,transparent);opacity:0;transform:scale(.9);transition:opacity .22s ease,transform .3s var(--zp-ease)}
+@media(hover:hover){.zp-finish-toggle:hover{color:var(--zp-pick-edge)}.zp-finish-toggle:hover::before{opacity:1;transform:none}}
+.zp-finish-toggle:active{transform:scale(.96)}
+.zp-finish-toggle:focus-visible{outline:3px solid #8e810f;outline-offset:2px}
+.zp-finish.is-open .zp-finish-toggle{color:var(--zp-pick-edge)}
 /* O quadro abre deslizando; a lâmina "pousa" na mesa. */
 .zp-finish-panel{display:grid;grid-template-rows:0fr;width:100%;max-width:420px;transition:grid-template-rows .6s var(--zp-ease)}
 .zp-finish.is-open .zp-finish-panel{grid-template-rows:1fr}
@@ -200,4 +196,4 @@ html[data-theme=dark] .zp-finish-stage{background:radial-gradient(130% 100% at 2
 .zp-swatch.matte{position:relative;overflow:hidden}
 .zp-swatch.matte::after{content:'';position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
 @media(hover:none){.zp-finish-stage{cursor:default}}
-@media(prefers-reduced-motion:reduce){.zp-finish,.zp-finish-panel,.zp-finish-panel-inner,.zp-finish-page,.zp-finish-toggle,.zp-finish-toggle>svg,.zp-finish-chevron{transition:none!important}.zp-swatch.gloss{animation:none}}
+@media(prefers-reduced-motion:reduce){.zp-finish,.zp-finish-panel,.zp-finish-panel-inner,.zp-finish-page,.zp-finish-toggle,.zp-finish-toggle::before{transition:none!important}.zp-swatch.gloss{animation:none}}

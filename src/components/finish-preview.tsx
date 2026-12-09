@@ -1,6 +1,6 @@
 'use client';
 import {useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
-import {ChevronDown, ChevronsLeftRight, CircleHelp} from 'lucide-react';
+import {ChevronsLeftRight} from 'lucide-react';
 
 // A mesma lâmina, apoiada na mesa, impressa em papel com brilho (esquerda) e fosco (direita).
 // No brilho a luz da sala vira reflexo (faixa da janela e manchas das lâmpadas); no fosco não há reflexo.
@@ -69,9 +69,7 @@ export function FinishPreview({gloss, matte, value, onPick}: {gloss: string; mat
 
  return <div className={'zp-finish' + (open ? ' is-open' : '') + (dragging || reveal === 'jump' ? ' is-drag' : '') + (reveal === 'sweep' ? ' is-reveal' : '')} style={{'--split': split} as CSSProperties}>
   <button type="button" className="zp-finish-toggle" aria-expanded={open} aria-controls={panelId} onClick={toggle}>
-   <CircleHelp size={17} strokeWidth={2.1} aria-hidden="true"/>
    <span>Dúvida em qual textura escolher?</span>
-   <ChevronDown className="zp-finish-chevron" size={16} strokeWidth={2.2} aria-hidden="true"/>
   </button>
   <div className="zp-finish-panel" id={panelId} inert={!open}><div className="zp-finish-panel-inner">
   <div
