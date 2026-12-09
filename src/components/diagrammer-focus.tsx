@@ -157,7 +157,7 @@ export function PhotoFocus({photo,url,slot,width,height,findSubject,canFit,onApp
    <div className="dm-fx-actions">
     {tight&&<button type="button" className="dm-fx-auto dm-fx-whole" data-on={fit||undefined} aria-pressed={fit} onClick={()=>{setFit(f=>!f);setLock(n=>n+1);}}><Maximize2 size={18}/>Mostrar foto inteira</button>}
     <button type="button" className="dm-fx-auto" data-on={(auto&&!fit)||undefined} data-busy={searching||undefined} aria-pressed={auto&&!fit} key={'auto-'+missed} data-missed={missed||undefined} onClick={()=>void findAuto(true)}><ScanFace size={18}/>Automático</button>
-    <button type="button" className="dm-fx-apply" onClick={apply}><Check size={18}/>Aplicar</button>
+    <button type="button" className="dm-fx-apply" onClick={apply}><Check size={18}/><span className="dm-ink-label">Aplicar</span></button>
    </div>
   </footer>
  </dialog>;

@@ -51,6 +51,6 @@
 html[data-theme=dark] .sop-page{background:#2c2c27;border-color:#3b3a34}
 @media(prefers-reduced-motion:reduce){.sop{display:none}}
 
-/* Tema HP (09/12/2026): abertura em fundo branco e o grifo da palavra no degradê azul, roxo e rosa */
+/* Tema HP (09/12/2026): abertura em fundo branco e a palavra com o traço das cinco cores da HP no pé da letra */
 .sop{background:#fff;color:#0a0a0b}
-.sop-copy strong em{background:linear-gradient(90deg,rgba(26,138,232,.32),rgba(138,92,184,.3) 50%,rgba(232,26,165,.32)) 0 100%/100% 42% no-repeat}
+.sop-copy strong em{padding:0 .02em;background:linear-gradient(90deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0) no-repeat 0 82%/100% max(3px,.08em)}

@@ -120,8 +120,8 @@ export function ApprovalPanel({project, busy, onGoToPage, onEditPage, onLoaded}:
       })}</div>}
       {state === 'sending' && <p className="apv-note">Pode fechar este painel e continuar editando. Só não feche a página.</p>}
 
-      {state === 'none' && <button type="button" className="apv-btn primary" disabled={busy} onClick={() => void send()}><Send size={16}/>Criar link de aprovação</button>}
-      {state === 'stalled' && <button type="button" className="apv-btn primary" disabled={busy} onClick={() => { clearUploadError(project.id); void send(); }}><RefreshCw size={15}/>Continuar envio</button>}
+      {state === 'none' && <button type="button" className="apv-btn primary" disabled={busy} onClick={() => void send()}><Send size={16}/><span className="dm-ink-label">Criar link de aprovação</span></button>}
+      {state === 'stalled' && <button type="button" className="apv-btn primary" disabled={busy} onClick={() => { clearUploadError(project.id); void send(); }}><RefreshCw size={15}/><span className="dm-ink-label">Continuar envio</span></button>}
       {shownError && <p className="apv-error" role="alert">{shownError}</p>}
 
       {published && !running && <div className="apv-share">
@@ -136,7 +136,7 @@ export function ApprovalPanel({project, busy, onGoToPage, onEditPage, onLoaded}:
         </div>
         {emailOpen && <form className="apv-email" onSubmit={e => { e.preventDefault(); window.location.href = emailShareUrl(link, approval!.albumName, email); }}>
           <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="E-mail do cliente" aria-label="E-mail do cliente" autoComplete="off" autoFocus/>
-          <button type="submit" className="apv-btn primary small"><Send size={14}/>Enviar</button>
+          <button type="submit" className="apv-btn primary small"><Send size={14}/><span className="dm-ink-label">Enviar</span></button>
         </form>}
         {approval!.notifyTo && <p className="apv-notify"><Bell size={13}/>Avisos para {approval!.notifyTo}</p>}
       </div>}
