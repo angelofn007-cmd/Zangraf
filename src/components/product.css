@@ -143,15 +143,20 @@ html[data-theme=dark] .zp-book b{border-color:#0e0e0c;background:repeating-linea
 .zp-finish.is-drag{transition:none}
 .zp-finish.is-reveal{transition:--split 1.3s cubic-bezier(.65,0,.25,1) .3s}
 /* Botão que abre a comparação. */
-.zp-finish-toggle{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:color .25s,text-shadow .3s ease,transform .16s ease-out}
+.zp-finish-toggle{position:relative;display:inline-grid;justify-items:center;gap:2px;padding:5px 12px 2px 6px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:color .25s,text-shadow .3s ease,transform .16s ease-out}
 /* Ao passar o mouse, a frase fica azul com um brilho azul-escuro atrás das letras. */
 .zp-finish{--zp-glow:rgba(14,72,160,.62)}
 html[data-theme=dark] .zp-finish{--zp-glow:rgba(40,120,230,.75)}
-@media(hover:hover){.zp-finish-toggle:hover{color:var(--zp-pick-edge);text-shadow:0 0 6px var(--zp-glow),0 0 14px var(--zp-glow),0 0 28px var(--zp-glow)}.zp-finish-toggle:hover>svg{transform:rotate(-12deg);box-shadow:0 0 10px var(--zp-glow),0 0 22px var(--zp-glow)}}
-.zp-finish-toggle>svg{flex:none;width:26px;height:26px;padding:4px;border-radius:50%;background:var(--zp-pick);color:var(--zp-pick-edge);transition:box-shadow .3s ease,transform .45s var(--zp-ease)}
+@media(hover:hover){.zp-finish-toggle:hover{color:var(--zp-pick-edge);text-shadow:0 0 6px var(--zp-glow),0 0 14px var(--zp-glow),0 0 28px var(--zp-glow)}.zp-finish-toggle:hover .zp-finish-toggle-row>svg{transform:rotate(-12deg);box-shadow:0 0 10px var(--zp-glow),0 0 22px var(--zp-glow)}.zp-finish-toggle:hover .zp-finish-arrow{filter:drop-shadow(0 0 5px var(--zp-glow)) drop-shadow(0 0 10px var(--zp-glow))}}
+.zp-finish-toggle-row{display:inline-flex;align-items:center;gap:8px}
+.zp-finish-toggle-row>svg{flex:none;width:26px;height:26px;padding:4px;border-radius:50%;background:var(--zp-pick);color:var(--zp-pick-edge);transition:box-shadow .3s ease,transform .45s var(--zp-ease)}
 .zp-finish-toggle:active{transform:scale(.96)}
 .zp-finish-toggle:focus-visible{outline:3px solid #8e810f;outline-offset:2px}
 .zp-finish.is-open .zp-finish-toggle{color:var(--zp-pick-edge)}
+/* Setinha para baixo: mostra que a comparação abre aqui mesmo; balança de leve e vira para cima quando aberta. */
+.zp-finish-arrow{display:block;color:var(--zp-pick-edge);animation:zp-finish-nudge 1.8s ease-in-out infinite;transition:transform .45s var(--zp-ease),filter .3s ease}
+@keyframes zp-finish-nudge{0%,100%{translate:0 0}50%{translate:0 4px}}
+.zp-finish.is-open .zp-finish-arrow{animation:none;transform:rotate(180deg)}
 /* O quadro abre deslizando; a lâmina "pousa" na mesa. */
 .zp-finish-panel{display:grid;grid-template-rows:0fr;width:100%;transition:grid-template-rows .6s var(--zp-ease)}
 .zp-finish.is-open .zp-finish-panel{grid-template-rows:1fr}
@@ -199,4 +204,4 @@ html[data-theme=dark] .zp-finish-stage{background:radial-gradient(130% 100% at 2
 .zp-swatch.matte{position:relative;overflow:hidden}
 .zp-swatch.matte::after{content:'';position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
 @media(hover:none){.zp-finish-stage{cursor:default}}
-@media(prefers-reduced-motion:reduce){.zp-finish,.zp-finish-panel,.zp-finish-panel-inner,.zp-finish-page,.zp-finish-toggle,.zp-finish-toggle>svg{transition:none!important}.zp-swatch.gloss{animation:none}}
+@media(prefers-reduced-motion:reduce){.zp-finish,.zp-finish-panel,.zp-finish-panel-inner,.zp-finish-page,.zp-finish-toggle,.zp-finish-toggle-row>svg,.zp-finish-arrow{transition:none!important;animation:none!important}.zp-swatch.gloss{animation:none}}
