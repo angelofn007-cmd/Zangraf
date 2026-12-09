@@ -39,8 +39,8 @@ const dimText = (d: Dim) => d ? `${d.largura} × ${d.altura} mm` : 'sem dimensã
 export function ProducaoStatusCard({status, loading, onRefresh}: {status: ProducaoStatus | null; loading: boolean; onRefresh: () => void}) {
   return <section className="aw-panel ax-card ax-status" aria-labelledby="ax-status-title">
     <div className="aw-panel-heading">
-      <div><h2 id="ax-status-title"><Plug size={18} aria-hidden="true"/> Conexão com a produção</h2><p>API de diagramação e SAX: cadastro de clientes, OS, diagramação e prévias. Impressão em HP Indigo.</p></div>
-      <button type="button" className="aw-button aw-secondary ax-small" onClick={onRefresh} disabled={loading}><RefreshCw size={14} aria-hidden="true"/>Testar de novo</button>
+      <div><h2 id="ax-status-title"><Plug size={18} aria-hidden="true"/> Conexão com a produção</h2></div>
+      <button type="button" className="ax-act" onClick={onRefresh} disabled={loading}><RefreshCw size={14} aria-hidden="true"/>Testar de novo</button>
     </div>
     {loading && !status ? <PrinterLoader label="Testando a conexão…" compact/> : status && <div className="ax-status-grid">
       {loading && <PaperFeed label="Testando a conexão"/>}
@@ -49,7 +49,7 @@ export function ProducaoStatusCard({status, loading, onRefresh}: {status: Produc
         <strong>{!status.configured ? 'Produção não conectada' : status.authenticated ? 'Conectada' : status.reachable ? 'Servidor respondeu, mas a credencial falhou' : 'Sem resposta do servidor'}</strong>
         <small>{!status.configured ? 'Defina PRODUCAO_API_URL e PRODUCAO_API_TOKEN (ou PRODUCAO_API_EMAIL + PRODUCAO_API_SENHA) no ambiente.' : status.error ?? `${status.host} · ${status.latencyMs} ms`}</small>
       </div>
-      <dl className="ax-facts">
+      <details className="ax-tech"><summary>Detalhes da conexão</summary><dl className="ax-facts">
         {status.configured && <><div><dt>Servidor</dt><dd>{status.host} {status.secure ? <Pill tone="ok">HTTPS</Pill> : <Pill tone="warn" title="O token trafega sem criptografia. Peça à produção um endereço https.">HTTP sem criptografia</Pill>}</dd></div>
           <div><dt>Acesso</dt><dd>{status.modeLabel}{status.tokenLooksValid === false && <> <Pill tone="warn">o token deveria começar com zgf_</Pill></>}</dd></div></>}
         {status.perfil && <div><dt>Usuário</dt><dd>{status.perfil.nome} · {status.perfil.integracao_api ? 'Integração API ✓' : 'sem Integração API'} · {status.perfil.diagramacao ? 'Diagramação ✓' : 'sem Diagramação'}</dd></div>}
@@ -59,7 +59,7 @@ export function ProducaoStatusCard({status, loading, onRefresh}: {status: Produc
           : <><Pill tone="ok">ao confirmar o pagamento</Pill><small className="ax-config-hint">Sem pagamento integral, só pelo botão do pedido, com autorização</small></>}</dd></div>
         <div><dt>Avisos (webhook)</dt><dd>{status.webhook.configured ? <><Pill tone="ok">ativo</Pill> <code>{status.webhook.path}</code></> : <><Pill>desligado</Pill><small className="ax-config-hint">Falta PRODUCAO_WEBHOOK_SECRET</small></>}</dd></div>
         <div><dt>Cliente padrão da OS</dt><dd>{status.defaultClient ? '#' + status.defaultClient : 'nenhum'}</dd></div>
-      </dl>
+      </dl></details>
       {status.configured && !status.secure && <p className="ax-warning" role="note"><ShieldAlert size={16} aria-hidden="true"/>O endereço da produção usa http://: o token e os dados dos clientes viajam sem criptografia. Prefira https assim que a produção oferecer.</p>}
     </div>}
   </section>;
@@ -437,10 +437,10 @@ export function AdminProducao({status, statusLoading, onRefreshStatus, notify}: 
     <div className="ax-subnav"><Chips<Section> label="Seções da produção" value={section} onChange={setSection} options={[{value: 'produtos', label: 'Produtos ↔ SAX'}, {value: 'os', label: 'OS'}, {value: 'diagramacao', label: 'Diagramação'}, {value: 'fontes', label: 'Fontes'}, {value: 'registro', label: 'Registro'}]}/></div>
     {section === 'produtos' && <Card title={<><ClipboardList size={18} aria-hidden="true"/> Produtos do site ↔ SAX</>}><ProductMapping connected={connected} notify={notify}/></Card>}
     {section !== 'produtos' && section !== 'registro' && !status?.configured && <Card title="Produção não conectada"><p className="ax-note">Configure a integração para consultar {section === 'os' ? 'OS' : section === 'fontes' ? 'fontes' : 'a diagramação'}.</p></Card>}
-    {section === 'os' && status?.configured && <Card title="Consultar OS" description="Situação da OS no SAX e os produtos do pedido, com a OP quando já existir."><OsLookup notify={notify}/></Card>}
-    {section === 'diagramacao' && status?.configured && <Card title="Diagramação no servidor" description="Situação do álbum, prévias com marca d'água, aprovação e finalização. As fotos chegam pelo FTP da produção."><DiagramacaoLookup notify={notify}/></Card>}
-    {section === 'fontes' && status?.configured && <Card title="Fontes" description="Fontes usadas nos textos dos álbuns, identificadas pelo SHA-256 do arquivo."><Fontes notify={notify}/></Card>}
-    {section === 'registro' && <Card title="Registro" description="Trilha das chamadas à produção e dos avisos recebidos."><Registro notify={notify}/></Card>}
+    {section === 'os' && status?.configured && <Card title="Consultar OS"><OsLookup notify={notify}/></Card>}
+    {section === 'diagramacao' && status?.configured && <Card title="Diagramação no servidor"><DiagramacaoLookup notify={notify}/></Card>}
+    {section === 'fontes' && status?.configured && <Card title="Fontes"><Fontes notify={notify}/></Card>}
+    {section === 'registro' && <Card title="Registro"><Registro notify={notify}/></Card>}
   </>;
 }
 

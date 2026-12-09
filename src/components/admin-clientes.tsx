@@ -66,13 +66,13 @@ export function AdminClientes({connected, onNotice, onError}: {connected: boolea
 
   const customers = data?.customers ?? [];
   return <section className="aw-panel ax-card" aria-labelledby="ax-clientes-title">
-    <div className="aw-panel-heading"><div><h2 id="ax-clientes-title">Clientes da loja</h2><p>Todo cadastro começa com o login primário. Quem tem certificado recebe o número do SAX automaticamente.</p></div></div>
+    <div className="aw-panel-heading"><div><h2 id="ax-clientes-title">Clientes da loja</h2></div></div>
     <div className="ax-toolbar">
       <Chips<Tier> label="Filtrar clientes" value={tier} onChange={value => { setTier(value); setOffset(0); }} options={[{value: 'todos', label: 'Todos'}, {value: 'primario', label: 'Login primário'}, {value: 'certificado', label: 'Com certificado'}]}/>
       <label className="aw-search ax-search"><Search size={17} aria-hidden="true"/><span className="ax-sr">Buscar clientes</span><input type="search" placeholder="Nome, e-mail ou documento" value={search} onChange={event => { setSearch(event.target.value); setOffset(0); }}/></label>
     </div>
-    {data && !data.profiles && <p className="ax-note">O cadastro completo de clientes ainda não foi ativado neste banco: todos aparecem como login primário.</p>}
-    {connected === false && <p className="ax-note">Produção não conectada: os números do SAX aparecem quando a integração for configurada.</p>}
+    {data && !data.profiles && <p className="ax-note">Cadastro completo ainda não ativado: todos aparecem como login primário.</p>}
+    {connected === false && <p className="ax-note">Produção não conectada: sem números do SAX por enquanto.</p>}
     {loading && !data ? <PrinterLoader label="Buscando clientes…"/> : <>
       {loading && <PaperFeed label="Atualizando lista"/>}
       {customers.length ? <div className="ax-table" role="table" aria-label="Clientes">
@@ -86,7 +86,7 @@ export function AdminClientes({connected, onNotice, onError}: {connected: boolea
           <span role="cell"><AdminCustomerConsents id={customer.id} name={customer.name}/>{customer.certified && !customer.sax_client_id && customer.sax_error
             ? <button type="button" className="aw-button aw-secondary ax-small" disabled={!connected || sending !== null} onClick={() => retry(customer)}><RefreshCw size={14} aria-hidden="true"/>{sending === customer.id ? 'Procurando…' : 'Tentar de novo'}</button> : null}</span>
         </div>)}</div>
-      </div> : <div className="aw-empty"><Users size={32} aria-hidden="true"/><h2>{search ? 'Nenhum cliente encontrado.' : tier === 'certificado' ? 'Nenhum cadastro certificado ainda.' : 'Aguardando o primeiro cadastro.'}</h2><p>{search ? 'Tente outro nome, e-mail ou documento.' : 'As contas criadas no site aparecerão aqui.'}</p></div>}
+      </div> : <div className="aw-empty"><Users size={32} aria-hidden="true"/><h2>{search ? 'Nenhum cliente encontrado.' : tier === 'certificado' ? 'Nenhum cadastro certificado ainda.' : 'Aguardando o primeiro cadastro.'}</h2>{search && <p>Tente outro nome, e-mail ou documento.</p>}</div>}
       <div className="ax-pager"><span>{data ? `${data.total} cliente${data.total === 1 ? '' : 's'}` : ''}</span>
         <button type="button" className="aw-button aw-secondary ax-small" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - 50))}>Anteriores</button>
         <button type="button" className="aw-button aw-secondary ax-small" disabled={!data || offset + 50 >= data.total || loading} onClick={() => setOffset(offset + 50)}>Próximos</button>

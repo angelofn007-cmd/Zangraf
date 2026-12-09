@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import {FileCheck} from 'lucide-react';
 import {adminApi} from './admin-ui';
 
 type Acceptance = {order_id: string; user_id: string; accepted: boolean; version: string; notice_text: string; accepted_at: string};
@@ -18,7 +19,7 @@ export function AdminOrderAcceptances({orderId}: {orderId: string}) {
     finally { setLoading(false); }
   }
   return <section className="aw-production-files" aria-label="Aceites e aprovações">
-    <button type="button" className="aw-button aw-secondary" disabled={loading} onClick={load}>{loading ? 'Carregando…' : data ? 'Atualizar aceites' : 'Ver aceites e aprovações'}</button>
+    <button type="button" className="ax-act" disabled={loading} onClick={load}><FileCheck size={14} aria-hidden="true"/>{loading ? 'Carregando…' : data ? 'Atualizar aceites' : 'Aceites e aprovações'}</button>
     {error && <p role="alert">{error}</p>}
     {data && <>
       {data.acceptance ? <>

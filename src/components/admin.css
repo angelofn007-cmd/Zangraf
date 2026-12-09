@@ -614,3 +614,150 @@ html[data-theme=dark] .admin-workspace.ax .aw-form select{background-image:url("
 .admin-workspace.ax .aw-price-rule>.aw-two-columns+.aw-two-columns{margin-top:14px}
 /* Medidas: rótulos Largura/Altura no mesmo tamanho dos outros */
 .admin-workspace.ax .aw-print-size-head{font-size:12px;font-weight:500;color:var(--ax-muted)}
+
+/* =====================================================================
+   Painel enxuto (09/12/2026): um botão só para tudo que antes era texto azul solto (Editar, Nova senha, Atualizar,
+   Ver todos, Sair…): pílula com borda fina, ícone, e ao passar o mouse vira preta (branca no modo noturno) com o
+   brilho azul e rosa da marca. Variações: só ícone (redonda), perigo (vermelha) e destaque (rosa).
+   ===================================================================== */
+.admin-workspace.ax :is(.ax-act,.aw-panel-heading>button,.aw-link,.aw-profile .back){
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 14px;margin:0;
+  border:1px solid var(--ax-border);border-radius:999px;background:var(--ax-surface);color:var(--ax-ink);
+  font-size:12px;font-weight:600;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;
+  box-shadow:0 1px 2px rgba(10,10,20,.05);
+  transition:background .18s,color .18s,border-color .18s,box-shadow .25s,transform .25s cubic-bezier(.34,1.56,.64,1)}
+.admin-workspace.ax :is(.ax-act,.aw-panel-heading>button,.aw-link,.aw-profile .back):hover:not(:disabled){
+  background:var(--ax-ink);border-color:var(--ax-ink);color:var(--ax-surface);transform:translateY(-1px);
+  box-shadow:-5px 8px 18px -10px rgba(26,138,232,.8),5px 8px 18px -10px rgba(232,26,165,.65)}
+.admin-workspace.ax :is(.ax-act,.aw-panel-heading>button,.aw-link,.aw-profile .back):active:not(:disabled){transform:scale(.96);transition-duration:.08s}
+.admin-workspace.ax :is(.ax-act,.aw-panel-heading>button,.aw-link,.aw-profile .back):disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.admin-workspace.ax :is(.ax-act,.aw-panel-heading>button,.aw-link) svg{flex:none;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.admin-workspace.ax :is(.ax-act,.aw-panel-heading>button,.aw-link):hover:not(:disabled) svg{transform:rotate(-8deg) scale(1.14)}
+.admin-workspace.ax :is(.ax-act,.aw-panel-heading>button):hover:not(:disabled) svg:is(.lucide-chevron-right,.lucide-arrow-up-right){transform:translateX(2px)}
+.admin-workspace.ax .ax-act.ax-act-icon{width:34px;padding:0}
+.admin-workspace.ax .ax-act.ax-act-danger{color:var(--ax-err)}
+.admin-workspace.ax .ax-act.ax-act-danger:hover:not(:disabled){background:var(--ax-err);border-color:var(--ax-err);color:#fff;box-shadow:0 8px 18px -10px var(--ax-err)}
+html[data-theme=dark] .admin-workspace.ax .ax-act.ax-act-danger:hover:not(:disabled){color:#0e0e11}
+.admin-workspace.ax .ax-act.ax-act-strong{border-color:var(--ax-ink)}
+.admin-workspace.ax .ax-act.ax-act-hot{background:linear-gradient(110deg,var(--ax-blue),var(--ax-pink));border-color:transparent;color:#fff}
+.admin-workspace.ax .ax-act-hot small{background:#fff;color:var(--ax-pink);border-radius:999px;padding:2px 7px;font-size:10px}
+.admin-workspace.ax .ax-act.ax-act-hot:hover:not(:disabled){background:linear-gradient(110deg,var(--ax-blue),var(--ax-pink));border-color:transparent;color:#fff}
+.admin-workspace.ax .aw-profile .back{min-height:30px;margin-top:10px;font-size:11px}
+.admin-workspace.ax .aw-form .aw-link{min-height:30px;padding:0 12px}
+.admin-workspace.ax .aw-print-size+.aw-link,.admin-workspace.ax fieldset>.aw-link{margin-top:6px}
+
+/* Cabeçalho: só o nome da seção (com a faixa que se desenha) e "Ver site" */
+.admin-workspace.ax .aw-header{margin-bottom:22px}
+.admin-workspace.ax .aw-header h1{margin:0}
+.admin-workspace.ax .aw-intro{font-size:15px;color:var(--ax-ink);font-weight:500;margin:-6px 0 18px}
+
+/* Resumo: cada cartão leva à sua seção; a seta aparece ao passar o mouse */
+.admin-workspace.ax button.aw-stat{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;text-align:left;font:inherit;color:var(--ax-ink);cursor:pointer}
+.admin-workspace.ax .ax-stat-go{position:absolute;right:18px;bottom:18px;color:var(--ax-muted);opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.admin-workspace.ax .ax-stat-link:hover .ax-stat-go,.admin-workspace.ax .ax-stat-link:focus-visible .ax-stat-go{opacity:1;transform:none;color:var(--si)}
+.admin-workspace.ax .aw-stat strong{font-variant-numeric:tabular-nums}
+.admin-workspace.ax .aw-stat small:empty{display:none}
+.admin-workspace.ax .aw-finance-stat{grid-template-columns:repeat(2,minmax(0,350px))}
+
+/* Atalhos da visão geral */
+.admin-workspace.ax .ax-quick{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px;animation:ax-rise .5s cubic-bezier(.22,1,.36,1) .12s backwards}
+.admin-workspace.ax .ax-quick .ax-act{min-height:40px;padding:0 18px;font-size:13px}
+
+/* Gráfico: a coluna do mês atual em destaque, e as colunas sobem uma depois da outra */
+.admin-workspace.ax .aw-chart-track>div{animation-delay:calc(var(--i,0)*70ms)}
+.admin-workspace.ax .aw-chart-column:not(.is-now) .aw-chart-track>div{opacity:.55}
+.admin-workspace.ax .aw-chart-column.is-now>span,.admin-workspace.ax .aw-chart-column.is-now strong{color:var(--ax-ink);font-weight:700}
+
+/* Pedidos e equipe: filtros em cima, busca logo abaixo */
+.admin-workspace.ax .ax-orders-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:20px 25px 4px}
+.admin-workspace.ax .ax-orders-head .ax-chips{max-width:100%;overflow-x:auto}
+.admin-workspace.ax .ax-orders-head+.ax-toolbar{padding-top:10px;padding-bottom:14px}
+.admin-workspace.ax .aw-panel>.ax-fan>.aw-team-row:first-child,.admin-workspace.ax .aw-panel>.ax-fan>.aw-order:first-child{margin-top:0}
+.admin-workspace.ax .aw-panel>.ax-fan>.aw-team-row:first-child{border-top:1px solid var(--ax-border)}
+
+/* Cor de cada situação do pedido: o que pede ação chama a atenção */
+.admin-workspace.ax .aw-badge.ax-status-paid{background:#fde8f5;color:#b0127c;box-shadow:none}
+.admin-workspace.ax .aw-badge.ax-status-awaiting_payment{background:var(--ax-warn-soft);color:var(--ax-warn);box-shadow:none}
+.admin-workspace.ax .aw-badge.ax-status-production{background:var(--ax-blue-soft);color:var(--ax-blue-ink);box-shadow:none}
+.admin-workspace.ax .aw-badge.ax-status-cancelled{background:var(--ax-err-soft);color:var(--ax-err);box-shadow:none}
+html[data-theme=dark] .admin-workspace.ax .aw-badge.ax-status-paid{background:#3a0f2c;color:#ff8fd6}
+
+/* Dentro do pedido: contato direto (e-mail, WhatsApp, telefone) e as ferramentas lado a lado */
+.admin-workspace.ax .ax-contact{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
+.admin-workspace.ax .ax-contact .ax-act{min-height:32px}
+.admin-workspace.ax .ax-order-tools{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.admin-workspace.ax .ax-order-tools>.aw-production-files{margin:0;padding:0;border:0;background:none;flex:0 1 auto}
+.admin-workspace.ax .ax-order-tools>.aw-production-files:has(>:nth-child(2)){flex:1 1 100%;padding:14px;border:1px solid var(--ax-border);border-radius:12px;background:var(--ax-surface)}
+.admin-workspace.ax .ax-row-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.admin-workspace.ax .aw-order-details>.aw-actions{margin-top:16px}
+.admin-workspace.ax .aw-order-details>div:not(.aw-actions):is(.ax-contact,.ax-order-tools){border-top:0;padding:0}
+
+/* Produtos: chave liga/desliga para aparecer no site, ações em pílulas */
+.admin-workspace.ax .ax-switch-cell{display:inline-flex;align-items:center;gap:9px}
+.admin-workspace.ax .ax-switch-cell small{font-size:11px;font-weight:600;color:var(--ax-muted)}
+.admin-workspace.ax .ax-switch{position:relative;flex:none;width:42px;height:24px;padding:0;border:0;border-radius:999px;background:var(--ax-border);cursor:pointer;transition:background .25s,box-shadow .25s}
+.admin-workspace.ax .ax-switch>span{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(10,10,20,.3);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.admin-workspace.ax .ax-switch[aria-checked=true]{background:linear-gradient(110deg,var(--ax-blue),var(--ax-pink));box-shadow:0 4px 12px -5px rgba(232,26,165,.6)}
+.admin-workspace.ax .ax-switch[aria-checked=true]>span{transform:translateX(18px)}
+.admin-workspace.ax .ax-switch:active:not(:disabled)>span{width:22px}
+.admin-workspace.ax .ax-switch[aria-checked=true]:active:not(:disabled)>span{transform:translateX(14px)}
+html[data-theme=dark] .admin-workspace.ax .ax-switch:not([aria-checked=true]){background:#2c2c33}
+.admin-workspace.ax .aw-product-row .aw-row-actions{gap:6px;justify-content:flex-end;flex-wrap:nowrap}
+@media(min-width:1151px){
+  .admin-workspace.ax :is(.aw-table-heading,.aw-product-row){grid-template-columns:minmax(220px,1.7fr) .6fr .8fr .6fr 214px}
+}
+.admin-workspace.ax .aw-toolbar{gap:10px}
+.admin-workspace.ax .aw-toolbar+.ax-subnav{margin-top:-4px}
+
+/* Produção: os detalhes técnicos da conexão ficam guardados num "Detalhes da conexão" que abre com um clique */
+.admin-workspace.ax .ax-tech{grid-column:1/-1;margin-top:8px}
+.admin-workspace.ax .ax-tech>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-size:12px;font-weight:600;color:var(--ax-muted);padding:6px 0}
+.admin-workspace.ax .ax-tech>summary::-webkit-details-marker{display:none}
+.admin-workspace.ax .ax-tech>summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .25s}
+.admin-workspace.ax .ax-tech[open]>summary::before{transform:rotate(45deg)}
+.admin-workspace.ax .ax-tech>summary:hover{color:var(--ax-ink)}
+.admin-workspace.ax .ax-tech[open]>.ax-facts{animation:ax-rise .35s cubic-bezier(.22,1,.36,1) both}
+
+/* Equipe */
+.admin-workspace.ax .aw-team-row{align-items:center}
+.admin-workspace.ax .aw-team-actions{gap:8px}
+
+/* Denúncias: a denúncia aberta vira um cartão organizado */
+.admin-workspace.ax .aw-file-list li.is-open{background:var(--ax-raised)}
+.admin-workspace.ax .ax-report{margin-top:18px;border:1px solid var(--ax-border);border-radius:14px;padding:20px;background:var(--ax-raised);animation:ax-rise .4s cubic-bezier(.22,1,.36,1) both}
+.admin-workspace.ax .ax-report>header{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.admin-workspace.ax .ax-report>header>div{flex:1;min-width:200px}
+.admin-workspace.ax .ax-report h3{margin:0 0 4px;font-size:16px}
+.admin-workspace.ax .ax-report small{color:var(--ax-muted);font-size:12px}
+.admin-workspace.ax .ax-report small a{color:inherit;text-decoration:underline}
+.admin-workspace.ax .ax-report-facts{display:grid;gap:10px;margin:16px 0}
+.admin-workspace.ax .ax-report-facts>div{background:var(--ax-surface);border:1px solid var(--ax-border);border-radius:10px;padding:10px 12px}
+.admin-workspace.ax .ax-report-facts dt{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ax-muted);margin-bottom:4px}
+.admin-workspace.ax .ax-report-facts dd{margin:0;white-space:pre-line;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
+.admin-workspace.ax .ax-report-form{padding:16px 0 0;grid-template-columns:minmax(160px,240px) 1fr;align-items:start}
+.admin-workspace.ax .ax-report-form>div{grid-column:1/-1}
+.admin-workspace.ax .ax-report h4{margin:18px 0 8px;font-size:13px}
+.admin-workspace.ax .ax-history{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:12px}
+.admin-workspace.ax .ax-history li{display:flex;gap:12px;padding:8px 10px;border-radius:8px;background:var(--ax-surface);border:1px solid var(--ax-border)}
+.admin-workspace.ax .ax-history time{color:var(--ax-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Telas menores */
+@media(max-width:1150px){
+  .admin-workspace.ax .aw-product-row>.aw-row-actions{justify-content:flex-end}
+}
+@media(max-width:760px){
+  .admin-workspace.ax .ax-orders-head{padding:16px 17px 4px}
+  .admin-workspace.ax .aw-product-row>.ax-switch-cell{grid-column:1}
+  .admin-workspace.ax .aw-team-actions{margin-left:46px;flex-wrap:wrap}
+  .admin-workspace.ax .ax-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .admin-workspace.ax .ax-quick .ax-act{min-height:44px;padding:0 10px;font-size:12px;white-space:normal;text-align:center;line-height:1.2}
+  .admin-workspace.ax .ax-quick .ax-act-hot{grid-column:1/-1}
+  .admin-workspace.ax .aw-finance-stat{grid-template-columns:1fr 1fr}
+  .admin-workspace.ax .ax-report-form{grid-template-columns:1fr}
+  .admin-workspace.ax .ax-history li{flex-direction:column;gap:2px}
+  .admin-workspace.ax .aw-header .ax-act{min-height:32px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .admin-workspace.ax :is(.ax-act,.aw-panel-heading>button,.aw-link,.aw-profile .back,.ax-switch,.ax-switch>span,.ax-stat-go){transition:none}
+  .admin-workspace.ax :is(.ax-quick,.ax-report,.ax-tech[open]>.ax-facts){animation:none}
+}

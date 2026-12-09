@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import {Download, Eye, Images} from 'lucide-react';
 
 type ProductionFile={id:string;itemKey:string;productName:string;filename:string;verified:boolean;widthCm:number;heightCm:number};
 export function AdminOrderFiles({orderId}:{orderId:string}){
@@ -18,14 +19,13 @@ export function AdminOrderFiles({orderId}:{orderId:string}){
     finally{setLoading(false);}
   }
   return <section className="aw-production-files" aria-label="Arquivos de impressão">
-    <button className="aw-button aw-secondary" disabled={loading} onClick={load}>{loading?'Carregando arquivos…':files?'Atualizar arquivos':'Ver arquivos de impressão'}</button>
+    <button type="button" className="ax-act" disabled={loading} onClick={load}><Images size={14} aria-hidden="true"/>{loading?'Carregando…':files?'Atualizar arquivos':'Arquivos de impressão'}</button>
     {error&&<p role="alert">{error}</p>}
     {files&&<>
       <p>{files.length?`${files.filter(file=>file.verified).length} de ${files.length} arquivos recebidos e conferidos.`:'Este pedido não possui arquivos de álbum.'}</p>
-      {files.length>0&&<><p className="aw-chart-note">JPGs com 0,3 cm de sobra em cada lado. Confira as prévias antes de aprovar a produção. Os JPGs completos são liberados após pagamento e aprovação. O envio automático por e-mail ainda não está conectado.</p>
-      <ul className="aw-file-list">{files.map(file=><li key={file.id}>
+      {files.length>0&&<><ul className="aw-file-list">{files.map(file=><li key={file.id}>
         <div><strong>{file.productName} · item {file.itemKey.slice(0,6)}</strong><small>{file.filename} · {file.widthCm.toLocaleString('pt-BR')} × {file.heightCm.toLocaleString('pt-BR')} cm</small></div>
-        {file.verified?<div style={{display:"flex",gap:8}}><a className="aw-button aw-secondary" href={`/api/arquivos/${file.id}?previa=1`} target="_blank" rel="noopener noreferrer">Ver prévia</a>{canDownload&&<a className="aw-button aw-secondary" href={`/api/arquivos/${file.id}`} download>Baixar JPG</a>}</div>:<span className="aw-badge muted">Aguardando envio</span>}
+        {file.verified?<div className="ax-row-buttons"><a className="ax-act" href={`/api/arquivos/${file.id}?previa=1`} target="_blank" rel="noopener noreferrer"><Eye size={14} aria-hidden="true"/>Prévia</a>{canDownload&&<a className="ax-act" href={`/api/arquivos/${file.id}`} download><Download size={14} aria-hidden="true"/>Baixar JPG</a>}</div>:<span className="aw-badge muted">Aguardando envio</span>}
       </li>)}</ul></>}
     </>}
   </section>;
