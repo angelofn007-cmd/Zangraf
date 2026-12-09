@@ -19,8 +19,14 @@ export default async function Home() {
   // Leque do topo, na ordem pedida em 09/12/2026: um acessório, um álbum e um estojo (a foto principal do estojo 30 × 30 é a de madeira)
   const fanIds=['bolacha-quadrada-10x10','album-24x34-antirrisco','estojo-30x30'];
   const featured=fanIds.map(id=>allProducts.find(product=>product.id===id)).filter((product):product is NonNullable<typeof product>=>!!product);
-  const preferred=['album-24x30-acrilico','album-24x24-tecido'];
-  const collection=[...preferred.map(id=>availableAlbums.find(product=>product.id===id)).filter((product):product is NonNullable<typeof product>=>!!product),...availableAlbums].filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index&&!fanIds.includes(product.id)).slice(0,6);
+  // Coleção: o 24 × 34 Anti-Risco entra no quarto lugar (pedido de 09/12/2026, mesmo estando no leque) e nunca aparecem
+  // duas fotos iguais: produtos diferentes que usam a mesma foto (como os 1500 gramas 22 × 30 e 24 × 30) ficam só no primeiro.
+  const preferred=['album-24x30-acrilico','album-24x24-tecido','album-22x30-1500-gramas','album-24x34-antirrisco'];
+  const seenImages=new Set<string>();
+  const collection=[...preferred.map(id=>availableAlbums.find(product=>product.id===id)).filter((product):product is NonNullable<typeof product>=>!!product),...availableAlbums]
+    .filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index&&(product.id==='album-24x34-antirrisco'||!fanIds.includes(product.id)))
+    .filter(product=>{if(!product.imageUrl)return true;if(seenImages.has(product.imageUrl))return false;seenImages.add(product.imageUrl);return true;})
+    .slice(0,6);
   return <div className="zg-home zg-wash">
     <HomeHero title={content.heroTitle}/>
 
