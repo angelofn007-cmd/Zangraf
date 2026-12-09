@@ -16,8 +16,10 @@ export default async function Home() {
   await connection();
   const [allProducts, content] = await Promise.all([getProducts(), getSiteContent()]);
   const availableAlbums=allProducts.filter(product=>!product.kind||product.kind==='album');
-  // Leque do topo, na ordem pedida em 09/12/2026: um acessório, um álbum e um estojo (a foto principal do estojo 30 × 30 é a de madeira)
-  const fanIds=['bolacha-quadrada-10x10','album-24x34-antirrisco','estojo-30x30'];
+  // Leque do topo (09/12/2026): álbum 24 × 34 acrílico, álbum 24 × 34 Anti-Risco e estojo 30 × 30 (a foto principal dele é a de madeira).
+  // O acrílico usa a segunda foto (de frente): a primeira é a mesma do 24 × 30 acrílico, que abre a coleção logo abaixo.
+  const fanIds=['album-24x34-acrilico','album-24x34-antirrisco','estojo-30x30'];
+  const fanImage:Record<string,string>={'album-24x34-acrilico':'/catalogo/d07398722644e1cac8d03230.jpg'};
   const featured=fanIds.map(id=>allProducts.find(product=>product.id===id)).filter((product):product is NonNullable<typeof product>=>!!product);
   // Coleção: o 24 × 34 Anti-Risco entra no quarto lugar (pedido de 09/12/2026, mesmo estando no leque) e nunca aparecem
   // duas fotos iguais: produtos diferentes que usam a mesma foto (como os 1500 gramas 22 × 30 e 24 × 30) ficam só no primeiro.
@@ -34,7 +36,7 @@ export default async function Home() {
       // Nomes curtos para caber no cartão do leque: "Estojo 30 × 30 cm"; na bolacha, o formato vai para o rótulo de cima,
       // como o acabamento nos álbuns ("Quadrada" / "Bolacha 10 × 10")
       const name=shortProductName(product).replace(/ para álbum /i, ' '), shape=/^(.+?) (quadrada|redonda)$/i.exec(name);
-      return {id: product.id, href: (!product.kind||product.kind==='album' ? '/albuns/' : '/produtos/') + product.id, name: shape ? shape[1] : name, category: shape ? shape[2][0].toUpperCase()+shape[2].slice(1) : product.category, imageUrl: product.imageUrl};
+      return {id: product.id, href: (!product.kind||product.kind==='album' ? '/albuns/' : '/produtos/') + product.id, name: shape ? shape[1] : name, category: shape ? shape[2][0].toUpperCase()+shape[2].slice(1) : product.category, imageUrl: (product.imageUrls?.includes(fanImage[product.id]) ? fanImage[product.id] : null) ?? product.imageUrl};
     })}/>
 
     <Reveal className="zg-category-strip" label="Explore as coleções">
