@@ -2,12 +2,13 @@
 /* Leque de álbuns */
 .zg-fan{--fan:1;--c:min(27vw,400px);position:relative;height:calc(var(--c)*1.16 + 110px);max-width:1440px;margin:0 auto;overflow:clip;overflow-clip-margin:120px}
 .zg-fan-card{position:absolute;left:50%;top:46px;width:var(--c);margin-left:calc(var(--c)/-2);padding:10px;border-radius:24px;background:#fffdf8;box-shadow:0 18px 44px #302d1824;transform:translate(calc(var(--x)*var(--fan)*var(--c)*var(--spread,1.07)),calc(var(--d)*var(--fan)*22px)) rotate(calc(var(--x)*(var(--fan)*4.5deg + 1.5deg)));transition:box-shadow .3s}
-.zg-fan-card.fan-0{--x:-1;--d:1}.zg-fan-card.fan-1{--x:0;--d:0;z-index:1}.zg-fan-card.fan-2{--x:1;--d:1}
+.zg-fan-card.fan-0{--x:-1;--d:1}.zg-fan-card.fan-1{--x:0;--d:0;z-index:2}.zg-fan-card.fan-2{--x:1;--d:1}
 .zg-fan-card>div{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden}
 .zg-fan-card img{object-fit:cover;transition:transform .6s cubic-bezier(.22,.8,.24,1)}
 .zg-fan-card>span{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 10px 7px;font-size:15px}
 .zg-fan-card>span>span{min-width:0}.zg-fan-kicker{display:block;margin-bottom:3px}.zg-fan-card strong{font-size:18px;font-weight:650;letter-spacing:-.02em}.zg-fan-card svg{flex-shrink:0;transition:transform .3s}
-.zg-fan-card:is(:hover,:focus-visible){z-index:3;box-shadow:0 28px 60px #302d1840}
+/* As fotos dos lados ficam sempre atrás da do meio, mesmo com o mouse em cima e enquanto o leque abre ou fecha */
+.zg-fan-card:is(:hover,:focus-visible){box-shadow:0 28px 60px #302d1840}
 .zg-fan-card:is(:hover,:focus-visible) img{transform:scale(1.05)}.zg-fan-card:is(:hover,:focus-visible) svg{transform:rotate(45deg)}
 html[data-theme=dark] .zg-fan-card{background:var(--zg-surface);box-shadow:0 18px 44px #0008}
 @media(min-width:901px) and (min-height:620px){.zg-fan{margin-top:clamp(12px,3vh,32px)}}
