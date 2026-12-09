@@ -4,7 +4,6 @@ import type {AlbumPriceRule} from '@/lib/pricing';
 export function AlbumPriceEditor({rows,sizes,finishes,onChange}:{rows:AlbumPriceRule[];sizes:string[];finishes:string[];onChange:(rows:AlbumPriceRule[])=>void}){
  function update(index:number,patch:Partial<AlbumPriceRule>){onChange(rows.map((row,i)=>i===index?{...row,...patch}:row));}
  return <fieldset className="aw-album-pricing"><legend>Preço do encadernado + lâminas</legend>
-  <p>Valor do álbum = encadernado + quantidade × valor da lâmina. Cadastre cada formato, gramatura e acabamento. Combinações sem preço ficam sob consulta.</p>
   {!finishes.length&&<p role="status">Preencha os acabamentos do produto abaixo (por exemplo: Brilho, Fosco).</p>}
   {rows.map((row,index)=><div key={index} className="aw-price-rule">
    <div className="aw-two-columns"><label>Formato<select required value={row.size} onChange={e=>update(index,{size:e.target.value})}><option value="">Selecione</option>{sizes.map(size=><option key={size}>{size}</option>)}</select></label><label>Gramatura<select value={row.stock} onChange={e=>update(index,{stock:e.target.value as AlbumPriceRule['stock']})}><option>500 g</option><option>800 g</option></select></label></div>

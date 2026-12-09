@@ -1,6 +1,6 @@
 'use client';
 import {useRef, useState} from 'react';
-import {Upload, ArrowLeft, ArrowRight, Star, Trash2} from 'lucide-react';
+import {Plus, Star, Trash2} from 'lucide-react';
 
 async function preparePhoto(file: File): Promise<Blob> {
   if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error(`${file.name}: use JPG, PNG ou WebP.`);
@@ -24,7 +24,6 @@ export function ProductPhotoEditor({photos,disabled,onChange,onBusy}:{photos:str
   const [progress,setProgress] = useState('');
   const [error,setError] = useState('');
   const [dragging,setDragging] = useState(false);
-  const [url,setUrl] = useState('');
   const busy = !!progress;
   async function addFiles(files: File[]) {
     if(disabled||lock.current||!files.length)return;
@@ -46,27 +45,21 @@ export function ProductPhotoEditor({photos,disabled,onChange,onBusy}:{photos:str
     }finally{lock.current=false;setProgress('');onBusy(false);}
   }
   function move(index:number,target:number){const next=[...photos];const [photo]=next.splice(index,1);next.splice(target,0,photo);onChange(next);}
-  return <fieldset className="aw-photos" disabled={disabled||busy}>
-    <legend>Fotos do produto</legend>
-    <p>Selecione até 12 fotos. A primeira será a foto principal na loja. Salve o produto para aplicar as alterações.</p>
-    <div className={`aw-photo-drop ${dragging?'is-dragging':''}`} onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);void addFiles(Array.from(e.dataTransfer.files))}}>
-      <Upload size={26}/><strong>Arraste suas fotos para cá</strong>
-      <button type="button" className="aw-button" onClick={()=>input.current?.click()}>Selecionar fotos</button>
-      <small>JPG, PNG ou WebP · até 25 MB por foto · otimização automática</small>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={e=>{void addFiles(Array.from(e.target.files??[]));e.target.value=''}}/>
-    </div>
-    <p role="status" aria-live="polite">{progress||`${photos.length} de 12 fotos`}</p>
+  // Só as fotos: a primeira é a principal (estrela para trocar), a lixeira remove e o quadrado "+" adiciona
+  // (clicando ou arrastando fotos para qualquer parte do quadro).
+  return <fieldset className={`aw-photos ${dragging?'is-dragging':''}`} disabled={disabled||busy} onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setDragging(false)}} onDrop={e=>{e.preventDefault();setDragging(false);void addFiles(Array.from(e.dataTransfer.files))}}>
+    <legend>Fotos</legend>
     {error&&<p role="alert" className="aw-message aw-error">{error}</p>}
-    <div className="aw-photo-grid">{photos.map((photo,index)=><div className="aw-photo-card" key={photo}>
+    <div className="aw-photo-grid">{photos.map((photo,index)=><div className={'aw-photo-card'+(index===0?' is-main':'')} key={photo}>
       <img src={photo} alt={`Foto ${index+1} do produto`} />
-      <strong>{index===0?'Foto principal':`Foto ${index+1}`}</strong>
+      {index===0&&<span className="aw-photo-main">Principal</span>}
       <div className="aw-photo-actions">
-        <button type="button" title="Definir como principal" aria-label={`Usar foto ${index+1} como principal`} disabled={disabled||busy||index===0} onClick={()=>move(index,0)}><Star size={16}/></button>
-        <button type="button" title="Mover para antes" aria-label={`Mover foto ${index+1} para antes`} disabled={disabled||busy||index===0} onClick={()=>move(index,index-1)}><ArrowLeft size={16}/></button>
-        <button type="button" title="Mover para depois" aria-label={`Mover foto ${index+1} para depois`} disabled={disabled||busy||index===photos.length-1} onClick={()=>move(index,index+1)}><ArrowRight size={16}/></button>
-        <button type="button" title="Remover foto" aria-label={`Remover foto ${index+1}`} onClick={()=>onChange(photos.filter((_,i)=>i!==index))}><Trash2 size={16}/></button>
+        {index>0&&<button type="button" title="Tornar principal" aria-label={`Tornar a foto ${index+1} principal`} disabled={disabled||busy} onClick={()=>move(index,0)}><Star size={16}/></button>}
+        <button type="button" title="Remover" aria-label={`Remover foto ${index+1}`} disabled={disabled||busy} onClick={()=>onChange(photos.filter((_,i)=>i!==index))}><Trash2 size={16}/></button>
       </div>
-    </div>)}</div>
-    <details><summary>Adicionar por link</summary><label>Link da imagem<input value={url} maxLength={2000} placeholder="https://… ou /catalogo/foto.jpg" onChange={e=>setUrl(e.target.value)}/></label><button type="button" className="aw-button aw-secondary" onClick={()=>{const value=url.trim();if(!/^(https:\/\/|\/(?!\/))/.test(value)){setError('Informe um link HTTPS ou um caminho de imagem do site.');return;}if(photos.length>=12){setError('A galeria aceita até 12 fotos.');return;}onChange([...new Set([...photos,value])]);setUrl('');setError('')}}>Adicionar imagem</button></details>
+    </div>)}
+      {photos.length<12&&<button type="button" className="aw-photo-add" onClick={()=>input.current?.click()} aria-label="Adicionar fotos">{busy?<span role="status" aria-live="polite">{progress}</span>:<><Plus size={28}/><span>Adicionar</span></>}</button>}
+    </div>
+    <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={e=>{void addFiles(Array.from(e.target.files??[]));e.target.value=''}}/>
   </fieldset>;
 }

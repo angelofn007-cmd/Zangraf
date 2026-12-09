@@ -522,15 +522,95 @@ html[data-theme=dark] .admin-workspace.ax .aw-stat:nth-child(4n+3){--si:var(--ax
 /* Marcador da seção ativa (à esquerda): a faixa da HP na vertical */
 .admin-workspace.ax .aw-sidebar nav button.active:before{background:linear-gradient(180deg,#e8221e 0 20%,#19b33a 0 40%,#f5e21a 0 60%,#1aa8e8 0 80%,#e81aa5 0)}
 
-/* Produto → Página inicial: posições no carrossel e nos destaques, e a foto do carrossel (miniaturas para escolher) */
-.aw-home-placement .aw-home-swap{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:rgba(26,138,232,.08);color:var(--aw-ink,#262b25);font-size:12.5px}
-.aw-home-photos{display:grid;gap:8px;margin-top:12px}
-.aw-home-photos>span{font-size:13px;font-weight:600}
-.aw-home-photos>div{display:flex;flex-wrap:wrap;gap:8px}
-.aw-home-photos label{position:relative;display:block;width:72px;height:72px;border-radius:12px;overflow:hidden;border:2px solid transparent;cursor:pointer;transition:border-color .2s,transform .2s}
-.aw-home-photos label:hover{transform:translateY(-2px)}
-.aw-home-photos label.is-active{border-color:#1a8ae8;box-shadow:0 0 0 3px rgba(26,138,232,.25)}
-.aw-home-photos label:has(input:focus-visible){outline:2px solid #1a8ae8;outline-offset:2px}
-.aw-home-photos input{position:absolute;opacity:0;pointer-events:none}
-.aw-home-photos img{width:100%;height:100%;object-fit:cover}
-html[data-theme=dark] .aw-home-placement .aw-home-swap{background:rgba(26,138,232,.16);color:#f5f5f7}
+/* ===== Editor de produto, simplificado (09/12/2026) ===== */
+/* "Calcular por encadernado + lâminas": caixinha e texto na mesma linha, à esquerda */
+.admin-workspace.ax .aw-dialog .aw-pricing-toggle{display:flex!important;flex-direction:row;align-items:center!important;justify-content:flex-start;gap:10px;text-align:left}
+/* Medidas: só largura e altura nos álbuns (sangria fixa e 300 DPI ficam guardados); na foto única, também a sangria */
+.admin-workspace.ax .aw-print-size-head.cols-2,.admin-workspace.ax .aw-print-size.cols-2{grid-template-columns:repeat(2,1fr) 25px}
+.admin-workspace.ax .aw-print-size-head.cols-3,.admin-workspace.ax .aw-print-size.cols-3{grid-template-columns:repeat(3,1fr) 25px}
+/* Fotos: miniaturas e o quadrado "+" lado a lado; arrastar fotos para o quadro também adiciona */
+.admin-workspace.ax .aw-photos{transition:border-color .2s,background .2s}
+.admin-workspace.ax .aw-photos.is-dragging{border-color:var(--ax-blue);background:var(--ax-blue-soft)}
+.admin-workspace.ax .aw-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.admin-workspace.ax .aw-photo-card{position:relative;padding:0;border:1px solid var(--ax-border);border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--ax-raised)}
+.admin-workspace.ax .aw-photo-card.is-main{border:2px solid var(--ax-blue)}
+.admin-workspace.ax .aw-photo-card img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.admin-workspace.ax .aw-photo-main{position:absolute;left:6px;top:6px;padding:3px 8px;border-radius:20px;background:var(--ax-blue-strong);color:#fff;font-size:10.5px;font-weight:600}
+.admin-workspace.ax .aw-photo-actions{position:absolute;right:6px;bottom:6px;display:flex;gap:4px}
+.admin-workspace.ax .aw-photo-actions button{flex:none;width:32px;min-height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.92);color:#17212b;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.admin-workspace.ax .aw-photo-actions button:hover:not(:disabled){background:var(--ax-blue-strong);color:#fff}
+.admin-workspace.ax .aw-photo-add{display:grid;place-content:center;justify-items:center;gap:6px;aspect-ratio:1;padding:8px;border:2px dashed var(--ax-border);border-radius:12px;background:transparent;color:var(--ax-muted);font:inherit;font-size:12.5px;font-weight:600;text-align:center;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.admin-workspace.ax .aw-photo-add:hover:not(:disabled){border-color:var(--ax-blue);color:var(--ax-blue-ink);background:var(--ax-blue-soft)}
+.admin-workspace.ax .aw-photo-add:disabled{cursor:progress}
+
+/* ===== Conteúdo → Página inicial: carrossel do topo e destaques ===== */
+.admin-workspace.ax .ah .aw-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-workspace.ax .ah-actions{display:flex;gap:8px}
+.admin-workspace.ax .ah-section{padding:4px 25px 24px}
+.admin-workspace.ax .ah-section h3{margin:8px 0 14px;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.admin-workspace.ax .ah-fan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.admin-workspace.ax .ah-slot{display:grid;gap:10px;padding:12px;border:1px solid var(--ax-border);border-radius:16px;background:var(--ax-surface)}
+.admin-workspace.ax .ah-slot.is-middle{border-color:var(--ax-blue);box-shadow:0 0 0 3px var(--ax-blue-soft)}
+.admin-workspace.ax .ah-slot-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ax-muted)}
+.admin-workspace.ax .ah-slot-photo{position:relative;display:grid;place-items:center;aspect-ratio:1;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--ax-raised);color:var(--ax-muted);cursor:pointer}
+.admin-workspace.ax .ah-slot-photo img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.admin-workspace.ax .ah-slot-photo>span{position:absolute;inset:auto 10px 10px auto;padding:6px 12px;border-radius:20px;background:rgba(10,10,11,.78);color:#fff;font-size:12px;font-weight:600;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.admin-workspace.ax .ah-slot-photo:is(:hover,:focus-visible)>span{opacity:1;transform:none}
+.admin-workspace.ax .ah-slot-photo:hover img{transform:scale(1.04)}
+.admin-workspace.ax .ah-slot-name{display:flex;align-items:center;gap:8px;min-height:34px}
+.admin-workspace.ax .ah-slot-name strong{flex:1;min-width:0;font-size:13.5px;line-height:1.3}
+.admin-workspace.ax .ah-slot-name small,.admin-workspace.ax .ah-featured small{color:var(--ax-err);font-size:11.5px}
+.admin-workspace.ax .ah-thumbs{display:flex;flex-wrap:wrap;gap:6px}
+.admin-workspace.ax .ah-thumbs button{width:46px;height:46px;padding:0;border:2px solid transparent;border-radius:9px;overflow:hidden;background:var(--ax-raised);cursor:pointer;opacity:.65;transition:opacity .2s,border-color .2s,transform .2s}
+.admin-workspace.ax .ah-thumbs button:hover{opacity:1;transform:translateY(-2px)}
+.admin-workspace.ax .ah-thumbs button.is-active{opacity:1;border-color:var(--ax-blue);box-shadow:0 0 0 2px var(--ax-blue-soft)}
+.admin-workspace.ax .ah-thumbs img{width:100%;height:100%;object-fit:cover}
+.admin-workspace.ax .ah-empty{display:grid;place-content:center;justify-items:center;gap:8px;width:100%;aspect-ratio:1;border:2px dashed var(--ax-border);border-radius:12px;background:transparent;color:var(--ax-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.admin-workspace.ax .ah-empty:hover{border-color:var(--ax-blue);color:var(--ax-blue-ink);background:var(--ax-blue-soft)}
+.admin-workspace.ax .ah-featured{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.admin-workspace.ax .ah-featured>li{position:relative;display:grid;gap:8px;align-content:start;padding:10px;border:1px solid var(--ax-border);border-radius:14px;background:var(--ax-surface)}
+.admin-workspace.ax .ah-featured>li.ah-add{padding:0;border:0;background:none}
+.admin-workspace.ax .ah-featured strong{font-size:12.5px;line-height:1.3}
+.admin-workspace.ax .ah-number{position:absolute;left:16px;top:16px;z-index:1;display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--ax-blue-strong);color:#fff;font-size:12px;font-weight:700}
+.admin-workspace.ax .ah-card-photo{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--ax-raised);color:var(--ax-muted)}
+.admin-workspace.ax .ah-card-photo img{width:100%;height:100%;object-fit:cover}
+.admin-workspace.ax .ah-card-actions{display:flex;gap:4px}
+.admin-workspace.ax .ah-card-actions .aw-icon-button{width:32px;height:32px}
+.admin-workspace.ax .ah-card-actions .aw-icon-button:last-child{margin-left:auto}
+/* Escolher produto: busca e grade de fotos */
+.admin-workspace.ax .ah-picker{width:min(860px,calc(100vw - 32px))}
+.admin-workspace.ax .ah-picker-body{display:grid;gap:16px;padding:0 25px 25px}
+.admin-workspace.ax .ah-picker .aw-search{max-width:none}
+.admin-workspace.ax .ah-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.admin-workspace.ax .ah-picker-grid>button{display:grid;gap:8px;align-content:start;padding:8px;border:1px solid var(--ax-border);border-radius:12px;background:var(--ax-surface);color:var(--ax-ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.admin-workspace.ax .ah-picker-grid>button:hover,.admin-workspace.ax .ah-picker-grid>button:focus-visible{border-color:var(--ax-blue);transform:translateY(-2px);box-shadow:var(--ax-shadow-hover)}
+.admin-workspace.ax .ah-picker-grid strong{font-size:12.5px;line-height:1.3}
+.admin-workspace.ax .ah-picker-grid small{color:var(--ax-err);font-size:11px}
+.admin-workspace.ax .ah-none{grid-column:1/-1;margin:0;padding:20px;text-align:center;color:var(--ax-muted)}
+@media(max-width:760px){
+  .admin-workspace.ax .ah-section{padding:4px 16px 20px}
+  .admin-workspace.ax .ah-fan{grid-template-columns:1fr}
+  .admin-workspace.ax .ah-slot{grid-template-columns:120px minmax(0,1fr);align-items:center}
+  .admin-workspace.ax .ah-slot-label,.admin-workspace.ax .ah-thumbs{grid-column:1/-1}
+  .admin-workspace.ax .ah .aw-panel-heading{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.admin-workspace.ax :is(.ah-slot-photo img,.ah-thumbs button,.ah-picker-grid>button,.aw-photo-add){transition:none}}
+/* Busca do seletor: o foco aparece na borda arredondada do campo, não num retângulo por dentro */
+.admin-workspace.ax .ah-picker .aw-search input:focus,.admin-workspace.ax .ah-picker .aw-search input:focus-visible{outline:none;box-shadow:none;border:0}
+/* Diálogos do painel (editar produto, escolher produto): centralizados na tela, e não colados no canto de cima */
+.admin-workspace.ax dialog.aw-dialog[open]{margin:auto;inset:0}
+/* Listas de escolha do editor com a mesma cara dos outros campos também no Safari (que ignora borda e espaço no
+   desenho nativo): sem o desenho nativo e com uma setinha própria */
+.admin-workspace.ax .aw-form select{-webkit-appearance:none;appearance:none;min-height:42px;padding:10px 36px 10px 12px;line-height:1.3;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235b6876' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;background-size:12px 8px}
+html[data-theme=dark] .admin-workspace.ax .aw-form select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a3a3ab' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* Botões só com ícone (fechar, remover…): cantos arredondados, e o anel de foco acompanha */
+.admin-workspace.ax .aw-icon-button{border-radius:10px}
+.admin-workspace.ax .aw-icon-button:focus-visible{outline:2px solid var(--ax-blue);outline-offset:2px}
+/* O editor abre com o foco nele mesmo (não no X, que ganhava um anel azul logo ao abrir); Tab segue para os campos */
+.admin-workspace.ax .aw-dialog:focus{outline:none}
+/* Linhas de preço: respiro entre um par de campos e o seguinte */
+.admin-workspace.ax .aw-price-rule>.aw-two-columns+.aw-two-columns{margin-top:14px}
+/* Medidas: rótulos Largura/Altura no mesmo tamanho dos outros */
+.admin-workspace.ax .aw-print-size-head{font-size:12px;font-weight:500;color:var(--ax-muted)}
