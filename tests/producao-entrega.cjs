@@ -49,6 +49,13 @@ test('Estrutura da XKey: CAPA/<miolo>.jpg e MIOLO/<miolo>/<lâmina>.jpg; nada fo
  assert.throws(()=>f.productionPath('Lâminas/001.jpg','24x34',0),/miolo/);
 });
 
+test('Miolos: numerados por tamanho; quantidade 2 ocupa dois números (a OS pede lâminas e capa de cada cópia)',()=>{
+ // print da OS de 10/12: 2 álbuns 24x34 de 10 lâminas = 20 lâminas e 2 capas → MIOLO/001, MIOLO/002, CAPA/001, CAPA/002
+ assert.deepEqual(f.mioloNumbers([{size:'24x34',copies:2}]),[[1,2]]);
+ assert.deepEqual(f.mioloNumbers([{size:'24x34',copies:1},{size:'30x22',copies:1},{size:'24x34',copies:3}]),[[1],[1],[2,3,4]]);
+ assert.deepEqual(f.mioloNumbers([{size:'24x34',copies:0},{size:'24x34',copies:NaN}]),[[1],[2]],'sem quantidade conta 1');
+});
+
 test('Regra da produção: 1 JPG de capa e 1 JPG por lâmina aberta',()=>{
  assert.equal(c.productionFormatError({coverMode:'wrap',insideMode:'spread'}),null);
  assert.equal(c.productionFormatError({coverMode:'front',insideMode:'spread'}),null);

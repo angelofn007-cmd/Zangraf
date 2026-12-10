@@ -6,7 +6,7 @@ import {getDatabase} from '../db';
 import {recordOrderEvent} from '../order-events';
 import {producao} from './client';
 import {FtpDeliveryError, openFtp, type FtpTransport} from './ftp';
-import {buildFtpFolder, deleteTemporaryEnabled, parseFtpConfig, productionPath, sizeFolderName, type FtpConfig} from './ftp-config';
+import {buildFtpFolder, deleteTemporaryEnabled, mioloNumbers, parseFtpConfig, productionPath, sizeFolderName, type FtpConfig} from './ftp-config';
 import {laminaCodeFor, type SiteOrderItem} from './mappers';
 import {assertPaid, errorInfo, listProductMaps, logSax, refreshOrderFromSax, sendOrder, SyncError} from './sync';
 import {expectedPrintFiles} from '@/lib/order-rules';
@@ -82,7 +82,8 @@ export async function deliverOrder(orderId: string, {userId = null, budgetMs = D
 
     // Pasta do pedido e, dentro dela, a estrutura da XKey: <tamanho>/CAPA/<miolo>.jpg e <tamanho>/MIOLO/<miolo>/<lâmina>.jpg.
     // Os miolos são numerados 001, 002… dentro de cada tamanho, na ordem dos itens do pedido (sempre igual, então
-    // reenviar grava nos mesmos lugares). Item com quantidade maior que 1 é o mesmo miolo: as cópias vão pela OS.
+    // reenviar grava nos mesmos lugares). A produção conta os JPGs: a OS pede lâminas × quantidade e 1 capa por
+    // álbum, então um item com quantidade 2 vira dois miolos com os mesmos arquivos.
     const root = buildFtpFolder(config.folderTemplate, {os: os!, pedido: orderId.slice(0, 8).toUpperCase()});
     let itemIds = await osItems(os);
     const maps = await listProductMaps();
@@ -91,22 +92,20 @@ export async function deliverOrder(orderId: string, {userId = null, budgetMs = D
       await refreshOrderFromSax(orderId, userId).catch(() => undefined);
       itemIds = await osItems(os);
     }
-    const perSize = new Map<string, number>();
-    const albums = new Map<string, {size: string; idItem: number | null; files: (FileRow & {folder: string; name: string})[]}>();
-    for (const item of items) {
-      const own = files.filter(file => file.item_key === item.id);
-      if (!own.length) continue;
-      const size = sizeFolderName(item.configuration?.size);
-      const miolo = (perSize.get(size) ?? 0) + 1;
-      perSize.set(size, miolo);
+    const withFiles = items.map(item => ({item, own: files.filter(file => file.item_key === item.id)})).filter(entry => entry.own.length);
+    const sizes = withFiles.map(({item}) => sizeFolderName(item.configuration?.size));
+    const numbers = mioloNumbers(withFiles.map(({item}, i) => ({size: sizes[i], copies: Number(item.quantity)})));
+    const albums = new Map<string, {size: string; idItem: number | null; files: (FileRow & {targets: {folder: string; name: string}[]})[]}>();
+    withFiles.forEach(({item, own}, i) => {
+      const size = sizes[i];
       const codigo = laminaCode(item);
       const idItem = codigo ? itemIds.get(codigo) ?? null : null;
       if (config.register && !idItem) throw new SyncError(`A produção não informou o id_item da lâmina (código ${codigo ?? '?'}) na OS ${os}. Ele é preciso para registrar o envio (POST /upload_ftp). Confirme com a Zangraf.`, 409);
-      albums.set(item.id!, {size, idItem, files: own.map(file => {
+      albums.set(item.id!, {size, idItem, files: own.map(file => ({...file, targets: numbers[i].map(miolo => {
         const where = productionPath(file.filename, size, miolo);
-        return {...file, folder: `${root}/${where.folder}`, name: where.name};
-      })});
-    }
+        return {folder: `${root}/${where.folder}`, name: where.name};
+      })}))});
+    });
     if ([...albums.values()].reduce((sum, album) => sum + album.files.length, 0) !== files.length) throw new SyncError('Há arquivos que não pertencem a nenhum item do pedido.', 409);
 
     // 4. Envio ao FTP, arquivo por arquivo (o que já foi entregue não sobe de novo).
@@ -119,8 +118,9 @@ export async function deliverOrder(orderId: string, {userId = null, budgetMs = D
         if (file.blob_deleted_at) throw new SyncError(`A cópia temporária de ${file.filename} já foi apagada e o arquivo não consta como entregue. Peça ao cliente para reenviar o pedido.`, 409);
         const data = await readTemporary(file);
         ftp ??= await (transport ?? openFtp)(config);
-        await ftp.upload(file.folder, file.name, data.bytes);
-        const path = `${file.folder}/${file.name}`;
+        // Todas as cópias antes de marcar o arquivo como entregue; se parar no meio, a próxima tentativa regrava todas.
+        for (const target of file.targets) await ftp.upload(target.folder, target.name, data.bytes);
+        const path = `${file.targets[0].folder}/${file.targets[0].name}` + (file.targets.length > 1 ? ` (+${file.targets.length - 1} cópia${file.targets.length > 2 ? 's' : ''})` : '');
         await db.query('UPDATE zangraf_order_files SET ftp_path=$2,sha256=$3,delivered_at=now(3) WHERE id=$1', [file.id, path, data.sha256]);
         file.delivered_at = new Date().toISOString(); file.ftp_path = path; (file as FileRow & {sha256?: string}).sha256 = data.sha256;
         sent++;
@@ -135,7 +135,7 @@ export async function deliverOrder(orderId: string, {userId = null, budgetMs = D
       for (const album of albums.values()) {
         await producao.registrarUploadFtp(album.idItem!, config.tipo, {
           pasta: `${root}/${album.size}`,
-          arquivos: album.files.map(file => ({nome: file.ftp_path!.slice(`${root}/${album.size}/`.length), bytes: Number(stored.get(file.id)?.size_bytes ?? 0), sha256: String(stored.get(file.id)?.sha256 ?? '')})),
+          arquivos: album.files.flatMap(file => file.targets.map(target => ({nome: `${target.folder}/${target.name}`.slice(`${root}/${album.size}/`.length), bytes: Number(stored.get(file.id)?.size_bytes ?? 0), sha256: String(stored.get(file.id)?.sha256 ?? '')}))),
         });
       }
     }

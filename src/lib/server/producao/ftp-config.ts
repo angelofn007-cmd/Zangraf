@@ -95,3 +95,17 @@ export function productionPath(siteFilename: string, size: string, miolo: number
   if (spread && Number(spread[1]) > 0) return {folder: `${size}/MIOLO/${three(miolo)}`, name: `${three(Number(spread[1]))}.jpg`};
   throw new Error(`O arquivo ${siteFilename} não segue a regra da produção (1 capa e 1 JPG por lâmina aberta).`);
 }
+
+/**
+ * Números dos miolos de cada item, contados dentro de cada tamanho na ordem do pedido. Um item com quantidade N
+ * ocupa N números seguidos (a OS pede as lâminas e a capa de cada cópia).
+ */
+export function mioloNumbers(items: {size: string; copies: number}[]): number[][] {
+  const perSize = new Map<string, number>();
+  return items.map(({size, copies}) => {
+    const count = Number.isInteger(copies) && copies > 0 ? copies : 1;
+    const first = (perSize.get(size) ?? 0) + 1;
+    perSize.set(size, first + count - 1);
+    return Array.from({length: count}, (_, i) => first + i);
+  });
+}
