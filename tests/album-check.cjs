@@ -19,9 +19,9 @@ test('Álbum correto não tem problemas',()=>{
  assert.deepEqual(checkAlbum(album()),[]);
 });
 
-test('Foto pequena demais: borrada (erro) ou no limite (aviso), apontando lâmina e quadro',()=>{
+test('Foto pequena demais: abaixo de 100 DPI borrada (erro), abaixo de 200 no limite (aviso), apontando lâmina e quadro',()=>{
  const project=album();
- project.photos=[photo('a',1200,1800),photo('b',2600,3900)];
+ project.photos=[photo('a',600,900),photo('b',1600,2400)]; // 51 e 135 DPI
  const issues=checkAlbum(project);
  const low=issues.find(i=>i.kind==='low-dpi'),limit=issues.find(i=>i.kind==='limit-dpi');
  assert.equal(low.level,'error');assert.equal(low.page,0);assert.equal(low.frame,0);

@@ -49,9 +49,10 @@ test('Resolução efetiva considera o tamanho impresso e o zoom',()=>{
 
 test('Níveis de alerta de resolução',()=>{
  assert.equal(resolutionLevel(300,300),'ok');
- assert.equal(resolutionLevel(226,300),'ok');
- assert.equal(resolutionLevel(200,300),'limit');
- assert.equal(resolutionLevel(149,300),'low');
+ assert.equal(resolutionLevel(200,300),'ok','200 DPI ou mais: sem aviso');
+ assert.equal(resolutionLevel(199,300),'limit','abaixo de 200: amarelo');
+ assert.equal(resolutionLevel(100,300),'limit');
+ assert.equal(resolutionLevel(99,300),'low','abaixo de 100: vermelho');
  assert.equal(resolutionLevel(undefined,300),'ok');
 });
 

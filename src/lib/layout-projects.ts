@@ -220,10 +220,11 @@ export function effectiveDpi(photo:{width?:number;height?:number}|undefined,imag
  return Math.min(crop.width/(imageWidthMm/25.4),crop.height/(imageHeightMm/25.4));
 }
 export type ResolutionLevel='ok'|'limit'|'low';
-/** Abaixo de 50% da resolução de impressão a foto fica visivelmente borrada; abaixo de 75% perde nitidez. */
-export function resolutionLevel(dpi:number|undefined,targetDpi:number):ResolutionLevel{
+/** Regra da Zangraf (10/12/2026): abaixo de 100 DPI aviso vermelho (borrada); abaixo de 200, amarelo (perde nitidez); 200 ou mais, sem aviso. */
+export const LOW_DPI=100,LIMIT_DPI=200;
+export function resolutionLevel(dpi:number|undefined,_targetDpi?:number):ResolutionLevel{
  if(dpi===undefined)return 'ok';
- return dpi<targetDpi*.5?'low':dpi<targetDpi*.75?'limit':'ok';
+ return dpi<LOW_DPI?'low':dpi<LIMIT_DPI?'limit':'ok';
 }
 export function copyProject(project:LayoutProject):LayoutProject {
  const {cartItemId: _cart, ...original}=project;
