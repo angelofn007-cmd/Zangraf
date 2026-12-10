@@ -15,3 +15,4 @@ confete.m4a     "partypopper.flac" (Streety)           https://freesound.org/s/2
 tcharam.m4a     "Tada Fanfare A" (plasterbrain)        https://freesound.org/s/397355/
 oba.m4a         "yay.mp3" (Disarmenemyships)           https://freesound.org/s/563845/
 pronto.m4a      "success 1" (Leszek_Szary)             https://freesound.org/s/171671/
+tesoura.m4a     "Tesoura.wav" (gravação fornecida pela Zangraf), silêncio do começo e do fim cortado, 6 cortes

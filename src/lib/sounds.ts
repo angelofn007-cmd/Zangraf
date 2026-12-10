@@ -4,7 +4,7 @@
  * - `playIntroSounds`: abertura da prévia (impressora, caixa, fita, caminhão, buzina, freio, campainha e surpresa),
  *   sincronizada com a animação de 8 s de `diagrammer-intro`.
  */
-const SOUND_NAMES = ['impressora', 'whoosh', 'aba', 'caixa', 'fita', 'caminhao', 'freio', 'buzina', 'campainha', 'confete', 'tcharam', 'oba', 'pronto'] as const;
+const SOUND_NAMES = ['impressora', 'whoosh', 'aba', 'caixa', 'fita', 'caminhao', 'freio', 'buzina', 'campainha', 'confete', 'tcharam', 'oba', 'pronto', 'tesoura'] as const;
 type SoundName = typeof SOUND_NAMES[number];
 
 let context: AudioContext | undefined;
@@ -98,13 +98,16 @@ type ClipOptions = {
  rate?: number;
  /** Curva de velocidade [segundos depois do início, velocidade], para acelerar ou frear (motor). */
  rateCurve?: [number, number][];
+ /** De onde começar no arquivo (s), para tocar só um trecho. */
+ offset?: number;
 };
 
 /** Toca um som no instante `at` (tempo do áudio). Se esse instante já passou, começa do ponto certo; se já acabou, não toca. */
 function playClip(ctx: AudioContext, out: AudioNode, buffer: AudioBuffer | null, at: number, opts: ClipOptions = {}) {
  if (!buffer) return;
  const rate = opts.rate ?? 1;
- const length = Math.min(opts.duration ?? buffer.duration / rate, buffer.duration / rate);
+ const offset = Math.min(Math.max(0, opts.offset ?? 0), buffer.duration);
+ const length = Math.min(opts.duration ?? (buffer.duration - offset) / rate, (buffer.duration - offset) / rate);
  const now = ctx.currentTime, late = Math.max(0, now - at);
  if (late >= length - .02) return;
  const start = at + late;
@@ -118,7 +121,7 @@ function playClip(ctx: AudioContext, out: AudioNode, buffer: AudioBuffer | null,
  gain.gain.setValueAtTime(volume, Math.max(start + .03, end - fade));
  gain.gain.linearRampToValueAtTime(0, end);
  src.connect(gain).connect(out);
- src.start(start, late * rate);
+ src.start(start, offset + late * rate);
  src.stop(end + .02);
 }
 
@@ -314,12 +317,15 @@ function throttle(name: string, ctx: AudioContext, gap: number) {
  lastPlayed.set(name, now);
  return true;
 }
+/** Início de cada um dos 6 cortes (abre e fecha) da gravação tesoura.m4a, em segundos; cada corte dura ~0,33 s. */
+const SCISSOR_CUTS = [.057, .567, 1.237, 2.042, 2.852, 3.412];
+let scissorTurn = 0;
 /** Notas dos quadros encaixando (pentatônica de dó, sobe a cada quadro). */
 const PLINK = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093, 2349.3, 2637];
 
 export const buildSounds = {
  /** Deixa a impressora e o "pronto" baixados antes de precisar. */
- preload() { preloadSounds(['impressora', 'pronto']); },
+ preload() { preloadSounds(['impressora', 'pronto', 'tesoura']); },
  /** Foto caindo na mesa: papel batendo. */
  toss() {
   const b = bus(); if (!b || !throttle('toss', b.ctx, .06)) return;
@@ -343,9 +349,18 @@ export const buildSounds = {
   tone(b.ctx, b.out, at, {freq: 1568, type: 'triangle', peak: .16, decay: .06});
   tone(b.ctx, b.out, at + .085, {freq: 2093, type: 'triangle', peak: .18, decay: .1});
  },
- /** Tesoura: lâminas abrindo e fechando duas vezes (tchic-tchac). */
+ /** Tesoura: um dos 6 cortes da gravação da Zangraf (tesoura.m4a), um diferente a cada vez. */
  snip() {
   const b = bus(); if (!b || !throttle('snip', b.ctx, .2)) return;
+  const {ctx, out} = b, at = ctx.currentTime + .01, cut = SCISSOR_CUTS[scissorTurn++ % SCISSOR_CUTS.length];
+  // A gravação chega a 0 dBFS: volume menor para ficar no nível dos outros sons. Sem o arquivo, a tesoura sintetizada.
+  void load(ctx, 'tesoura').then(buffer => buffer
+   ? playClip(ctx, out, buffer, at, {offset: cut, duration: .36, volume: .7, fadeOut: .05})
+   : buildSounds.snipSynth());
+ },
+ /** Tesoura sintetizada (reserva, se a gravação não carregar): lâminas abrindo e fechando duas vezes. */
+ snipSynth() {
+  const b = bus(); if (!b) return;
   const at = b.ctx.currentTime + .01;
   for (const [t, f] of [[0, 3200], [.11, 4200], [.26, 3000], [.37, 4000]] as const) {
    const closing = f > 3500;
