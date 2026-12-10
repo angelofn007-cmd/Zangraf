@@ -93,7 +93,7 @@ BETTER_AUTH_URL=https://endereco-do-site
    | `PRODUCAO_WEBHOOK_SECRET` | 32 caracteres aleatórios (gerados na hora) |
    | `PRODUCAO_FTP_HOST`, `PRODUCAO_FTP_PORTA`, `PRODUCAO_FTP_USUARIO`, `PRODUCAO_FTP_SENHA` | o acesso ao FTP |
    | `PRODUCAO_FTP_SEGURANCA` | `explicita` (padrão); `nenhuma` só se o FTP não aceitar FTPS |
-   | `PRODUCAO_FTP_TIPO`, `PRODUCAO_FTP_PASTA` | só se a Zangraf pedir algo diferente de `P` e `{os}/{item}/{album}` |
+   | `PRODUCAO_FTP_TIPO`, `PRODUCAO_FTP_PASTA` | pasta do pedido, padrão `{os}`; dentro dela vão `<tamanho>/CAPA/001.jpg` e `<tamanho>/MIOLO/001/001.jpg` |
    | `CRON_SECRET` | 32 caracteres aleatórios (a rotina diária de novas tentativas) |
 
 6. **Publicar** o ramo `mysql-sax` no `main`. A Vercel publica e, na publicação, prepara o banco.
@@ -109,7 +109,7 @@ BETTER_AUTH_URL=https://endereco-do-site
 - [ ] Admin → Produção: "Conectada", FTP "configurado", envio automático "ao confirmar o pagamento integral".
 - [ ] Fazer um **pedido de teste pequeno**, lançar o pagamento e abrir **Ver acompanhamento**:
       os itens do checklist verdes, a OS gerada, "Entregue à produção" e os JPGs no FTP.
-- [ ] Conferir com a Zangraf se os arquivos chegaram na pasta certa e com o nome certo (`CAPA.jpg`, `LAMINA01.jpg`…).
+- [ ] Conferir com a Zangraf se os arquivos chegaram na pasta certa e com o nome certo (`24x34/CAPA/001.jpg`, `24x34/MIOLO/001/001.jpg`…).
 - [ ] Em "Meus pedidos" (conta do cliente): situação e histórico aparecem.
 
 ## Se der errado: como voltar
@@ -123,5 +123,5 @@ Pedidos feitos depois da mudança ficam só no MySQL; nesse caso, fale com o des
 |---|---|
 | Enviar só pelo botão, não automático | `PRODUCAO_ENVIO_AUTOMATICO=nao` |
 | Manter a cópia temporária dos JPGs depois da entrega | `PRODUCAO_APAGAR_TEMPORARIOS=nao` |
-| Outra estrutura de pastas no FTP | `PRODUCAO_FTP_PASTA` (marcadores `{os}` `{item}` `{codigo}` `{pedido}` `{n}` `{album}`) |
-| Não chamar o `/upload_ftp` | `PRODUCAO_FTP_REGISTRAR=nao` |
+| Outra estrutura de pastas no FTP | `PRODUCAO_FTP_PASTA` (marcadores `{os}` `{pedido}`; o que vem dentro é fixo) |
+| Chamar também o `/upload_ftp` | `PRODUCAO_FTP_REGISTRAR=sim` |

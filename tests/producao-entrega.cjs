@@ -7,12 +7,12 @@ test('FTP: desligado sem endereço, usuário ou senha; padrões seguros',()=>{
  assert.equal(f.parseFtpConfig({}),null);
  assert.equal(f.parseFtpConfig({...base,PRODUCAO_FTP_SENHA:''}),null);
  const cfg=f.parseFtpConfig(base);
- assert.deepEqual({port:cfg.port,security:cfg.security,folder:cfg.folderTemplate,tipo:cfg.tipo,register:cfg.register},{port:21,security:'explicita',folder:'{os}/{item}/{album}',tipo:'P',register:true});
+ assert.deepEqual({port:cfg.port,security:cfg.security,folder:cfg.folderTemplate,tipo:cfg.tipo,register:cfg.register},{port:21,security:'explicita',folder:'{os}',tipo:'P',register:false});
  assert.equal(f.parseFtpConfig({...base,PRODUCAO_FTP_SEGURANCA:'Implícita'}).security,'implicita');
  assert.equal(f.parseFtpConfig({...base,PRODUCAO_FTP_SEGURANCA:'talvez'}),null,'segurança desconhecida não liga');
  assert.equal(f.parseFtpConfig({...base,PRODUCAO_FTP_PORTA:'99999'}),null);
  assert.equal(f.parseFtpConfig({...base,PRODUCAO_FTP_PASTA:'../{os}'}),null,'pasta não sobe diretórios');
- assert.equal(f.parseFtpConfig({...base,PRODUCAO_FTP_REGISTRAR:'nao'}).register,false);
+ assert.equal(f.parseFtpConfig({...base,PRODUCAO_FTP_REGISTRAR:'sim'}).register,true,'registro no /upload_ftp só quando pedido');
  assert.equal(f.parseFtpConfig({...base,PRODUCAO_FTP_HOST:'ftp.x.com/../'}),null);
 });
 
@@ -26,19 +26,27 @@ test('Envio automático e limpeza ligados por padrão; "nao" desliga',()=>{
  assert.equal(f.deleteTemporaryEnabled({}),true);assert.equal(f.deleteTemporaryEnabled({PRODUCAO_APAGAR_TEMPORARIOS:'nao'}),false);
 });
 
-test('Pasta do álbum no FTP: <OS>/<id_item>/<pasta>, sem acentos nem barras',()=>{
- assert.equal(f.buildFtpFolder('{os}/{item}/{album}',{os:123,item:456,pedido:'ABCD1234',n:1,album:'P ABCD1234-1'}),'/123/456/P ABCD1234-1');
- assert.equal(f.buildFtpFolder('{os}/{album}',{os:9,pedido:'x',n:2,album:'Álbum/da Ana'}),'/9/Album-da Ana');
- assert.throws(()=>f.buildFtpFolder('{os}/{item}/{album}',{os:9,item:null,pedido:'x',n:1,album:'a'}),/id_item/);
- assert.equal(f.albumFolderName('a1b2c3d4-0000-0000-0000-000000000000',3),'PA1B2C3D4-3');
+test('Pasta do pedido no FTP: o número da OS, sem acentos nem barras',()=>{
+ assert.equal(f.buildFtpFolder('{os}',{os:127692,pedido:'ABCD1234'}),'/127692');
+ assert.equal(f.buildFtpFolder('site/{os}',{os:9,pedido:'x'}),'/site/9');
+ assert.equal(f.buildFtpFolder('{pedido}',{os:9,pedido:'Á/b'}),'/A-b');
+ assert.throws(()=>f.buildFtpFolder('{os}/{item}',{os:9,pedido:'x'}),/não existe/);
 });
 
-test('Nome do JPG no FTP: CAPA.jpg e LAMINA01.jpg; nada fora da regra',()=>{
- assert.equal(f.ftpFileName('Capa/capa-inteira.jpg'),'CAPA.jpg');
- assert.equal(f.ftpFileName('Capa/capa-frente.jpg'),'CAPA.jpg');
- assert.equal(f.ftpFileName('Lâminas/001.jpg'),'LAMINA01.jpg');
- assert.equal(f.ftpFileName('Lâminas/120.jpg'),'LAMINA120.jpg');
- for(const bad of ['Capa/capa-verso.jpg','Páginas/001.jpg','Lâminas/000.jpg','../x.jpg'])assert.throws(()=>f.ftpFileName(bad),/regra/,bad);
+test('Pasta do tamanho: "24 × 34 cm" vira "24x34"',()=>{
+ assert.equal(f.sizeFolderName('24 × 34 cm'),'24x34');
+ assert.equal(f.sizeFolderName('30 × 22 cm'),'30x22');
+ assert.equal(f.sizeFolderName('20x30'),'20x30');
+ for(const bad of [undefined,'','grande','24 × 34 × 2'])assert.throws(()=>f.sizeFolderName(bad),/formato/,String(bad));
+});
+
+test('Estrutura da XKey: CAPA/<miolo>.jpg e MIOLO/<miolo>/<lâmina>.jpg; nada fora da regra',()=>{
+ assert.deepEqual(f.productionPath('Capa/capa-inteira.jpg','24x34',1),{folder:'24x34/CAPA',name:'001.jpg'});
+ assert.deepEqual(f.productionPath('Capa/capa-frente.jpg','24x34',12),{folder:'24x34/CAPA',name:'012.jpg'});
+ assert.deepEqual(f.productionPath('Lâminas/001.jpg','24x34',1),{folder:'24x34/MIOLO/001',name:'001.jpg'});
+ assert.deepEqual(f.productionPath('Lâminas/25.jpg','30x22',3),{folder:'30x22/MIOLO/003',name:'025.jpg'});
+ for(const bad of ['Capa/capa-verso.jpg','Páginas/001.jpg','Lâminas/000.jpg','../x.jpg'])assert.throws(()=>f.productionPath(bad,'24x34',1),/regra/,bad);
+ assert.throws(()=>f.productionPath('Lâminas/001.jpg','24x34',0),/miolo/);
 });
 
 test('Regra da produção: 1 JPG de capa e 1 JPG por lâmina aberta',()=>{

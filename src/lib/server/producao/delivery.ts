@@ -6,7 +6,7 @@ import {getDatabase} from '../db';
 import {recordOrderEvent} from '../order-events';
 import {producao} from './client';
 import {FtpDeliveryError, openFtp, type FtpTransport} from './ftp';
-import {albumFolderName, buildFtpFolder, deleteTemporaryEnabled, ftpFileName, parseFtpConfig, type FtpConfig} from './ftp-config';
+import {buildFtpFolder, deleteTemporaryEnabled, parseFtpConfig, productionPath, sizeFolderName, type FtpConfig} from './ftp-config';
 import {laminaCodeFor, type SiteOrderItem} from './mappers';
 import {assertPaid, errorInfo, listProductMaps, logSax, refreshOrderFromSax, sendOrder, SyncError} from './sync';
 import {expectedPrintFiles} from '@/lib/order-rules';
@@ -80,25 +80,33 @@ export async function deliverOrder(orderId: string, {userId = null, budgetMs = D
     const config = getFtpConfig();
     if (!config) throw new SyncError(`OS ${os} gerada. Falta configurar o FTP da produção (PRODUCAO_FTP_HOST, PRODUCAO_FTP_USUARIO e PRODUCAO_FTP_SENHA) para enviar os ${files.length} JPGs.`, 503);
 
-    // Pasta de cada álbum: precisa do id_item da produção quando o modelo usa {item} ou quando registra o envio.
-    const needsItem = config.folderTemplate.includes('{item}') || config.register;
+    // Pasta do pedido e, dentro dela, a estrutura da XKey: <tamanho>/CAPA/<miolo>.jpg e <tamanho>/MIOLO/<miolo>/<lâmina>.jpg.
+    // Os miolos são numerados 001, 002… dentro de cada tamanho, na ordem dos itens do pedido (sempre igual, então
+    // reenviar grava nos mesmos lugares). Item com quantidade maior que 1 é o mesmo miolo: as cópias vão pela OS.
+    const root = buildFtpFolder(config.folderTemplate, {os: os!, pedido: orderId.slice(0, 8).toUpperCase()});
     let itemIds = await osItems(os);
     const maps = await listProductMaps();
     const laminaCode = (item: SiteOrderItem) => laminaCodeFor(maps, item);
-    if (needsItem && items.some(item => { const code = laminaCode(item); return code && !itemIds.get(code); })) {
+    if (config.register && items.some(item => { const code = laminaCode(item); return code && !itemIds.get(code); })) {
       await refreshOrderFromSax(orderId, userId).catch(() => undefined);
       itemIds = await osItems(os);
     }
-    const albums = new Map<string, {folder: string; idItem: number | null; files: FileRow[]}>();
-    items.forEach((item, index) => {
+    const perSize = new Map<string, number>();
+    const albums = new Map<string, {size: string; idItem: number | null; files: (FileRow & {folder: string; name: string})[]}>();
+    for (const item of items) {
       const own = files.filter(file => file.item_key === item.id);
-      if (!own.length) return;
+      if (!own.length) continue;
+      const size = sizeFolderName(item.configuration?.size);
+      const miolo = (perSize.get(size) ?? 0) + 1;
+      perSize.set(size, miolo);
       const codigo = laminaCode(item);
       const idItem = codigo ? itemIds.get(codigo) ?? null : null;
       if (config.register && !idItem) throw new SyncError(`A produção não informou o id_item da lâmina (código ${codigo ?? '?'}) na OS ${os}. Ele é preciso para registrar o envio (POST /upload_ftp). Confirme com a Zangraf.`, 409);
-      const folder = buildFtpFolder(config.folderTemplate, {os: os!, item: idItem, codigo, pedido: orderId.slice(0, 8).toUpperCase(), n: index + 1, album: albumFolderName(orderId, index + 1)});
-      albums.set(item.id, {folder, idItem, files: own});
-    });
+      albums.set(item.id!, {size, idItem, files: own.map(file => {
+        const where = productionPath(file.filename, size, miolo);
+        return {...file, folder: `${root}/${where.folder}`, name: where.name};
+      })});
+    }
     if ([...albums.values()].reduce((sum, album) => sum + album.files.length, 0) !== files.length) throw new SyncError('Há arquivos que não pertencem a nenhum item do pedido.', 409);
 
     // 4. Envio ao FTP, arquivo por arquivo (o que já foi entregue não sobe de novo).
@@ -110,23 +118,24 @@ export async function deliverOrder(orderId: string, {userId = null, budgetMs = D
         if (Date.now() - started > budgetMs) return await partial(orderId, os, sent, files.length, sent > before);
         if (file.blob_deleted_at) throw new SyncError(`A cópia temporária de ${file.filename} já foi apagada e o arquivo não consta como entregue. Peça ao cliente para reenviar o pedido.`, 409);
         const data = await readTemporary(file);
-        const name = ftpFileName(file.filename);
         ftp ??= await (transport ?? openFtp)(config);
-        await ftp.upload(album.folder, name, data.bytes);
-        await db.query('UPDATE zangraf_order_files SET ftp_path=$2,sha256=$3,delivered_at=now(3) WHERE id=$1', [file.id, `${album.folder}/${name}`, data.sha256]);
-        file.delivered_at = new Date().toISOString(); file.ftp_path = `${album.folder}/${name}`; (file as FileRow & {sha256?: string}).sha256 = data.sha256;
+        await ftp.upload(file.folder, file.name, data.bytes);
+        const path = `${file.folder}/${file.name}`;
+        await db.query('UPDATE zangraf_order_files SET ftp_path=$2,sha256=$3,delivered_at=now(3) WHERE id=$1', [file.id, path, data.sha256]);
+        file.delivered_at = new Date().toISOString(); file.ftp_path = path; (file as FileRow & {sha256?: string}).sha256 = data.sha256;
         sent++;
       }
     }
     ftp?.close(); ftp = null;
 
-    // 5. Registro na produção (POST /upload_ftp/<id_item>/<tipo>) de cada álbum.
+    // 5. Registro na produção (POST /upload_ftp/<id_item>/<tipo>) de cada álbum, só com PRODUCAO_FTP_REGISTRAR=sim.
+    //    Nomes relativos à pasta do tamanho (CAPA/001.jpg, MIOLO/001/001.jpg).
     if (config.register) {
       const stored = new Map((await db.query('SELECT id,sha256,size_bytes FROM zangraf_order_files WHERE order_id=$1', [orderId])).rows.map(row => [String(row.id), row]));
       for (const album of albums.values()) {
         await producao.registrarUploadFtp(album.idItem!, config.tipo, {
-          pasta: album.folder,
-          arquivos: album.files.map(file => ({nome: file.ftp_path!.split('/').at(-1)!, bytes: Number(stored.get(file.id)?.size_bytes ?? 0), sha256: String(stored.get(file.id)?.sha256 ?? '')})),
+          pasta: `${root}/${album.size}`,
+          arquivos: album.files.map(file => ({nome: file.ftp_path!.slice(`${root}/${album.size}/`.length), bytes: Number(stored.get(file.id)?.size_bytes ?? 0), sha256: String(stored.get(file.id)?.sha256 ?? '')})),
         });
       }
     }
