@@ -67,30 +67,40 @@ export type FrenetQuoteBody = {
   ShippingItemArray: {Weight: number; Height: number; Width: number; Length: number; Quantity: number; SKU: string; isFragile: boolean}[];
 };
 
-/** Corpo da cotação, ou null se algum item não tem caixa cadastrada. */
 /** Tamanho sem depender da orientação: "34 × 24 cm" e "24 × 34 cm" viram "24x34". */
 const sizeKey = (size: string) => (size.match(/\d+(?:[.,]\d+)?/g) ?? []).map(n => Number(n.replace(',', '.'))).sort((a, b) => a - b).join('x');
 
 /**
- * Estojos que viajam dentro da caixa de um álbum do mesmo tamanho: o peso máximo do álbum já conta o estojo.
- * Devolve, por linha de estojo, quantos vão junto (no máximo um estojo por álbum).
+ * Estojos que viajam dentro da caixa de um álbum do mesmo tamanho (no máximo um por álbum).
+ * Devolve quantos estojos de cada linha vão junto e, por linha de álbum, quantos estojos ela leva e o peso de cada um
+ * (o peso do estojo soma no peso da caixa do álbum; a caixa é a mesma).
  */
-function casesInsideAlbums(lines: readonly ShippingLine[]): Map<number, number> {
+function casesInsideAlbums(lines: readonly ShippingLine[], rules: readonly PackageRule[]) {
   const albums = new Map<string, number>();
   for (const line of lines) if (kindOf(line.product) === 'album') albums.set(sizeKey(line.configuration.size), (albums.get(sizeKey(line.configuration.size)) ?? 0) + line.quantity);
   const inside = new Map<number, number>();
+  const weights = new Map<string, number[]>();
   lines.forEach((line, index) => {
     if (kindOf(line.product) !== 'case') return;
     const key = sizeKey(line.configuration.size), free = albums.get(key) ?? 0, n = Math.min(free, line.quantity);
-    if (n > 0) { inside.set(index, n); albums.set(key, free - n); }
+    if (n <= 0) return;
+    inside.set(index, n); albums.set(key, free - n);
+    const weight = packageFor(line.product, line.configuration, rules)?.weightKg ?? 0;
+    weights.set(key, [...(weights.get(key) ?? []), ...Array(n).fill(weight)]);
   });
-  return inside;
+  return {inside, weights};
 }
 
+/** Corpo da cotação, ou null se algum item não tem caixa cadastrada. */
 export function buildQuoteBody(sellerCep: string, recipientCep: string, lines: readonly ShippingLine[], rules: readonly PackageRule[]): FrenetQuoteBody | null {
   const items: FrenetQuoteBody['ShippingItemArray'] = [];
   let invoiceCents = 0;
-  const inside = casesInsideAlbums(lines);
+  const {inside, weights} = casesInsideAlbums(lines, rules);
+  const push = (pkg: ShippingPackage, quantity: number, sku: string, extraKg = 0) => items.push({
+    Weight: Math.round((pkg.weightKg + extraKg) * 1000) / 1000,
+    Height: Math.ceil(pkg.heightCm * 10) / 10, Width: Math.ceil(pkg.widthCm * 10) / 10, Length: Math.ceil(pkg.lengthCm * 10) / 10,
+    Quantity: quantity, SKU: sku, isFragile: false,
+  });
   for (const [index, line] of lines.entries()) {
     if (!Number.isInteger(line.quantity) || line.quantity < 1) return null;
     invoiceCents += line.amountCents * line.quantity;
@@ -98,11 +108,12 @@ export function buildQuoteBody(sellerCep: string, recipientCep: string, lines: r
     if (quantity === 0) continue;
     const pkg = packageFor(line.product, line.configuration, rules);
     if (!pkg) return null;
-    items.push({
-      Weight: Math.round(pkg.weightKg * 1000) / 1000,
-      Height: Math.ceil(pkg.heightCm * 10) / 10, Width: Math.ceil(pkg.widthCm * 10) / 10, Length: Math.ceil(pkg.lengthCm * 10) / 10,
-      Quantity: quantity, SKU: line.product.id, isFragile: false,
-    });
+    if (kindOf(line.product) !== 'album') { push(pkg, quantity, line.product.id); continue; }
+    // Álbuns que levam estojo dentro: uma caixa por álbum com o peso do estojo somado; os outros, sem.
+    const cases = weights.get(sizeKey(line.configuration.size)) ?? [];
+    const withCase = cases.splice(0, Math.min(quantity, cases.length));
+    for (const weight of withCase) push(pkg, 1, line.product.id, weight);
+    if (quantity > withCase.length) push(pkg, quantity - withCase.length, line.product.id);
   }
   if (!items.length) return null;
   return {SellerCEP: sellerCep, RecipientCEP: recipientCep, ShipmentInvoiceValue: invoiceCents / 100, RecipientCountry: 'BR', ShippingItemArray: items};

@@ -32,34 +32,40 @@ test('Corpo da Frenet: valor da nota e itens; sem caixa para algum item, não co
  const body=s.buildQuoteBody('16200773','01310100',[{product:album,configuration:cfg(),quantity:2,amountCents:45990},{product:estojo,configuration:cfg('',undefined),quantity:1,amountCents:12000}],rules);
  assert.equal(body.SellerCEP,'16200773');assert.equal(body.RecipientCEP,'01310100');assert.equal(body.RecipientCountry,'BR');
  assert.equal(body.ShipmentInvoiceValue,1039.8);
- assert.deepEqual(body.ShippingItemArray[0],{Weight:1.9,Height:9,Width:30,Length:37,Quantity:2,SKU:'album-24x30-acrilico',isFragile:false});
+ assert.deepEqual(body.ShippingItemArray,[{Weight:2.5,Height:9,Width:30,Length:37,Quantity:1,SKU:'album-24x30-acrilico',isFragile:false},{Weight:1.9,Height:9,Width:30,Length:37,Quantity:1,SKU:'album-24x30-acrilico',isFragile:false}],'um álbum leva o estojo (peso somado), o outro vai sem');
  assert.equal(s.buildQuoteBody('16200773','01310100',[{product:{...estojo,kind:'accessory'},configuration:cfg(),quantity:1,amountCents:1}],rules),null);
  assert.equal(s.buildQuoteBody('16200773','01310100',[],rules),null);
 });
 
 test('Estojo do mesmo tamanho vai dentro da caixa do álbum; estojo a mais ou de outro tamanho vai separado',()=>{
  const one=s.buildQuoteBody('16200773','01310100',[{product:album,configuration:cfg(),quantity:2,amountCents:45990},{product:estojo,configuration:cfg('',undefined),quantity:1,amountCents:12000}],rules);
- assert.equal(one.ShippingItemArray.length,1,'o estojo vai junto com um dos álbuns');
+ assert.deepEqual(one.ShippingItemArray.map(i=>[i.Weight,i.Quantity]),[[2.5,1],[1.9,1]],'o estojo vai junto com um dos álbuns e soma o peso dele');
  assert.equal(one.ShipmentInvoiceValue,1039.8,'o valor do estojo continua na nota');
  const extra=s.buildQuoteBody('16200773','01310100',[{product:album,configuration:cfg(),quantity:1,amountCents:1},{product:estojo,configuration:cfg('',undefined),quantity:3,amountCents:1}],rules);
  assert.equal(extra.ShippingItemArray[1].Quantity,2,'só um estojo por álbum vai junto');
  const rotated=s.buildQuoteBody('16200773','01310100',[{product:album,configuration:{...cfg(),size:'30 × 24 cm'},quantity:1,amountCents:1},{product:estojo,configuration:cfg('',undefined),quantity:1,amountCents:1}],[{kind:'album',weightKg:1,heightCm:1,widthCm:1,lengthCm:1},...rules]);
  assert.equal(rotated.ShippingItemArray.length,1,'30 × 24 e 24 × 30 são o mesmo tamanho');
+ assert.equal(rotated.ShippingItemArray[0].Weight,1.6,'1 kg do álbum + 0,6 kg do estojo');
  const other=s.buildQuoteBody('16200773','01310100',[{product:album,configuration:cfg(),quantity:1,amountCents:1},{product:estojo,configuration:{...cfg('',undefined),size:'30 × 30 cm'},quantity:1,amountCents:1}],rules);
  assert.equal(other.ShippingItemArray.length,2);
 });
 
-test('Tabela da Zangraf: peso máximo do tamanho (7 kg; vidro 30 × 30 e 30 × 40, 17 kg), qualquer quantidade de lâminas',()=>{
+test('Tabela da Zangraf (10/12): capa do tamanho + lâmina × quantidade, qualquer gramatura; caixa +5 cm de cada lado; estojo 1,5 kg',()=>{
  const {SHIPPING_PACKAGES:t}=load('src/lib/shipping-packages.ts');
  const a=(id,size)=>({...album,id,options:{...album.options,sizes:[size]}});
  const pk=(p,size,sheets='10 lâminas',stock='500 g')=>s.packageFor(p,{size,sheets,cover:'',finish:'',stock},t);
- for (const size of ['22 × 30 cm','30 × 22 cm','24 × 24 cm','24 × 30 cm','24 × 34 cm','34 × 24 cm','30 × 30 cm','30 × 40 cm']) {
-  assert.equal(pk(a('album-x',size),size).weightKg,7,size);
-  assert.deepEqual(pk(a('album-x',size),size,'60 lâminas','800 g'),pk(a('album-x',size),size),'10 ou 60 lâminas: mesmo peso');
+ const near=(x,y,msg)=>assert.ok(Math.abs(x-y)<1e-9,`${msg}: ${x} ≠ ${y}`);
+ const table={'22 × 30 cm':[0.6,0.03755,32,40],'24 × 24 cm':[0.65,0.03755,34,34],'24 × 30 cm':[0.6,0.05347,34,40],'24 × 34 cm':[0.65,0.05347,34,44],
+  '30 × 22 cm':[0.65,0.04528,40,32],'30 × 30 cm':[0.65,0.08137,40,40],'30 × 40 cm':[0.75,0.08137,40,50],'34 × 24 cm':[0.6,0.06837,44,34]};
+ for (const [size,[capa,lamina,w,l]] of Object.entries(table)) {
+  const p20=pk(a('album-x',size),size,'20 lâminas','800 g');
+  near(p20.weightKg,capa+20*lamina,size);
+  assert.deepEqual([p20.widthCm,p20.lengthCm,p20.heightCm],[w,l,15],size);
+  assert.deepEqual(pk(a('album-x',size),size,'20 lâminas','500 g'),p20,'500 g ou 800 g: mesmo peso');
+  assert.equal(pk({...estojo,id:'estojo'},size,'',undefined).weightKg,1.5,size);
  }
- assert.equal(pk(a('album-30x30-vidro','30 × 30 cm'),'30 × 30 cm').weightKg,17);
- assert.equal(pk(a('album-30x40-vidro','30 × 40 cm'),'30 × 40 cm').weightKg,17);
- for (const size of ['24 × 24 cm','30 × 30 cm','34 × 24 cm']) assert.ok(pk({...estojo,id:'estojo'},size,'',undefined),size);
+ near(pk(a('album-x','24 × 34 cm'),'24 × 34 cm','20 lâminas').weightKg,1.7194,'exemplo: 24 × 34 com 20 lâminas');
+ near(pk(a('album-30x30-vidro','30 × 30 cm'),'30 × 30 cm','10 lâminas').weightKg,0.65+10*0.08137,'vidro segue a mesma tabela');
  assert.ok(pk({...album,id:'bolacha-redonda-10x10',kind:'accessory'},'10 × 10 cm','',undefined));
 });
 
