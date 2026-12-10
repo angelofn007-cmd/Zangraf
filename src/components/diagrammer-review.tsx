@@ -60,7 +60,7 @@ export function AlbumReview({project, issues, checking, blocked, dismissed, onDi
           <button type="button" className="dr-x" aria-label={'Fechar aviso: ' + info.title} title="Fechar aviso" onClick={() => onDismiss(groupKey(group))}><X size={16}/></button>
         </li>;
       })}</ul>}
-      <div className="dr-foot"><button type="button" className="dr-finish" disabled={checking || !!blocked} onClick={onFinish}>Finalizar<ArrowRight size={19} aria-hidden="true"/></button></div>
+      <div className="dr-foot"><button type="button" className="dr-finish" disabled={checking || !!blocked} onClick={onFinish}><span className="zg-ring" aria-hidden="true"/>Finalizar<ArrowRight size={19} aria-hidden="true"/></button></div>
     </div>
   </dialog>;
 }

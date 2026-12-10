@@ -34,7 +34,7 @@ export function HomeHero({title}: {title: string}) {
     </h1>
     <p className="zg-press-lead zg-press-in">Você monta online. Nós imprimimos e entregamos.</p>
     <div className="zg-press-actions zg-press-in">
-      <Link className="zg-press-cta" href="/albuns">Criar meu álbum<ArrowRight size={18} strokeWidth={2} aria-hidden="true"/></Link>
+      <Link className="zg-press-cta" href="/albuns"><span className="zg-glow" aria-hidden="true"/><span className="zg-ring" aria-hidden="true"/>Criar meu álbum<ArrowRight size={18} strokeWidth={2} aria-hidden="true"/></Link>
       <a className="zg-press-more" href="#colecoes">Ver a coleção<ArrowDown size={16} strokeWidth={2} aria-hidden="true"/></a>
     </div>
 

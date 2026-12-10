@@ -2966,22 +2966,26 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-studio .dm-upload-more:hover:not(:disabled),.dm-studio .dm-upload-more:active:not(:disabled){border-color:#3a3a42;background:#3a3a42;box-shadow:var(--dm-ink-shadow-up)}
 .dm-studio .dm-select-all.is-on,.dm-studio .dm-select-all.is-on:hover:not(:disabled){border-color:var(--hp-blue);background:var(--hp-blue);box-shadow:inset 0 1px 4px rgba(0,0,0,.35),0 0 14px rgba(26,138,232,.45);animation:none}
 
-/* Anel de luz: preto com anel azul, rosa e amarelo girando e um brilho das mesmas cores rodando em volta */
-@property --dm-spin{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes dm-ring-spin{to{--dm-spin:360deg}}
+/* Anel de luz: preto com anel azul, rosa e amarelo girando e um brilho das mesmas cores em volta.
+   O anel é o <span class="zg-ring"> (técnica em hp-site.css: gira por transform, na placa de vídeo). Estes botões
+   cortam o que passa da borda (overflow:hidden, por causa do reflexo que atravessa), então ficam sem borda e o anel
+   ocupa os 2px de dentro. O brilho em volta é uma sombra fixa nas três cores: animar a sombra repintava o botão a
+   cada quadro. */
 @keyframes dm-ring-aura{
  0%,100%{box-shadow:0 -4px 16px -5px rgba(26,138,232,.75),6px 5px 16px -5px rgba(232,26,165,.65),-6px 5px 16px -5px rgba(245,226,26,.75)}
  33%{box-shadow:0 -4px 16px -5px rgba(245,226,26,.75),6px 5px 16px -5px rgba(26,138,232,.75),-6px 5px 16px -5px rgba(232,26,165,.65)}
  66%{box-shadow:0 -4px 16px -5px rgba(232,26,165,.65),6px 5px 16px -5px rgba(245,226,26,.75),-6px 5px 16px -5px rgba(26,138,232,.75)}}
-.dm-topbar .dm-button.primary,.dm-studio .dr-finish,.dm-studio .dm-pv-buy{--dm-fill:var(--dm-black);border:2px solid transparent;color:#fff;text-shadow:none;
- background:linear-gradient(var(--dm-fill),var(--dm-fill)) padding-box,conic-gradient(from var(--dm-spin),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8) border-box;
- animation:dm-ring-spin 4s linear infinite,dm-ring-aura 4s linear infinite}
-.dm-topbar .dm-button.primary{padding:8px 17px}
+.dm-topbar .dm-button.primary,.dm-studio .dr-finish,.dm-studio .dm-pv-buy{--dm-fill:var(--dm-black);border:0;color:#fff;text-shadow:none;background:var(--dm-fill);
+ box-shadow:0 -4px 16px -5px rgba(26,138,232,.75),6px 5px 16px -5px rgba(232,26,165,.65),-6px 5px 16px -5px rgba(245,226,26,.75);animation:none}
+html:root body .dm-studio :is(.dm-topbar .dm-button.primary,.dr-finish,.dm-pv-buy)>.zg-ring{inset:0}
+.dm-topbar .dm-button.primary:hover:not(:disabled),.dm-studio .dr-finish:hover:not(:disabled),.dm-studio .dm-pv-buy:hover:not(:disabled),.dm-studio .dm-pv-buy[aria-busy=true]:disabled{box-shadow:0 -4px 16px -5px rgba(26,138,232,.75),6px 5px 16px -5px rgba(232,26,165,.65),-6px 5px 16px -5px rgba(245,226,26,.75)}
+:is(.dm-topbar .dm-button.primary,.dm-pv-buy,.dr-finish):disabled:not([aria-busy=true])>.zg-ring::before{animation-play-state:paused}
+.dm-topbar .dm-button.primary{padding:10px 19px}
 .dm-topbar .dm-button.primary svg,.dm-studio .dr-finish svg{color:#fff;filter:none}
 .dm-topbar .dm-button.primary:hover:not(:disabled),.dm-studio .dr-finish:hover:not(:disabled),.dm-studio .dm-pv-buy:hover:not(:disabled){--dm-fill:var(--dm-black-2)}
 /* Os botões pretos comuns trocam o fundo ao passar o mouse e ao apertar; no Finalizar álbum o anel continua */
 .dm-studio .dm-topbar .dm-button.primary:hover:not(:disabled),.dm-studio .dm-topbar .dm-button.primary:active:not(:disabled){border-color:transparent;
- background:linear-gradient(var(--dm-fill),var(--dm-fill)) padding-box,conic-gradient(from var(--dm-spin),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8) border-box}
+ background:var(--dm-fill)}
 .dm-studio .dm-topbar .dm-button.primary:active:not(:disabled){--dm-fill:#000}
 .dm-topbar .dm-button.primary:disabled,.dm-studio .dr-finish:disabled,.dm-studio .dm-pv-buy:disabled:not([aria-busy=true]){animation:none;box-shadow:none}
 /* Brilho que passa por dentro do botão: discreto no preto */

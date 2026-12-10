@@ -57,7 +57,7 @@ export function Header({adminAuthorized = false, signedIn = false}: {adminAuthor
       {navigation.map(item => <Link key={item.href} href={item.href} aria-current={pathname.startsWith(item.href) ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{item.label}</Link>)}
     </nav>
     <div className="zg-header-actions">
-      <Link href="/diagramador" className="zg-studio-link" aria-current={pathname.startsWith('/diagramador') ? 'page' : undefined} title="Abrir o diagramador" onClick={() => setMenuOpen(false)}><Sparkles size={17} strokeWidth={1.8} aria-hidden="true"/><span>Diagramador</span></Link>
+      <Link href="/diagramador" className="zg-studio-link" aria-current={pathname.startsWith('/diagramador') ? 'page' : undefined} title="Abrir o diagramador" onClick={() => setMenuOpen(false)}><span className="zg-glow" aria-hidden="true"/><span className="zg-ring" aria-hidden="true"/><Sparkles size={17} strokeWidth={1.8} aria-hidden="true"/><span>Diagramador</span></Link>
       <ThemeToggle/>
       <Link href="/minha-conta" className="zg-account-link" aria-label={signedIn ? 'Minha conta' : 'Entrar na minha conta'} title={signedIn ? 'Minha conta' : 'Entrar'} onClick={() => setMenuOpen(false)}><UserRound size={19} strokeWidth={1.5}/></Link>
       {adminAuthorized && <Link href="/admin" className="zg-admin-link" aria-label="Área administrativa" title="Área administrativa" onClick={() => setMenuOpen(false)}><Settings size={19} strokeWidth={1.5} aria-hidden="true"/></Link>}
@@ -77,7 +77,7 @@ export function Footer({content}: {content: SiteContent}) {
           <Link href="/" className="zg-logo zg-foot-logo" aria-label="Zangraf, página inicial"><Image src="/brand/zangraf-noite.png" alt="Zangraf" width={150} height={81} style={{height:'auto'}}/></Link>
           <p className="zg-foot-tagline">Histórias para sentir,<br/><em>folhear e guardar.</em></p>
         </div>
-        <Link href="/diagramador" className="zg-foot-cta"><Sparkles size={18} strokeWidth={1.8} aria-hidden="true"/>Criar meu álbum<ArrowUpRight size={18} aria-hidden="true"/></Link>
+        <Link href="/diagramador" className="zg-foot-cta"><span className="zg-glow" aria-hidden="true"/><span className="zg-ring" aria-hidden="true"/><Sparkles size={18} strokeWidth={1.8} aria-hidden="true"/>Criar meu álbum<ArrowUpRight size={18} aria-hidden="true"/></Link>
       </div>
       <div className="zg-foot-columns">
         <nav aria-label="Produtos"><h2>Explore a Zangraf</h2><Link href="/albuns">Álbuns</Link><Link href="/acessorios">Acessórios</Link><Link href="/estojos">Estojos</Link><Link href="/kits-layflat">Kits Layflat</Link></nav>

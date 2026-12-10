@@ -49,43 +49,51 @@ html:root body .skip-link{background:#0a0a0b;color:#fff}
    O brilho fica atrás do botão (z-index -1), por isso o botão não pode ganhar transform nem z-index, e o rodapé isola a
    área dele para o brilho não cair atrás do fundo preto. Para durante a abertura do site e fica parado (com as cores)
    para quem pede menos movimento. */
-@property --zg-spin{syntax:'<angle>';inherits:true;initial-value:0deg}
-@property --zg-fast{syntax:'<angle>';inherits:true;initial-value:0deg}
 @property --zg-k{syntax:'<number>';inherits:true;initial-value:0}
-@keyframes zg-studio-spin{to{--zg-spin:360deg}}
-@keyframes zg-studio-fast{to{--zg-fast:360deg}}
 @keyframes zg-studio-breathe{from{transform:scale(.94)}to{transform:scale(1.08)}}
 html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept){position:relative;color:var(--zg-on,#0a0a0b);border:2px solid transparent;box-shadow:none;
-  background:linear-gradient(var(--zg-fill,#fff),var(--zg-fill,#fff)) padding-box,conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8) border-box;
-  transition:--zg-k .6s cubic-bezier(.22,1,.36,1);animation:zg-studio-spin 5s linear infinite,zg-studio-fast 1.6s linear infinite}
-html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept)::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;pointer-events:none;
-  background:conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8);
-  filter:blur(10px);opacity:calc(.5 + .4 * var(--zg-k));scale:calc(1 + .12 * var(--zg-k));animation:zg-studio-breathe 2.6s ease-in-out infinite alternate}
+  background:var(--zg-fill,#fff) padding-box;transition:--zg-k .6s cubic-bezier(.22,1,.36,1)}
+/* O anel e o brilho são dois <span> dentro do botão (.zg-ring e .zg-glow). As cores giram numa camada quadrada maior que
+   o botão, por transform: quem anima é a placa de vídeo, sem recalcular estilo nem repintar a página a cada quadro
+   (o jeito antigo, com o ângulo do gradiente animado, gastava ~15% do processador parado). O anel é recortado numa
+   faixa de 2px pela máscara; o brilho fica atrás do botão (z-index -1), desfocado. Ao passar o mouse, uma segunda
+   camada mais rápida aparece por cima (--zg-k), e o brilho cresce. */
+@keyframes zg-ring-turn{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(1turn)}}
+html:root body :is(.zg-ring,.zg-glow){display:block;position:absolute;border-radius:inherit;pointer-events:none;overflow:hidden}
+html:root body .zg-ring{inset:-2px;padding:2px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html:root body .zg-ring::before,html:root body .zg-ring::after,html:root body .zg-glow::before{content:"";position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1;
+  background:conic-gradient(#1a8ae8,#e81aa5,#f5e21a,#1a8ae8);animation:zg-ring-turn 5s linear infinite}
+html:root body .zg-ring::after{animation-duration:1.6s;opacity:var(--zg-k)}
+html:root body .zg-glow{inset:-4px;z-index:-1;filter:blur(10px);opacity:calc(.5 + .4 * var(--zg-k));scale:calc(1 + .12 * var(--zg-k));
+  animation:zg-studio-breathe 2.6s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){html:root body .zg-ring::before,html:root body .zg-ring::after,html:root body .zg-glow::before{animation:none;transform:translate(-50%,-50%)}html:root body .zg-glow{animation:none;transform:none;scale:none}}
+/* Com o estúdio aberto (tela cheia por cima), o cabeçalho e o rodapé do site ficam escondidos embaixo: param de desenhar e animar */
+body:has(.dm-studio) :is(.zg-header,.zg-foot){content-visibility:hidden}
 /* Diagramador: preto na barra branca (modo dia) e branco na barra preta (modo noturno) */
 html:root body .zg-header .zg-studio-link{padding:9px 17px;--zg-fill:#0a0a0b;--zg-on:#fff}
 html[data-theme=dark]:root body .zg-header .zg-studio-link{--zg-fill:#fff;--zg-on:#0a0a0b}
 html:root body .zg-header .zg-studio-link[aria-current=page]{box-shadow:none}
 html:root body .zg-foot .zg-foot-cta{padding:14px 22px}
-html:root body .zg-foot .zg-foot-cta::before{inset:-5px;filter:blur(14px)}
+html:root body .zg-foot .zg-foot-cta .zg-glow{inset:-5px;filter:blur(14px)}
 html:root body .zg-foot-hero{isolation:isolate}
 /* "Criar meu álbum" do topo da página inicial: o mesmo anel, com o botão preto e a letra branca */
 html:root body .zg-press .zg-press-cta{--zg-fill:#0a0a0b;--zg-on:#fff;padding:0 24px}
-html:root body .zg-press .zg-press-cta::before{inset:-5px;filter:blur(14px)}
+html:root body .zg-press .zg-press-cta .zg-glow{inset:-5px;filter:blur(14px)}
 html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept) svg{transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
 html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept):hover{transform:none;box-shadow:none}
 html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept):focus-visible{--zg-k:1}
-html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):focus-visible svg:first-child{transform:rotate(20deg) scale(1.15)}
-html:root body .zg-foot .zg-foot-cta:focus-visible svg:last-child{transform:translate(3px,-3px)}
+html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):focus-visible svg:first-of-type{transform:rotate(20deg) scale(1.15)}
+html:root body .zg-foot .zg-foot-cta:focus-visible svg:last-of-type{transform:translate(3px,-3px)}
 @media(hover:hover){
   html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept):hover{--zg-k:1}
-  html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):hover svg:first-child{transform:rotate(20deg) scale(1.15)}
-  html:root body .zg-foot .zg-foot-cta:hover svg:last-child{transform:translate(3px,-3px)}
+  html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta):hover svg:first-of-type{transform:rotate(20deg) scale(1.15)}
+  html:root body .zg-foot .zg-foot-cta:hover svg:last-of-type{transform:translate(3px,-3px)}
 }
 @media(max-width:760px){html:root body .zg-header .zg-studio-link{padding:0}}
-html.zg-intro-play body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept),html.zg-intro-play body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept)::before{animation-play-state:paused}
+html.zg-intro-play body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept) .zg-glow,html.zg-intro-play body .zg-glow::before,html.zg-intro-play body .zg-ring::before,html.zg-intro-play body .zg-ring::after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
-  html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept),html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept)::before{animation:none}
-  html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept)::before{scale:none}
   html:root body :is(.zg-header .zg-studio-link,.zg-foot .zg-foot-cta,.zg-press .zg-press-cta,.zg-consent .zg-consent-accept) svg{transition:none;transform:none!important}
 }
 
@@ -258,7 +266,7 @@ body:not(:has(.diagrammer-page)) .zg-consent-actions button{transition:backgroun
 .zg-consent{isolation:isolate}
 html:root body .zg-consent .zg-consent-accept{--zg-fill:#0a0a0b;--zg-on:#fff}
 html[data-theme=dark]:root body .zg-consent .zg-consent-accept{--zg-fill:#fff;--zg-on:#0a0a0b}
-html:root body .zg-consent .zg-consent-accept::before{inset:-3px;filter:blur(9px)}
+html:root body .zg-consent .zg-consent-accept .zg-glow{inset:-3px;filter:blur(9px)}
 
 /* ---------- Página de aprovação do álbum (o cliente do fotógrafo) ---------- */
 body:not(:has(.diagrammer-page)) .ap{--bg:#fff;--paper:#fff;--ink:#0a0a0b;--muted:#5e5e66;--line:#e6e6ea;--olive:#0a0a0b;--yellow:#0a0a0b;--yellow-h:#0a0a0b}

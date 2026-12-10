@@ -279,11 +279,7 @@ html[data-theme=dark] .ss-v2 .ss-open-book{background:#f5f5f7;box-shadow:0 2px 0
 .ss-v2 .ss-card{isolation:isolate}
 /* :root e .ss-card dobrado: ganham das regras antigas do modo noturno, que pintavam o botão de chapado */
 :root .ss-v2 .ss-card.ss-card .ss-card-cta{--zg-fill:#0a0a0b;--zg-on:#fff;z-index:auto;position:relative;padding:11px 18px;color:var(--zg-on);border:2px solid transparent;
-  background:linear-gradient(var(--zg-fill),var(--zg-fill)) padding-box,conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8) border-box;
-  transition:--zg-k .6s cubic-bezier(.22,1,.36,1),gap .3s ease;animation:zg-studio-spin 5s linear infinite,zg-studio-fast 1.6s linear infinite}
-.ss-v2 .ss-card-cta:before{content:'';position:absolute;inset:-4px;z-index:-1;border-radius:inherit;pointer-events:none;
-  background:conic-gradient(from calc(var(--zg-spin) + var(--zg-fast) * var(--zg-k)),#1a8ae8,#e81aa5,#f5e21a,#1a8ae8);
-  filter:blur(10px);opacity:calc(.45 + .4 * var(--zg-k));scale:calc(1 + .12 * var(--zg-k));animation:zg-studio-breathe 2.6s ease-in-out infinite alternate}
+  background:var(--zg-fill) padding-box;transition:--zg-k .6s cubic-bezier(.22,1,.36,1),gap .3s ease}
 html[data-theme=dark] .ss-v2 .ss-card.ss-card:not(.is-primary) .ss-card-cta{--zg-fill:#fff;--zg-on:#0a0a0b}
 .ss-v2 a.ss-card:is(:hover,:focus-visible) .ss-card-cta{--zg-k:1}
 
