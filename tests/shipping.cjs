@@ -50,7 +50,7 @@ test('Estojo do mesmo tamanho vai dentro da caixa do álbum; estojo a mais ou de
  assert.equal(other.ShippingItemArray.length,2);
 });
 
-test('Tabela da Zangraf (10/12): capa do tamanho + lâmina × quantidade, qualquer gramatura; caixa +5 cm de cada lado; estojo 1,5 kg',()=>{
+test('Tabela da Zangraf (10/12): capa do tamanho + lâmina × quantidade, qualquer gramatura; caixa +5 cm de cada lado; estojo 1,5 kg; vidro 17 kg',()=>{
  const {SHIPPING_PACKAGES:t}=load('src/lib/shipping-packages.ts');
  const a=(id,size)=>({...album,id,options:{...album.options,sizes:[size]}});
  const pk=(p,size,sheets='10 lâminas',stock='500 g')=>s.packageFor(p,{size,sheets,cover:'',finish:'',stock},t);
@@ -65,7 +65,8 @@ test('Tabela da Zangraf (10/12): capa do tamanho + lâmina × quantidade, qualqu
   assert.equal(pk({...estojo,id:'estojo'},size,'',undefined).weightKg,1.5,size);
  }
  near(pk(a('album-x','24 × 34 cm'),'24 × 34 cm','20 lâminas').weightKg,1.7194,'exemplo: 24 × 34 com 20 lâminas');
- near(pk(a('album-30x30-vidro','30 × 30 cm'),'30 × 30 cm','10 lâminas').weightKg,0.65+10*0.08137,'vidro segue a mesma tabela');
+ assert.equal(pk(a('album-30x30-vidro','30 × 30 cm'),'30 × 30 cm','10 lâminas').weightKg,17,'vidro: 17 kg');
+ assert.equal(pk(a('album-30x40-vidro','30 × 40 cm'),'30 × 40 cm','60 lâminas').weightKg,17,'vidro: 17 kg com qualquer quantidade');
  assert.ok(pk({...album,id:'bolacha-redonda-10x10',kind:'accessory'},'10 × 10 cm','',undefined));
 });
 

@@ -8,6 +8,7 @@ import type {PackageRule} from './shipping';
  * lâminas. Vale para todas as capas e para todas as lâminas (500 g ou 800 g, brilho ou fosca).
  * Ex.: 24 × 34 com 20 lâminas = 0,65 + 20 × 0,05347 = 1,7194 kg.
  * Caixa: o tamanho do álbum + 5 cm de cada lado (10 cm a mais na largura e no comprimento), 15 cm de altura.
+ * Álbuns de vidro 30 × 30 e 30 × 40: 17 kg fixos, qualquer quantidade de lâminas (regra de 2026-12-08, mantida).
  * Estojo: 1,5 kg cada (provisório, até a equipe passar as medidas). O estojo comprado junto com um álbum do
  * mesmo tamanho vai na caixa do álbum e soma o peso dele (veja buildQuoteBody).
  */
@@ -28,6 +29,8 @@ const MARGIN_CM = 5;
 const box = (w: number, l: number) => ({widthCm: w + 2 * MARGIN_CM, lengthCm: l + 2 * MARGIN_CM, heightCm: 15});
 
 export const SHIPPING_PACKAGES: readonly PackageRule[] = [
+  {productId: 'album-30x30-vidro', weightKg: 17, widthCm: 40, lengthCm: 40, heightCm: 20},
+  {productId: 'album-30x40-vidro', weightKg: 17, widthCm: 40, lengthCm: 50, heightCm: 20},
   ...Object.entries(SHEETS).map(([size, t]): PackageRule => ({kind: 'album', size, weightKg: t.capa, perSheetKg: t.lamina, ...box(t.w, t.l)})),
   ...Object.entries(SHEETS).map(([size, t]): PackageRule => ({kind: 'case', size, weightKg: CASE_WEIGHT_KG, ...box(t.w, t.l)})),
   {kind: 'accessory', size: '10 × 10 cm', weightKg: 0.3, widthCm: 15, lengthCm: 15, heightCm: 5},
