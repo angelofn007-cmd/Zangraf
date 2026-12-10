@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft, ArrowRight, ArrowUpRight, Banknote, Check, CheckCircle2, CreditCard, QrCode, Truck, ShieldCheck, Package, CircleAlert, Clock, LoaderCircle} from 'lucide-react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, Banknote, Check, CheckCircle2, CreditCard, Landmark, Lock, QrCode, Truck, ShieldCheck, Package, CircleAlert, Clock, LoaderCircle} from 'lucide-react';
 import {readCart, type CartItem} from '@/lib/cart';
 import {productPrice} from '@/lib/pricing';
 import {isPersonalizable, products} from '@/lib/products';
@@ -28,15 +28,28 @@ const formatPhone = (value: string) => {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 };
 
-const METHODS: {id: PaymentMethod; label: string; icon: typeof QrCode; hint: string}[] = [
+type Method = {id: PaymentMethod; label: string; icon: typeof QrCode; hint: string};
+/** Sem a Cielo configurada, a equipe envia o pagamento pelo WhatsApp. */
+const METHODS: Method[] = [
   {id: 'pix', label: 'Pix', icon: QrCode, hint: 'Enviamos a chave Pix assim que o pedido for conferido.'},
-  {id: 'card', label: 'Cartão de crédito', icon: CreditCard, hint: 'Enviamos o link de pagamento seguro, em até 12×.'},
+  {id: 'card', label: 'Cartão de crédito', icon: CreditCard, hint: 'Enviamos o link de pagamento seguro, em até 5× sem juros.'},
 ];
+/** Com a Cielo: o cliente paga no próprio site logo depois de enviar o pedido. */
+const ONLINE_METHODS: Method[] = [
+  {id: 'pix', label: 'Pix', icon: QrCode, hint: 'QR Code na próxima tela, aprovação na hora.'},
+  {id: 'card', label: 'Cartão de crédito', icon: CreditCard, hint: 'Em até 5× sem juros, aqui no site.'},
+  {id: 'debit', label: 'Cartão de débito', icon: Landmark, hint: 'Aqui no site, com a confirmação do seu banco.'},
+];
+const PAY_PARAM: Record<PaymentMethod, string> = {pix: 'pix', card: 'credito', debit: 'debito'};
+
+/** Pagamento pelo site (Cielo): null quando desligado. */
+export type OnlinePayment = {debit: boolean} | null;
 
 /** Cotação do frete na entrega. 'none': sem opções (a equipe combina); 'error': falhou, pode tentar de novo. */
 type Quote = {state: 'idle' | 'loading' | 'ok' | 'none' | 'error'; options: ShippingOption[]; message?: string};
 
-export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: CheckoutPrefill}) {
+export function Checkout({enabled, prefill, online = null}: {enabled: boolean; prefill?: CheckoutPrefill; online?: OnlinePayment}) {
+  const methods = online ? ONLINE_METHODS.filter(m => m.id !== 'debit' || online.debit) : METHODS;
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState<'entrega' | 'pagamento'>('entrega');
@@ -185,9 +198,14 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
   if (done) return <div className="zg-pay-done">
     <span className="zg-pay-done-icon"><CheckCircle2 size={40} strokeWidth={1.5}/></span>
     <h2>Pedido recebido!</h2>
-    <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Vamos conferir os álbuns{shipping ? '' : ', confirmar o frete'} e enviar as instruções de pagamento por <strong>{METHODS.find(m => m.id === method)?.label}</strong> no WhatsApp {form.phone}. A produção leva até {PRODUCTION_DAYS} dias úteis depois do pagamento confirmado.</p>
+    {online && shipping
+      ? <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Agora é só pagar: assim que o pagamento for confirmado, os álbuns seguem para a produção, que leva até {PRODUCTION_DAYS} dias úteis.</p>
+      : <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Vamos conferir os álbuns{shipping ? '' : ', confirmar o frete'} e enviar as instruções de pagamento por <strong>{methods.find(m => m.id === method)?.label}</strong> no WhatsApp {form.phone}. A produção leva até {PRODUCTION_DAYS} dias úteis depois do pagamento confirmado.</p>}
     <div className="zg-pay-done-total"><span>{shipping ? 'Total com frete' : 'Total dos produtos'}</span><strong>{money(total)}</strong></div>
-    <Link className="button zg-button" href="/minha-conta/pedidos">Acompanhar meus pedidos <ArrowUpRight size={16}/></Link>
+    {online && shipping
+      ? <Link className="button zg-button" href={`/minha-conta/pedidos/${orderId}/pagar?forma=${PAY_PARAM[method]}`}><Lock size={16}/> Pagar agora</Link>
+      : <Link className="button zg-button" href="/minha-conta/pedidos">Acompanhar meus pedidos <ArrowUpRight size={16}/></Link>}
+    {online && shipping && <Link className="zg-quiet-link" href="/minha-conta/pedidos">Pagar depois em Meus pedidos <ArrowUpRight size={14}/></Link>}
     <Link className="zg-quiet-link" href="/albuns">Voltar à loja <ArrowUpRight size={14}/></Link>
   </div>;
 
@@ -248,13 +266,15 @@ export function Checkout({enabled, prefill}: {enabled: boolean; prefill?: Checko
       {step === 'pagamento' && <section className="zg-pay-card" key="pagamento">
         <h2><ShieldCheck size={19} aria-hidden="true"/>Como você prefere pagar?</h2>
         <fieldset className="zg-pay-methods" disabled={busy} role="radiogroup" aria-label="Forma de pagamento">
-          {METHODS.map((m, i) => <button key={m.id} type="button" role="radio" aria-checked={method === m.id} style={{['--i' as string]: String(i)}} className={'zg-pay-method' + (method === m.id ? ' is-active' : '')} onClick={() => setMethod(m.id)}>
+          {methods.map((m, i) => <button key={m.id} type="button" role="radio" aria-checked={method === m.id} style={{['--i' as string]: String(i)}} className={'zg-pay-method' + (method === m.id ? ' is-active' : '')} onClick={() => setMethod(m.id)}>
             <span className="zg-pay-method-icon"><m.icon size={20} aria-hidden="true"/></span>
             <span className="zg-pay-method-copy"><strong>{m.label}</strong><small>{m.hint}</small></span>
             <span className="zg-pay-radio" aria-hidden="true"/>
           </button>)}
         </fieldset>
-        <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>Nada é cobrado agora. A equipe confere os álbuns{shipping ? '' : ', confirma o frete'} e envia o pagamento no seu WhatsApp. A produção começa depois do pagamento confirmado.</p>
+        <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>{online && shipping
+          ? 'Depois de enviar o pedido, você paga na próxima tela, com segurança pela Cielo. A produção começa assim que o pagamento é confirmado.'
+          : <>Nada é cobrado agora. A equipe confere os álbuns{shipping ? '' : ', confirma o frete'} e envia o pagamento no seu WhatsApp. A produção começa depois do pagamento confirmado.</>}</p>
         {!!warnings.length && <div className="zg-pay-warnings" role="alert"><strong><CircleAlert size={16} aria-hidden="true"/>Confira antes de enviar</strong><ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></div>}
         <label className="zg-pay-approve"><input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)}/><span>Revisei capas, páginas e enquadramentos e autorizo o envio desta versão para a Zangraf.</span></label>
         {personalized && <PersonalizedNotice checked={noticeAccepted} disabled={busy} onChange={setNoticeAccepted}/>}

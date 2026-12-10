@@ -7,6 +7,7 @@ import '@/components/checkout-fields.css';
 import {authenticationConfigured, getSession} from '@/lib/server/auth';
 import {hasAcceptedTerms} from '@/lib/server/consents';
 import {getProfile} from '@/lib/server/customer-profile';
+import {getCieloConfig} from '@/lib/server/cielo';
 export const metadata = {title: 'Finalizar pedido', robots: {index: false, follow: false}};
 export default async function Page() {
  await connection();
@@ -21,12 +22,14 @@ export default async function Page() {
  const prefill: CheckoutPrefill | undefined = profile?.certifiedAt && profile.kind === 'F'
   ? {name: profile.name, phone: profile.phone, cep: profile.cep, address: profile.street, number: profile.number, complement: profile.complement, district: profile.district, city: profile.city, state: profile.state}
   : profile?.certifiedAt ? {name: session?.user.name ?? '', phone: profile.phone, cep: '', address: '', number: '', complement: '', district: '', city: '', state: ''} : undefined;
+ const cielo = getCieloConfig();
+ const online = cielo ? {debit: Boolean(cielo.threeDs)} : null;
  return <section className="zg-section zg-cart-page zg-pay-page">
   <header className="zg-cart-head">
    <h1>Finalizar <em>pedido.</em></h1>
    <p>{certified ? 'Informe a entrega, escolha como pagar e pronto.' : 'Antes do frete e do pagamento, complete seu cadastro.'}</p>
   </header>
-  {certified ? <Checkout enabled={enabled} prefill={prefill}/> : <div className="zg-pay-card zg-pay-gate">
+  {certified ? <Checkout enabled={enabled} prefill={prefill} online={online}/> : <div className="zg-pay-card zg-pay-gate">
    <h2><BadgeCheck size={19} aria-hidden="true"/>Complete seu cadastro para calcular o frete e pagar</h2>
    <p>Sua conta já guarda seus álbuns. Para emitir o pedido, a produção precisa de alguns dados uma única vez:</p>
    <ul>

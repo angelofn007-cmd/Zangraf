@@ -32,6 +32,12 @@ const nextConfig: NextConfig = {
           {key: 'X-Permitted-Cross-Domain-Policies', value: 'none'},
         ],
       },
+      {
+        // Página de pagamento: a confirmação do banco no débito (3DS) envia formulários para o site do banco
+        // emissor, que muda de banco para banco. Só aqui o envio de formulários para fora (https) é liberado.
+        source: '/minha-conta/pedidos/:id/pagar',
+        headers: [{key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https:"}],
+      },
       ...IMMUTABLE_FOLDERS.map(folder => ({
         source: `/${folder}/:path*`,
         headers: [{key: 'Cache-Control', value: 'public, max-age=31536000, immutable'}],

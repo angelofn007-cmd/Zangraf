@@ -28,7 +28,9 @@ e uma rotina diária tenta sozinha. Nada é enviado duas vezes.
 
 ## Proteções contra burla do pagamento
 
-- Só um administrador logado registra pagamento. Nada que venha do cliente (comprovante, link, tela alterada) marca um pedido como pago.
+- Só um administrador logado ou a própria Cielo registram pagamento. Nada que venha do cliente (comprovante, link, tela alterada) marca um pedido como pago.
+- Pagamento pela Cielo: o valor cobrado sai do banco do site (saldo do pedido), nunca do navegador. O site só dá o pedido
+  como pago depois de **consultar a Cielo** (situação 2 = pago); o aviso da Cielo serve só para chamar essa consulta.
 - O preço é recalculado no servidor quando o pedido é criado.
 - Antes de enviar qualquer dado à produção, o site soma os recebimentos no banco e exige que cubram o total.
 - A OS usa o número do pedido como chave: repetir o envio nunca cria outra OS.
@@ -111,6 +113,24 @@ BETTER_AUTH_URL=https://endereco-do-site
       os itens do checklist verdes, a OS gerada, "Entregue à produção" e os JPGs no FTP.
 - [ ] Conferir com a Zangraf se os arquivos chegaram na pasta certa e com o nome certo (`24x34/CAPA/001.jpg`, `24x34/MIOLO/001/001.jpg`…).
 - [ ] Em "Meus pedidos" (conta do cliente): situação e histórico aparecem.
+
+## Pagamento pelo site (Cielo)
+
+O cliente envia o pedido e paga na tela seguinte (ou em **Meus pedidos → Pagar agora**): Pix, crédito em até 5× sem juros
+ou débito. Quando a Cielo confirma, o site lança o recebimento sozinho (referência `cielo:<PaymentId>`), o pedido vira
+**Pago** e segue para a produção como se a equipe tivesse lançado o pagamento.
+
+Para ligar:
+
+1. Preencher no `.env` do servidor as variáveis `CIELO_*` (veja `.env.example`). Começar com `CIELO_AMBIENTE=sandbox`.
+2. Pedir à Cielo: as chaves do **Silent Order Post** (formulário do cartão), as do **3DS 2.0** (débito) e a liberação do **Pix**.
+3. No Site Cielo, cadastrar a URL de notificação `https://<site>/api/pagamento/cielo/notificacao` com o cabeçalho
+   `X-Zangraf-Segredo: <CIELO_NOTIFICACAO_SEGREDO>`.
+4. Testar no sandbox com cartões de teste (final 1 aprova, final 2 recusa). Depois trocar para `producao` e fazer
+   um Pix de valor pequeno (o Pix não tem ambiente de teste).
+
+Se um cliente pagar duas vezes (por exemplo, Pix e cartão no mesmo pedido), o segundo pagamento **não** é lançado:
+fica no registro do admin como `cielo-pago-sem-saldo` para a equipe estornar no Site Cielo.
 
 ## Se der errado: como voltar
 

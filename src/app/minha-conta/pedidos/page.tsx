@@ -1,6 +1,7 @@
 import type {CSSProperties} from 'react';
 import Link from 'next/link';
-import {Ban, Check, CreditCard, Factory, Package, Printer, Truck, type LucideIcon} from 'lucide-react';
+import {Ban, Check, CreditCard, Factory, Lock, Package, Printer, Truck, type LucideIcon} from 'lucide-react';
+import {cieloConfigured} from '@/lib/server/cielo';
 import {authenticationConfigured,getSession} from '@/lib/server/auth';
 import {getDatabase} from '@/lib/server/db';
 import {isCorreiosCode, isProductionStatus, PRODUCTION_DESCRIPTIONS, PRODUCTION_LABELS} from '@/lib/production-status';
@@ -55,6 +56,7 @@ export default async function Page(){
   <Link className="ca-button" href="/albuns">Ver álbuns</Link>
  </div>;
  const history=await timelines(session!.user.id,orders.slice(0,20).map(order=>String(order.id)));
+ const online=cieloConfigured();
  return <div className="ca-orders">{orders.map((order,index)=>{
   const production=isProductionStatus(order.production_status)?order.production_status:null;
   const cancelled=order.status==='cancelled'||production==='CANCELADO';
@@ -74,6 +76,10 @@ export default async function Page(){
       <small>{label}</small>
      </li>;})}
    </ol>}
+   {online&&!cancelled&&order.status==='awaiting_payment'&&order.total_cents!==null&&<div className="ca-pay">
+    <p>Pague pelo site com Pix ou cartão. A produção começa assim que o pagamento é confirmado.</p>
+    <Link className="ca-button" href={`/minha-conta/pedidos/${order.id}/pagar`}><Lock size={16} aria-hidden="true"/>Pagar agora</Link>
+   </div>}
    {(production||tracking)&&<div className="ca-production">
     <Factory size={18} aria-hidden="true"/>
     <div>

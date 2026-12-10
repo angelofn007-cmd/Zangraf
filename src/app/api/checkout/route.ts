@@ -16,7 +16,7 @@ import {personalizedNoticeError} from '@/lib/personalized-notice';
 import {recordLayoutApproval,recordOrderAcceptance} from '@/lib/server/acceptances';
 import {quoteShipping} from '@/lib/server/shipping';
 import {shippingSummary,type ShippingOption} from '@/lib/shipping';
-const PAYMENT_LABELS:Record<string,string>={pix:'Pix',card:'Cartão de crédito'};
+const PAYMENT_LABELS:Record<string,string>={pix:'Pix',card:'Cartão de crédito',debit:'Cartão de débito'};
 type Delivery={name:string;cep:string;address:string;number:string;complement?:string;district?:string;city:string;state?:string;notes:string};
 /** Endereço de entrega informado na página de pagamento (opcional para pedidos antigos). */
 function parseDelivery(value:unknown):Delivery|undefined{

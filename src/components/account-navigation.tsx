@@ -15,7 +15,8 @@ const sections = [
 export function AccountNavigation() {
   const pathname = usePathname();
   // O cadastro completo fica dentro de "Meus dados".
-  const current = pathname === '/minha-conta/certificado' ? '/minha-conta/dados' : pathname;
+  // Páginas dentro de uma aba (o pagamento de um pedido, por exemplo) acendem a aba de cima.
+  const current = pathname === '/minha-conta/certificado' ? '/minha-conta/dados' : sections.find(section => pathname.startsWith(section.href + '/'))?.href ?? pathname;
   const active = Math.max(0, sections.findIndex(section => current === section.href));
   return <nav className="ca-tabs" aria-label="Área do cliente" style={{ ['--active' as string]: active, ['--tab-color' as string]: sections[active].color }}>
     <span className="ca-tabs-pill" aria-hidden="true" />
