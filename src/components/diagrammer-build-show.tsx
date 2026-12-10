@@ -1,8 +1,8 @@
 'use client';
-import {useEffect,useState,type CSSProperties} from 'react';
-import {Check,Images,LayoutGrid,Printer,ScanEye,ScanFace,Scissors} from 'lucide-react';
+import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {Check,Images,LayoutGrid,Printer,ScanEye,ScanFace,Scissors,Volume2,VolumeX,X} from 'lucide-react';
 import {ensureFont} from '@/lib/album-fonts';
-import {playDoneSound} from '@/lib/sounds';
+import {buildSoundOn,buildSounds,setBuildSoundOn} from '@/lib/sounds';
 
 export type BuildStage='read'|'faces'|'layout'|'print'|'done';
 type Box={x:number;y:number;w:number;h:number};
@@ -49,16 +49,35 @@ function MiniSpread({spread,urls,animate,className}:{spread:BuildSpread;urls:Rec
  * Show da montagem automática: as fotos da pessoa caem na mesa, passam pelo reconhecimento de rostos,
  * viram layouts recortados e saem impressas numa impressora de quatro tintas.
  */
-export function BuildShow({state,urls}:{state:BuildShowState;urls:Record<string,string>}){
+export function BuildShow({state,urls,onCancel}:{state:BuildShowState;urls:Record<string,string>;/** X do canto: cancela a montagem (o álbum fica como estava). */onCancel?:()=>void}){
  const [tick,setTick]=useState(0);
- useEffect(()=>{void ensureFont('Bebas Neue').catch(()=>{});},[]);
+ const [sound,setSound]=useState(true);
+ useEffect(()=>{void ensureFont('Bebas Neue').catch(()=>{});setSound(buildSoundOn());buildSounds.preload();return()=>buildSounds.stop();},[]);
  useEffect(()=>{
   if(state.stage!=='layout'&&state.stage!=='print')return;
   const timer=window.setInterval(()=>setTick(t=>t+1),state.stage==='layout'?560:650);
   return()=>window.clearInterval(timer);
  },[state.stage]);
- // Som de "pronto" uma vez, quando a animação final começa.
- useEffect(()=>{if(state.stage==='done')playDoneSound();},[state.stage]);
+ // Efeitos sonoros de cada etapa, no ritmo do que aparece na tela.
+ const spreadsForSound=(state.spreads||[]).filter(s=>s.ids.some(Boolean));
+ useEffect(()=>{if(state.stage==='read'&&state.index>0)buildSounds.toss();},[state.stage,state.index]);
+ const lastPhoto=useRef<string|undefined>(undefined);
+ useEffect(()=>{
+  if(state.stage!=='faces'||!state.photoId||state.photoId===lastPhoto.current)return;
+  lastPhoto.current=state.photoId;
+  buildSounds.shutter();
+  // O foco trava no rosto meio segundo depois (animação dm-bs-lock).
+  if(state.faces)buildSounds.lock(.32);
+ },[state.stage,state.photoId,state.faces]);
+ useEffect(()=>{
+  if(state.stage==='layout'&&spreadsForSound.length){buildSounds.snip();buildSounds.frames(spreadsForSound[tick%spreadsForSound.length].ids.filter(Boolean).length);}
+  if(state.stage==='print')buildSounds.print();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[state.stage,tick]);
+ useEffect(()=>{if(state.stage==='done')buildSounds.done();},[state.stage]);
+ // Esc também cancela.
+ useEffect(()=>{if(!onCancel)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();onCancel();}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[onCancel]);
+ function toggleSound(){const on=!sound;setSound(on);setBuildSoundOn(on);}
  const stageIndex=ORDER.indexOf(state.stage);
  const progress=progressOf(state);
  const spreads=(state.spreads||[]).filter(s=>s.ids.some(Boolean));
@@ -73,6 +92,10 @@ export function BuildShow({state,urls}:{state:BuildShowState;urls:Record<string,
  return <div className="dm-bs" role="status" aria-live="polite" aria-label={text} data-stage={state.stage}>
   <div className="dm-bs-card">
    <header className="dm-bs-head">
+    <div className="dm-bs-tools">
+     <button type="button" onClick={toggleSound} aria-pressed={sound} aria-label={sound?'Desligar o som':'Ligar o som'} title={sound?'Desligar o som':'Ligar o som'}>{sound?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>
+     {onCancel&&<button type="button" onClick={onCancel} aria-label={state.stage==='done'?'Fechar':'Cancelar a montagem'} title={state.stage==='done'?'Fechar':'Cancelar a montagem'}><X size={20}/></button>}
+    </div>
     <h2 aria-hidden="true">{[...'MONTANDO SEU ÁLBUM'].map((ch,k)=><b key={k} style={{'--k':k} as CSSProperties}>{ch===' '?' ':ch}</b>)}</h2>
     <ol className="dm-bs-steps">
      {STEPS.map(step=>{const Icon=step.icon,at=ORDER.indexOf(step.stage);const done=stageIndex>at,active=stageIndex===at;

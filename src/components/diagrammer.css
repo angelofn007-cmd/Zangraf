@@ -3150,3 +3150,12 @@ html[data-theme] .dm-studio .zg-logo-day{display:block!important}
 .dm-studio .dm-build-button:disabled svg{color:var(--dm-muted);animation:none}
 .dm-studio :focus-visible{outline-color:var(--hp-blue)}
 .dm-studio input:not([type=range]):not([type=checkbox]):not([type=color]):focus,.dm-studio textarea:focus,.dm-studio select:focus{border-color:var(--hp-blue);box-shadow:0 0 0 3px rgba(26,138,232,.2)}
+
+/* ===== 10/12: montagem automática com som e X para cancelar (canto superior direito) ===== */
+.dm-bs-tools{position:absolute;top:14px;right:16px;z-index:2;display:flex;gap:6px}
+.dm-bs-tools button{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--dm-line);border-radius:50%;background:var(--dm-surface);color:var(--dm-ink);cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.dm-bs-tools button:hover{background:var(--dm-soft);border-color:var(--dm-line-strong)}
+.dm-bs-tools button:active{transform:scale(.94)}
+.dm-bs-tools button:focus-visible{outline:2px solid var(--hp-blue,#1a8ae8);outline-offset:2px}
+.dm-bs-tools button[aria-pressed=false]{color:var(--dm-muted)}
+.dm-bs-head h2{padding-right:92px}

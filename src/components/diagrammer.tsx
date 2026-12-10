@@ -344,6 +344,8 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
  const subjects=useRef(new Map<string,PhotoSubject|null>());
  const [subjectsReady,setSubjectsReady]=useState(0);
  const [buildShow,setBuildShow]=useState<BuildShowState|null>(null);
+ /** X da montagem automática: a montagem para na próxima etapa e não aplica nada. */
+ const buildCancelled=useRef(false);
  /** Recortes já calculados (foto + formato do quadro + zoom), para não refazer a cada edição. */
  const framings=useRef(new Map<string,{x:number;y:number}>());
  async function photoSubject(photo:Photo,fresh=false):Promise<PhotoSubject|null>{
@@ -968,13 +970,17 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
   setBusy(true);
   // Show da montagem: cada etapa aparece enquanto ela acontece de verdade; no fim, layouts e impressão.
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wait=(ms:number)=>new Promise<void>(resolve=>window.setTimeout(resolve,reduced?0:ms));
+  buildCancelled.current=false;
+  const CANCELLED=Symbol('cancelado');
+  const check=()=>{if(buildCancelled.current)throw CANCELLED;};
+  const wait=async(ms:number)=>{await new Promise<void>(resolve=>window.setTimeout(resolve,reduced?0:ms));check();};
   const ids=current.photos.map(p=>p.id),total=ids.length;
   try{
    const takenAt:Record<string,number|undefined>={};let found=0;
    setBuildShow({stage:'read',ids,index:0,total});
    for(const [i,photo] of current.photos.entries()){
     takenAt[photo.id]=photo.takenAt??await photoTakenAt(photo.blob)??dateFromName(photo.name);
+    check();
     if(takenAt[photo.id]!==undefined)found++;
     // As primeiras fotos caem na mesa com calma; depois o contador corre.
     if(i<12||i%4===0||i===total-1){setBuildShow({stage:'read',ids,index:i+1,total});await wait(i<12?70:0);}
@@ -983,7 +989,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
    const known=new Map<string,PhotoSubject>();let facesFound=0;
    for(const [i,photo] of current.photos.entries()){
     const started=performance.now();
-    const subject=await photoSubject(photo);if(subject)known.set(photo.id,subject);
+    const subject=await photoSubject(photo);check();if(subject)known.set(photo.id,subject);
     if(subject?.faces)facesFound++;
     setBuildShow({stage:'faces',ids,index:i+1,total,photoId:photo.id,aspect:photo.width&&photo.height?photo.width/photo.height:1.5,faces:subject?.faces,facesFound});
     // Já reconhecidas antes (cache): segura um instante nas primeiras para dar para ver o foco travando.
@@ -1001,6 +1007,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
    setBuildShow({stage:'print',ids,index:total,total,spreads:preview,facesFound});
    await wait(2600);
    // Guarda as datas lidas para não precisar ler de novo.
+   check();
    const photos=full.photos.map(p=>p.takenAt===undefined&&takenAt[p.id]!==undefined?{...p,takenAt:takenAt[p.id]}:p);
    pushPast(full);setFuture([]);setSelectPhotos(false);setPickedPhotos([]);
    apply({...result.project,photos});
@@ -1008,7 +1015,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
    if(result.leftover)setNotice(`${result.leftover} ${result.leftover===1?'foto não coube':'fotos não couberam'} no álbum e continuam nas suas fotos.`);
    setBuildShow({stage:'done',ids,index:total,total,facesFound});
    await wait(1100);
-  }catch{setNotice('Não foi possível montar o álbum automaticamente. Tente novamente.');}
+  }catch(error){if(error!==CANCELLED)setNotice('Não foi possível montar o álbum automaticamente. Tente novamente.');}
   finally{setBusy(false);setBuildShow(null);}
  }
  function previousPage() { selectPage(pageIndices[Math.max(0,pageIndices.indexOf(activePage)-1)]); }
@@ -1425,7 +1432,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
    </div>
    {buyError&&<p className="dm-pv-error" role="alert">{buyError}</p>}
   </dialog>
-  {buildShow&&<BuildShow state={buildShow} urls={urls}/>}
+  {buildShow&&<BuildShow state={buildShow} urls={urls} onCancel={()=>{buildCancelled.current=true;setBuildShow(null);}}/>}
   {focusOpen&&selectedPhoto&&urls[selectedPhoto.id]&&<PhotoFocus key={selectedPhoto.id+'-'+activePage+'-'+slotIndex} photo={selectedPhoto} url={urls[selectedPhoto.id]} slot={slot} width={spread?frameGeometry(spreadRectangles(spread)[slotIndex]||spreadRectangles(spread)[0],{...currentSpec,widthMm:currentSpec.widthMm*(activePage<0?.5:1)},activePage>=0,spread.spacing).image.w:currentSpec.widthMm} height={spread?frameGeometry(spreadRectangles(spread)[slotIndex]||spreadRectangles(spread)[0],{...currentSpec,widthMm:currentSpec.widthMm*(activePage<0?.5:1)},activePage>=0,spread.spacing).image.h:currentSpec.heightMm} findSubject={fresh=>photoSubject(selectedPhoto,fresh)} canFit={!!spread} onApply={applyFocus} onClose={()=>setFocusOpen(false)}/>}
  </div>;
 }

@@ -236,3 +236,158 @@ export function playIntroSounds(elapsed = 0): IntroSounds {
   },
  };
 }
+
+/* ===== Sons da montagem automática =====
+ * A impressora é a gravação da Zangraf; tesoura, obturador, bip do rosto, papel e as notas dos quadros são
+ * sintetizados aqui (Web Audio), sem arquivo. Tudo passa por um compressor e um volume próprios, e pode ser
+ * desligado pelo botão de som da montagem (fica salvo neste navegador). */
+const BUILD_SOUND_KEY = 'zangraf-montagem-som';
+const BUILD_LEVEL = .55;
+/** O som da montagem está ligado? (padrão: sim) */
+export function buildSoundOn() {
+ try { return localStorage.getItem(BUILD_SOUND_KEY) !== 'nao'; } catch { return true; }
+}
+let buildBus: {ctx: AudioContext; out: GainNode} | undefined;
+let noiseBuffer: AudioBuffer | undefined;
+export function setBuildSoundOn(on: boolean) {
+ try { localStorage.setItem(BUILD_SOUND_KEY, on ? 'sim' : 'nao'); } catch {}
+ if (buildBus) {
+  const {ctx, out} = buildBus, now = ctx.currentTime;
+  out.gain.cancelScheduledValues(now);
+  out.gain.setValueAtTime(out.gain.value, now);
+  out.gain.linearRampToValueAtTime(on ? BUILD_LEVEL : 0, now + .06);
+ }
+}
+function bus() {
+ const ctx = audio();
+ if (!ctx) return undefined;
+ if (!buildBus || buildBus.ctx !== ctx) {
+  const out = ctx.createGain(), compressor = ctx.createDynamicsCompressor();
+  compressor.threshold.value = -16; compressor.knee.value = 8; compressor.ratio.value = 5;
+  compressor.attack.value = .003; compressor.release.value = .15;
+  out.gain.value = buildSoundOn() ? BUILD_LEVEL : 0;
+  out.connect(compressor).connect(ctx.destination);
+  buildBus = {ctx, out};
+ }
+ return buildSoundOn() ? buildBus : undefined;
+}
+function noise(ctx: AudioContext) {
+ if (!noiseBuffer || noiseBuffer.sampleRate !== ctx.sampleRate) {
+  noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const data = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+ }
+ return noiseBuffer;
+}
+/** Envelope curto: sobe em `attack` e cai até sumir em `decay` (s). */
+function envelope(ctx: AudioContext, at: number, peak: number, attack: number, decay: number) {
+ const gain = ctx.createGain();
+ gain.gain.setValueAtTime(0, at);
+ gain.gain.linearRampToValueAtTime(peak, at + attack);
+ gain.gain.exponentialRampToValueAtTime(.0001, at + attack + decay);
+ return gain;
+}
+/** Rajada de ruído filtrado (papel, lâmina, clique). `sweep` leva o filtro de uma frequência a outra. */
+function burst(ctx: AudioContext, out: AudioNode, at: number, o: {type: BiquadFilterType; freq: number; to?: number; q?: number; peak: number; attack?: number; decay: number}) {
+ const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), length = (o.attack ?? .002) + o.decay;
+ src.buffer = noise(ctx);
+ filter.type = o.type; filter.Q.value = o.q ?? 1;
+ filter.frequency.setValueAtTime(o.freq, at);
+ if (o.to) filter.frequency.exponentialRampToValueAtTime(o.to, at + length);
+ src.connect(filter).connect(envelope(ctx, at, o.peak, o.attack ?? .002, o.decay)).connect(out);
+ src.start(at, Math.random() * .5); src.stop(at + length + .02);
+}
+/** Tom curto (bip, brilho metálico, nota). */
+function tone(ctx: AudioContext, out: AudioNode, at: number, o: {freq: number; to?: number; type?: OscillatorType; peak: number; attack?: number; decay: number}) {
+ const osc = ctx.createOscillator(), length = (o.attack ?? .004) + o.decay;
+ osc.type = o.type ?? 'sine';
+ osc.frequency.setValueAtTime(o.freq, at);
+ if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, at + length);
+ osc.connect(envelope(ctx, at, o.peak, o.attack ?? .004, o.decay)).connect(out);
+ osc.start(at); osc.stop(at + length + .02);
+}
+const lastPlayed = new Map<string, number>();
+/** Evita amontoar o mesmo som: ignora se tocou há menos de `gap` segundos. */
+function throttle(name: string, ctx: AudioContext, gap: number) {
+ const now = ctx.currentTime, last = lastPlayed.get(name) ?? -1;
+ if (now - last < gap) return false;
+ lastPlayed.set(name, now);
+ return true;
+}
+/** Notas dos quadros encaixando (pentatônica de dó, sobe a cada quadro). */
+const PLINK = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093, 2349.3, 2637];
+
+export const buildSounds = {
+ /** Deixa a impressora e o "pronto" baixados antes de precisar. */
+ preload() { preloadSounds(['impressora', 'pronto']); },
+ /** Foto caindo na mesa: papel batendo. */
+ toss() {
+  const b = bus(); if (!b || !throttle('toss', b.ctx, .06)) return;
+  const at = b.ctx.currentTime + .01;
+  burst(b.ctx, b.out, at, {type: 'bandpass', freq: 1400, to: 500, q: .8, peak: .35, attack: .006, decay: .09});
+  tone(b.ctx, b.out, at + .004, {freq: 160, to: 90, peak: .12, decay: .05});
+ },
+ /** Obturador de câmera (a foto entra no scanner de rostos): dois cliques, cortina abrindo e fechando. */
+ shutter() {
+  const b = bus(); if (!b || !throttle('shutter', b.ctx, .12)) return;
+  const at = b.ctx.currentTime + .01;
+  burst(b.ctx, b.out, at, {type: 'highpass', freq: 2200, peak: .5, decay: .018});
+  tone(b.ctx, b.out, at, {freq: 220, to: 110, type: 'triangle', peak: .18, decay: .03});
+  burst(b.ctx, b.out, at + .06, {type: 'bandpass', freq: 3000, q: 1.4, peak: .4, decay: .025});
+  tone(b.ctx, b.out, at + .06, {freq: 180, to: 90, type: 'triangle', peak: .14, decay: .03});
+ },
+ /** Rosto reconhecido: bip-bip de foco travando. */
+ lock(delay = 0) {
+  const b = bus(); if (!b) return;
+  const at = b.ctx.currentTime + .01 + delay;
+  tone(b.ctx, b.out, at, {freq: 1568, type: 'triangle', peak: .16, decay: .06});
+  tone(b.ctx, b.out, at + .085, {freq: 2093, type: 'triangle', peak: .18, decay: .1});
+ },
+ /** Tesoura: lâminas abrindo e fechando duas vezes (tchic-tchac). */
+ snip() {
+  const b = bus(); if (!b || !throttle('snip', b.ctx, .2)) return;
+  const at = b.ctx.currentTime + .01;
+  for (const [t, f] of [[0, 3200], [.11, 4200], [.26, 3000], [.37, 4000]] as const) {
+   const closing = f > 3500;
+   burst(b.ctx, b.out, at + t, {type: 'bandpass', freq: f * .7, to: f * 1.5, q: 2.2, peak: closing ? .5 : .25, attack: .004, decay: closing ? .055 : .07});
+   if (closing) {
+    // O metal das lâminas se encontrando: um brilho agudo e um "tec" grave.
+    tone(b.ctx, b.out, at + t + .045, {freq: 6200, type: 'sine', peak: .05, decay: .09});
+    tone(b.ctx, b.out, at + t + .045, {freq: 8300, type: 'sine', peak: .03, decay: .06});
+    burst(b.ctx, b.out, at + t + .045, {type: 'highpass', freq: 3500, peak: .35, decay: .012});
+   }
+  }
+ },
+ /** Fotos encaixando nos quadros da lâmina: uma nota por quadro, no mesmo ritmo da animação (90 ms). */
+ frames(count: number) {
+  const b = bus(); if (!b) return;
+  const at = b.ctx.currentTime + .32;
+  for (let i = 0; i < Math.min(count, PLINK.length); i++) {
+   tone(b.ctx, b.out, at + i * .09, {freq: PLINK[i], type: 'sine', peak: .09, attack: .003, decay: .18});
+   tone(b.ctx, b.out, at + i * .09, {freq: PLINK[i] * 2, type: 'sine', peak: .02, attack: .003, decay: .08});
+  }
+ },
+ /** Impressora: um trecho da gravação a cada folha e o papel deslizando para fora. */
+ print() {
+  const b = bus(); if (!b) return;
+  const {ctx, out} = b, at = ctx.currentTime + .01;
+  void load(ctx, 'impressora').then(buffer => playClip(ctx, out, buffer, at, {volume: .8, duration: .62, fadeOut: .12}));
+  burst(ctx, out, at + .34, {type: 'bandpass', freq: 2400, to: 700, q: .7, peak: .16, attack: .03, decay: .22});
+ },
+ /** Fim: o mesmo "pronto" da tela final, pelo volume da montagem. */
+ done() {
+  const b = bus(); if (!b) return;
+  const {ctx, out} = b;
+  void load(ctx, 'pronto').then(buffer => playClip(ctx, out, buffer, ctx.currentTime + .02, {volume: 1.2}));
+ },
+ /** Para o que estiver tocando (cancelar). */
+ stop() {
+  if (!buildBus) return;
+  const {ctx, out} = buildBus, now = ctx.currentTime;
+  out.gain.cancelScheduledValues(now);
+  out.gain.setValueAtTime(out.gain.value, now);
+  out.gain.linearRampToValueAtTime(0, now + .08);
+  // Um bus novo na próxima montagem (o antigo some com o que estava agendado).
+  const old = out; buildBus = undefined; window.setTimeout(() => old.disconnect(), 200);
+ },
+};
