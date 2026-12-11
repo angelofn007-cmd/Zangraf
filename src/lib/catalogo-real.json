@@ -53,29 +53,29 @@
         "size": "24 × 34 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 4900,
-        "sheetCents": 660
+        "sheetCents": 555,
+        "bindingCents": 4900
       },
       {
         "size": "24 × 34 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 4900,
-        "sheetCents": 1210
+        "sheetCents": 775,
+        "bindingCents": 4900
       },
       {
         "size": "24 × 34 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 4900,
-        "sheetCents": 1650
+        "sheetCents": 990,
+        "bindingCents": 4900
       },
       {
         "size": "24 × 34 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 4900,
-        "sheetCents": 790
+        "sheetCents": 765,
+        "bindingCents": 4900
       }
     ]
   },
@@ -130,33 +130,33 @@
         "size": "22 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 1980,
-        "sheetCents": 670,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 755,
+        "bindingCents": 1980
       },
       {
         "size": "22 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 1980,
-        "sheetCents": 1280,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 900,
+        "bindingCents": 1980
       },
       {
         "size": "22 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 1980,
-        "sheetCents": 1080,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 690,
+        "bindingCents": 1980
       },
       {
         "size": "22 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 1980,
-        "sheetCents": 650,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 545,
+        "bindingCents": 1980
       }
     ]
   },
@@ -210,33 +210,33 @@
         "size": "24 × 24 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 1650,
-        "sheetCents": 550,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 370,
+        "bindingCents": 1650
       },
       {
         "size": "24 × 24 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 1650,
-        "sheetCents": 770,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 550,
+        "bindingCents": 1650
       },
       {
         "size": "24 × 24 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 1650,
-        "sheetCents": 990,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 690,
+        "bindingCents": 1650
       },
       {
         "size": "24 × 24 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 1650,
-        "sheetCents": 650,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 510,
+        "bindingCents": 1650
       }
     ]
   },
@@ -291,33 +291,33 @@
         "size": "24 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 2200,
-        "sheetCents": 650,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 550,
+        "bindingCents": 2200
       },
       {
         "size": "24 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 2200,
-        "sheetCents": 1199,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 735,
+        "bindingCents": 2200
       },
       {
         "size": "24 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 2200,
-        "sheetCents": 1320,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 950,
+        "bindingCents": 2200
       },
       {
         "size": "24 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 2200,
-        "sheetCents": 750,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 760,
+        "bindingCents": 2200
       }
     ]
   },
@@ -372,33 +372,33 @@
         "size": "24 × 34 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 2200,
-        "sheetCents": 660,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 555,
+        "bindingCents": 2200
       },
       {
         "size": "24 × 34 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 2200,
-        "sheetCents": 1210,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 775,
+        "bindingCents": 2200
       },
       {
         "size": "24 × 34 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 2200,
-        "sheetCents": 1650,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 990,
+        "bindingCents": 2200
       },
       {
         "size": "24 × 34 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 2200,
-        "sheetCents": 790,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 765,
+        "bindingCents": 2200
       }
     ]
   },
@@ -452,33 +452,33 @@
         "size": "30 × 22 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 2420,
-        "sheetCents": 770,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 545,
+        "bindingCents": 2420
       },
       {
         "size": "30 × 22 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 2420,
-        "sheetCents": 1375,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 690,
+        "bindingCents": 2420
       },
       {
         "size": "30 × 22 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 2420,
-        "sheetCents": 1595,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 900,
+        "bindingCents": 2420
       },
       {
         "size": "30 × 22 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 2420,
-        "sheetCents": 870,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 755,
+        "bindingCents": 2420
       }
     ]
   },
@@ -532,33 +532,33 @@
         "size": "30 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 3500,
-        "sheetCents": 1100,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 1060,
+        "bindingCents": 3500
       },
       {
         "size": "30 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 3500,
-        "sheetCents": 1540,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 1260,
+        "bindingCents": 3500
       },
       {
         "size": "30 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 3500,
-        "sheetCents": 1700,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 1685,
+        "bindingCents": 3500
       },
       {
         "size": "30 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 3500,
-        "sheetCents": 1200,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 1485,
+        "bindingCents": 3500
       }
     ]
   },
@@ -612,33 +612,33 @@
         "size": "30 × 40 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 3850,
-        "sheetCents": 1210,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 1080,
+        "bindingCents": 3850
       },
       {
         "size": "30 × 40 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 3850,
-        "sheetCents": 1650,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 1370,
+        "bindingCents": 3850
       },
       {
         "size": "30 × 40 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 3850,
-        "sheetCents": 1870,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 1790,
+        "bindingCents": 3850
       },
       {
         "size": "30 × 40 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 3850,
-        "sheetCents": 1350,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 1500,
+        "bindingCents": 3850
       }
     ]
   },
@@ -692,33 +692,33 @@
         "size": "34 × 24 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 4200,
-        "sheetCents": 1300,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 555,
+        "bindingCents": 4200
       },
       {
         "size": "34 × 24 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 4200,
-        "sheetCents": 1750,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 775,
+        "bindingCents": 4200
       },
       {
         "size": "34 × 24 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 4200,
-        "sheetCents": 1990,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 990,
+        "bindingCents": 4200
       },
       {
         "size": "34 × 24 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 4200,
-        "sheetCents": 1200,
-        "maxSheets": 40
+        "maxSheets": 40,
+        "sheetCents": 765,
+        "bindingCents": 4200
       }
     ]
   },
@@ -776,29 +776,29 @@
         "size": "22 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 4300,
-        "sheetCents": 670
+        "sheetCents": 755,
+        "bindingCents": 4300
       },
       {
         "size": "22 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 4300,
-        "sheetCents": 1280
+        "sheetCents": 900,
+        "bindingCents": 4300
       },
       {
         "size": "22 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 4300,
-        "sheetCents": 1080
+        "sheetCents": 690,
+        "bindingCents": 4300
       },
       {
         "size": "22 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 4300,
-        "sheetCents": 650
+        "sheetCents": 545,
+        "bindingCents": 4300
       }
     ]
   },
@@ -856,29 +856,29 @@
         "size": "24 × 24 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 3900,
-        "sheetCents": 550
+        "sheetCents": 370,
+        "bindingCents": 3900
       },
       {
         "size": "24 × 24 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 3900,
-        "sheetCents": 770
+        "sheetCents": 550,
+        "bindingCents": 3900
       },
       {
         "size": "24 × 24 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 3900,
-        "sheetCents": 990
+        "sheetCents": 690,
+        "bindingCents": 3900
       },
       {
         "size": "24 × 24 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 3900,
-        "sheetCents": 650
+        "sheetCents": 510,
+        "bindingCents": 3900
       }
     ]
   },
@@ -936,29 +936,29 @@
         "size": "24 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 5100,
-        "sheetCents": 650
+        "sheetCents": 550,
+        "bindingCents": 5100
       },
       {
         "size": "24 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 5100,
-        "sheetCents": 1199
+        "sheetCents": 735,
+        "bindingCents": 5100
       },
       {
         "size": "24 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 5100,
-        "sheetCents": 1320
+        "sheetCents": 950,
+        "bindingCents": 5100
       },
       {
         "size": "24 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 5100,
-        "sheetCents": 750
+        "sheetCents": 760,
+        "bindingCents": 5100
       }
     ]
   },
@@ -1016,29 +1016,29 @@
         "size": "24 × 34 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 5600,
-        "sheetCents": 660
+        "sheetCents": 555,
+        "bindingCents": 5600
       },
       {
         "size": "24 × 34 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 5600,
-        "sheetCents": 1210
+        "sheetCents": 775,
+        "bindingCents": 5600
       },
       {
         "size": "24 × 34 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 5600,
-        "sheetCents": 1650
+        "sheetCents": 990,
+        "bindingCents": 5600
       },
       {
         "size": "24 × 34 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 5600,
-        "sheetCents": 790
+        "sheetCents": 765,
+        "bindingCents": 5600
       }
     ]
   },
@@ -1096,29 +1096,29 @@
         "size": "30 × 22 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 4800,
-        "sheetCents": 770
+        "sheetCents": 545,
+        "bindingCents": 4800
       },
       {
         "size": "30 × 22 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 4800,
-        "sheetCents": 1375
+        "sheetCents": 690,
+        "bindingCents": 4800
       },
       {
         "size": "30 × 22 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 4800,
-        "sheetCents": 1595
+        "sheetCents": 900,
+        "bindingCents": 4800
       },
       {
         "size": "30 × 22 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 4800,
-        "sheetCents": 870
+        "sheetCents": 755,
+        "bindingCents": 4800
       }
     ]
   },
@@ -1176,29 +1176,29 @@
         "size": "30 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 6000,
-        "sheetCents": 1100
+        "sheetCents": 1060,
+        "bindingCents": 6000
       },
       {
         "size": "30 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 6000,
-        "sheetCents": 1540
+        "sheetCents": 1260,
+        "bindingCents": 6000
       },
       {
         "size": "30 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 6000,
-        "sheetCents": 1700
+        "sheetCents": 1685,
+        "bindingCents": 6000
       },
       {
         "size": "30 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 6000,
-        "sheetCents": 1200
+        "sheetCents": 1485,
+        "bindingCents": 6000
       }
     ]
   },
@@ -1256,29 +1256,29 @@
         "size": "30 × 40 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 7700,
-        "sheetCents": 1210
+        "sheetCents": 1080,
+        "bindingCents": 7700
       },
       {
         "size": "30 × 40 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 7700,
-        "sheetCents": 1650
+        "sheetCents": 1370,
+        "bindingCents": 7700
       },
       {
         "size": "30 × 40 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 7700,
-        "sheetCents": 1870
+        "sheetCents": 1790,
+        "bindingCents": 7700
       },
       {
         "size": "30 × 40 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 7700,
-        "sheetCents": 1350
+        "sheetCents": 1500,
+        "bindingCents": 7700
       }
     ]
   },
@@ -1336,29 +1336,29 @@
         "size": "34 × 24 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 5700,
-        "sheetCents": 1300
+        "sheetCents": 555,
+        "bindingCents": 5700
       },
       {
         "size": "34 × 24 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 5700,
-        "sheetCents": 1750
+        "sheetCents": 775,
+        "bindingCents": 5700
       },
       {
         "size": "34 × 24 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 5700,
-        "sheetCents": 1990
+        "sheetCents": 990,
+        "bindingCents": 5700
       },
       {
         "size": "34 × 24 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 5700,
-        "sheetCents": 1200
+        "sheetCents": 765,
+        "bindingCents": 5700
       }
     ]
   },
@@ -1416,29 +1416,29 @@
         "size": "22 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 3800,
-        "sheetCents": 670
+        "sheetCents": 755,
+        "bindingCents": 3800
       },
       {
         "size": "22 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 3800,
-        "sheetCents": 1280
+        "sheetCents": 900,
+        "bindingCents": 3800
       },
       {
         "size": "22 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 3800,
-        "sheetCents": 1080
+        "sheetCents": 690,
+        "bindingCents": 3800
       },
       {
         "size": "22 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 3800,
-        "sheetCents": 650
+        "sheetCents": 545,
+        "bindingCents": 3800
       }
     ]
   },
@@ -1496,29 +1496,29 @@
         "size": "24 × 24 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 3500,
-        "sheetCents": 550
+        "sheetCents": 370,
+        "bindingCents": 3500
       },
       {
         "size": "24 × 24 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 3500,
-        "sheetCents": 770
+        "sheetCents": 550,
+        "bindingCents": 3500
       },
       {
         "size": "24 × 24 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 3500,
-        "sheetCents": 990
+        "sheetCents": 690,
+        "bindingCents": 3500
       },
       {
         "size": "24 × 24 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 3500,
-        "sheetCents": 650
+        "sheetCents": 510,
+        "bindingCents": 3500
       }
     ]
   },
@@ -1577,29 +1577,29 @@
         "size": "24 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 4500,
-        "sheetCents": 650
+        "sheetCents": 550,
+        "bindingCents": 4500
       },
       {
         "size": "24 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 4500,
-        "sheetCents": 1199
+        "sheetCents": 735,
+        "bindingCents": 4500
       },
       {
         "size": "24 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 4500,
-        "sheetCents": 1320
+        "sheetCents": 950,
+        "bindingCents": 4500
       },
       {
         "size": "24 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 4500,
-        "sheetCents": 750
+        "sheetCents": 760,
+        "bindingCents": 4500
       }
     ]
   },
@@ -1657,29 +1657,29 @@
         "size": "30 × 22 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 4500,
-        "sheetCents": 770
+        "sheetCents": 545,
+        "bindingCents": 4500
       },
       {
         "size": "30 × 22 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 4500,
-        "sheetCents": 1375
+        "sheetCents": 690,
+        "bindingCents": 4500
       },
       {
         "size": "30 × 22 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 4500,
-        "sheetCents": 1595
+        "sheetCents": 900,
+        "bindingCents": 4500
       },
       {
         "size": "30 × 22 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 4500,
-        "sheetCents": 870
+        "sheetCents": 755,
+        "bindingCents": 4500
       }
     ]
   },
@@ -1737,29 +1737,29 @@
         "size": "30 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 5400,
-        "sheetCents": 1100
+        "sheetCents": 1060,
+        "bindingCents": 5400
       },
       {
         "size": "30 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 5400,
-        "sheetCents": 1540
+        "sheetCents": 1260,
+        "bindingCents": 5400
       },
       {
         "size": "30 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 5400,
-        "sheetCents": 1700
+        "sheetCents": 1685,
+        "bindingCents": 5400
       },
       {
         "size": "30 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 5400,
-        "sheetCents": 1200
+        "sheetCents": 1485,
+        "bindingCents": 5400
       }
     ]
   },
@@ -1817,29 +1817,29 @@
         "size": "30 × 40 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 5500,
-        "sheetCents": 1210
+        "sheetCents": 1080,
+        "bindingCents": 5500
       },
       {
         "size": "30 × 40 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 5500,
-        "sheetCents": 1650
+        "sheetCents": 1370,
+        "bindingCents": 5500
       },
       {
         "size": "30 × 40 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 5500,
-        "sheetCents": 1870
+        "sheetCents": 1790,
+        "bindingCents": 5500
       },
       {
         "size": "30 × 40 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 5500,
-        "sheetCents": 1350
+        "sheetCents": 1500,
+        "bindingCents": 5500
       }
     ]
   },
@@ -1897,29 +1897,29 @@
         "size": "34 × 24 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 5500,
-        "sheetCents": 1300
+        "sheetCents": 555,
+        "bindingCents": 5500
       },
       {
         "size": "34 × 24 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 5500,
-        "sheetCents": 1750
+        "sheetCents": 775,
+        "bindingCents": 5500
       },
       {
         "size": "34 × 24 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 5500,
-        "sheetCents": 1990
+        "sheetCents": 990,
+        "bindingCents": 5500
       },
       {
         "size": "34 × 24 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 5500,
-        "sheetCents": 1200
+        "sheetCents": 765,
+        "bindingCents": 5500
       }
     ]
   },
@@ -1977,29 +1977,29 @@
         "size": "22 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 4100,
-        "sheetCents": 670
+        "sheetCents": 755,
+        "bindingCents": 4100
       },
       {
         "size": "22 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 4100,
-        "sheetCents": 1280
+        "sheetCents": 900,
+        "bindingCents": 4100
       },
       {
         "size": "22 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 4100,
-        "sheetCents": 1080
+        "sheetCents": 690,
+        "bindingCents": 4100
       },
       {
         "size": "22 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 4100,
-        "sheetCents": 650
+        "sheetCents": 545,
+        "bindingCents": 4100
       }
     ]
   },
@@ -2062,29 +2062,29 @@
         "size": "24 × 24 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 3850,
-        "sheetCents": 550
+        "sheetCents": 370,
+        "bindingCents": 3850
       },
       {
         "size": "24 × 24 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 3850,
-        "sheetCents": 770
+        "sheetCents": 550,
+        "bindingCents": 3850
       },
       {
         "size": "24 × 24 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 3850,
-        "sheetCents": 990
+        "sheetCents": 690,
+        "bindingCents": 3850
       },
       {
         "size": "24 × 24 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 3850,
-        "sheetCents": 650
+        "sheetCents": 510,
+        "bindingCents": 3850
       }
     ]
   },
@@ -2142,29 +2142,29 @@
         "size": "24 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 4900,
-        "sheetCents": 650
+        "sheetCents": 550,
+        "bindingCents": 4900
       },
       {
         "size": "24 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 4900,
-        "sheetCents": 1199
+        "sheetCents": 735,
+        "bindingCents": 4900
       },
       {
         "size": "24 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 4900,
-        "sheetCents": 1320
+        "sheetCents": 950,
+        "bindingCents": 4900
       },
       {
         "size": "24 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 4900,
-        "sheetCents": 750
+        "sheetCents": 760,
+        "bindingCents": 4900
       }
     ]
   },
@@ -2222,29 +2222,29 @@
         "size": "24 × 34 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 5400,
-        "sheetCents": 660
+        "sheetCents": 555,
+        "bindingCents": 5400
       },
       {
         "size": "24 × 34 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 5400,
-        "sheetCents": 1210
+        "sheetCents": 775,
+        "bindingCents": 5400
       },
       {
         "size": "24 × 34 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 5400,
-        "sheetCents": 1650
+        "sheetCents": 990,
+        "bindingCents": 5400
       },
       {
         "size": "24 × 34 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 5400,
-        "sheetCents": 790
+        "sheetCents": 765,
+        "bindingCents": 5400
       }
     ]
   },
@@ -2302,29 +2302,29 @@
         "size": "30 × 22 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 4700,
-        "sheetCents": 770
+        "sheetCents": 545,
+        "bindingCents": 4700
       },
       {
         "size": "30 × 22 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 4700,
-        "sheetCents": 1375
+        "sheetCents": 690,
+        "bindingCents": 4700
       },
       {
         "size": "30 × 22 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 4700,
-        "sheetCents": 1595
+        "sheetCents": 900,
+        "bindingCents": 4700
       },
       {
         "size": "30 × 22 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 4700,
-        "sheetCents": 870
+        "sheetCents": 755,
+        "bindingCents": 4700
       }
     ]
   },
@@ -2387,29 +2387,29 @@
         "size": "30 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 5900,
-        "sheetCents": 1100
+        "sheetCents": 1060,
+        "bindingCents": 5900
       },
       {
         "size": "30 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 5900,
-        "sheetCents": 1540
+        "sheetCents": 1260,
+        "bindingCents": 5900
       },
       {
         "size": "30 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 5900,
-        "sheetCents": 1700
+        "sheetCents": 1685,
+        "bindingCents": 5900
       },
       {
         "size": "30 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 5900,
-        "sheetCents": 1200
+        "sheetCents": 1485,
+        "bindingCents": 5900
       }
     ]
   },
@@ -2467,29 +2467,29 @@
         "size": "30 × 40 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 7800,
-        "sheetCents": 1210
+        "sheetCents": 1080,
+        "bindingCents": 7800
       },
       {
         "size": "30 × 40 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 7800,
-        "sheetCents": 1650
+        "sheetCents": 1370,
+        "bindingCents": 7800
       },
       {
         "size": "30 × 40 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 7800,
-        "sheetCents": 1870
+        "sheetCents": 1790,
+        "bindingCents": 7800
       },
       {
         "size": "30 × 40 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 7800,
-        "sheetCents": 1350
+        "sheetCents": 1500,
+        "bindingCents": 7800
       }
     ]
   },
@@ -2547,29 +2547,29 @@
         "size": "34 × 24 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 5500,
-        "sheetCents": 1300
+        "sheetCents": 555,
+        "bindingCents": 5500
       },
       {
         "size": "34 × 24 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 5500,
-        "sheetCents": 1750
+        "sheetCents": 775,
+        "bindingCents": 5500
       },
       {
         "size": "34 × 24 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 5500,
-        "sheetCents": 1990
+        "sheetCents": 990,
+        "bindingCents": 5500
       },
       {
         "size": "34 × 24 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 5500,
-        "sheetCents": 1200
+        "sheetCents": 765,
+        "bindingCents": 5500
       }
     ]
   },
@@ -2626,29 +2626,29 @@
         "size": "24 × 24 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 3850,
-        "sheetCents": 550
+        "sheetCents": 370,
+        "bindingCents": 3850
       },
       {
         "size": "24 × 24 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 3850,
-        "sheetCents": 770
+        "sheetCents": 550,
+        "bindingCents": 3850
       },
       {
         "size": "24 × 24 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 3850,
-        "sheetCents": 990
+        "sheetCents": 690,
+        "bindingCents": 3850
       },
       {
         "size": "24 × 24 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 3850,
-        "sheetCents": 650
+        "sheetCents": 510,
+        "bindingCents": 3850
       }
     ]
   },
@@ -2708,29 +2708,29 @@
         "size": "30 × 30 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 25000,
-        "sheetCents": 1100
+        "sheetCents": 1060,
+        "bindingCents": 25000
       },
       {
         "size": "30 × 30 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 25000,
-        "sheetCents": 1540
+        "sheetCents": 1260,
+        "bindingCents": 25000
       },
       {
         "size": "30 × 30 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 25000,
-        "sheetCents": 1700
+        "sheetCents": 1685,
+        "bindingCents": 25000
       },
       {
         "size": "30 × 30 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 25000,
-        "sheetCents": 1200
+        "sheetCents": 1485,
+        "bindingCents": 25000
       }
     ]
   },
@@ -2788,29 +2788,29 @@
         "size": "30 × 40 cm",
         "stock": "500 g",
         "finish": "Brilho",
-        "bindingCents": 25000,
-        "sheetCents": 1210
+        "sheetCents": 1080,
+        "bindingCents": 25000
       },
       {
         "size": "30 × 40 cm",
         "stock": "800 g",
         "finish": "Brilho",
-        "bindingCents": 25000,
-        "sheetCents": 1650
+        "sheetCents": 1370,
+        "bindingCents": 25000
       },
       {
         "size": "30 × 40 cm",
         "stock": "800 g",
         "finish": "Fosco",
-        "bindingCents": 25000,
-        "sheetCents": 1870
+        "sheetCents": 1790,
+        "bindingCents": 25000
       },
       {
         "size": "30 × 40 cm",
         "stock": "500 g",
         "finish": "Fosco",
-        "bindingCents": 25000,
-        "sheetCents": 1350
+        "sheetCents": 1500,
+        "bindingCents": 25000
       }
     ]
   },
@@ -2913,7 +2913,8 @@
         "bleedMm": 0,
         "dpi": 300
       }
-    ]
+    ],
+    "priceCents": 300
   },
   {
     "id": "bolacha-redonda-10x10",
@@ -2946,6 +2947,7 @@
         "bleedMm": 0,
         "dpi": 300
       }
-    ]
+    ],
+    "priceCents": 300
   }
 ]
