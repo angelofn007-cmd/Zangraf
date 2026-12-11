@@ -2,10 +2,16 @@
 import {useEffect,useMemo,useState,type CSSProperties} from 'react';
 import Link from 'next/link';
 import {Plus, ArrowRight, Pencil, Search, Trash2, Clock, Check, X, Images} from 'lucide-react';
-import {listProjects,saveProject,deleteProject,purgeExpiredProjects,projectDaysLeft,PROJECT_LIFETIME_DAYS,type LayoutProject} from '@/lib/layout-projects';
+import {listProjects,saveProject,deleteProject,purgeExpiredProjects,projectDaysLeft,projectSpec,PROJECT_LIFETIME_DAYS,type LayoutProject} from '@/lib/layout-projects';
 import {unlinkProjects} from '@/lib/cart';
 
 const order=(i:number)=>({'--i':i} as CSSProperties);
+
+/** Proporção da capa (largura ÷ altura), para o livro do cartão ter o formato do álbum de verdade. */
+function coverRatio(p:LayoutProject){
+ const spec=projectSpec(p,-1);const ratio=spec.widthMm>0&&spec.heightMm>0?spec.widthMm/spec.heightMm:1;
+ return Math.min(1.4,Math.max(.72,ratio>1.7?ratio/2:ratio));
+}
 
 /** Foto da capa (ou a primeira foto do álbum), em miniatura, para o cartão parecer um fotolivro. */
 function coverBlob(p:LayoutProject){
@@ -65,9 +71,11 @@ export function ProjectList(){
     const days=projectDaysLeft(p);const name=p.name||'Meu álbum';const cover=covers.get(p.id);
     const photos=p.photos.filter(ph=>!ph.background).length;
     return <article key={p.id} className="ca-album" style={order(index+1)}>
-     <Link href={'/diagramador?projeto='+encodeURIComponent(p.id)} className="ca-book" aria-label={`Continuar ${name}`} style={{['--cover' as string]:p.cover?.color||'#e9e4d8'}}>
-      <span className="ca-book-cover">
-       {cover?<img src={cover} alt={`Capa do álbum ${name}`} draggable={false}/>:<Images size={34} strokeWidth={1.4} aria-hidden="true"/>}
+     <Link href={'/diagramador?projeto='+encodeURIComponent(p.id)} className="ca-book" aria-label={`Continuar ${name}`} style={{['--cover' as string]:p.cover?.color||'#e9e4d8',['--ratio' as string]:String(coverRatio(p))}}>
+      <span className="ca-book-body">
+       <span className="ca-book-cover">
+        {cover?<img src={cover} alt={`Capa do álbum ${name}`} draggable={false}/>:<Images size={34} strokeWidth={1.4} aria-hidden="true"/>}
+       </span>
       </span>
       <span className="ca-book-open"><ArrowRight size={18} aria-hidden="true"/>Continuar</span>
      </Link>

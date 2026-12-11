@@ -4,6 +4,7 @@ import {Ban, Check, CreditCard, Factory, Lock, Package, Printer, Truck, type Luc
 import {getCieloConfig} from '@/lib/server/cielo';
 import {authenticationConfigured,getSession} from '@/lib/server/auth';
 import {getDatabase} from '@/lib/server/db';
+import {payUntil,UNPAID_DAYS} from '@/lib/order-expiry';
 import {isCorreiosCode, isProductionStatus, PRODUCTION_DESCRIPTIONS, PRODUCTION_LABELS} from '@/lib/production-status';
 export const metadata={title:'Meus pedidos'};
 
@@ -48,7 +49,7 @@ async function timelines(userId:string,orderIds:string[]){
 
 export default async function Page(){
  const session=authenticationConfigured()?await getSession():null;
- const orders=session?(await getDatabase().query('SELECT id,status,total_cents,created_at,sax_os,production_status,production_status_at,sax_localizador FROM zangraf_orders WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100',[session.user.id])).rows:[];
+ const orders=session?(await getDatabase().query(`SELECT o.id,o.status,o.total_cents,o.created_at,o.sax_os,o.production_status,o.production_status_at,o.sax_localizador FROM zangraf_orders o WHERE o.user_id=$1 AND NOT (o.status='cancelled' AND o.sax_os IS NULL AND NOT EXISTS (SELECT 1 FROM zangraf_receipts r WHERE r.order_id=o.id)) ORDER BY o.created_at DESC LIMIT 100`,[session.user.id])).rows:[];
  if(!orders.length)return <div className="ca-empty">
   <span className="ca-printer" aria-hidden="true"><Printer size={56} strokeWidth={1.3}/><i/></span>
   <h2>Nenhum pedido ainda</h2>
@@ -78,7 +79,7 @@ export default async function Page(){
      </li>;})}
    </ol>}
    {online&&!cancelled&&order.status==='awaiting_payment'&&order.total_cents!==null&&<div className="ca-pay">
-    <p>Pague pelo site com {cielo?.sop?'Pix ou cartão':'Pix'}. A produção começa assim que o pagamento é confirmado.</p>
+    <p>Pague pelo site com {cielo?.sop?'Pix ou cartão':'Pix'} até <strong>{payUntil(order.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'long',timeZone:'America/Sao_Paulo'})}</strong>. A produção começa assim que o pagamento é confirmado; sem pagamento em {UNPAID_DAYS} dias, o pedido é cancelado.</p>
     <Link className="ca-button" href={`/minha-conta/pedidos/${order.id}/pagar`}><Lock size={16} aria-hidden="true"/>Pagar agora</Link>
    </div>}
    {(production||tracking)&&<div className="ca-production">

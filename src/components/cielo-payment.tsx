@@ -63,7 +63,7 @@ function tokenize(accessToken: string, environment: Session['environment']) {
   });
 }
 
-export function CieloPayment({orderId, shortId, totalLabel, initialMethod}: {orderId: string; shortId: string; totalLabel: string; initialMethod: PayMethod}) {
+export function CieloPayment({orderId, shortId, totalLabel, initialMethod, onPaid}: {orderId: string; shortId: string; totalLabel: string; initialMethod: PayMethod; onPaid?: () => void}) {
   const [session, setSession] = useState<Session | null>(null);
   const [state, setState] = useState<PaymentState | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -102,6 +102,10 @@ export function CieloPayment({orderId, shortId, totalLabel, initialMethod}: {ord
     const timer = window.setInterval(() => { if (document.visibilityState === 'visible') refresh(); setNow(Date.now()); }, 4000);
     return () => window.clearInterval(timer);
   }, [waiting, refresh]);
+
+  // Avisa quem está em volta (a etapa Pagamento da tela de finalizar) quando o pagamento é confirmado.
+  const isPaid = Boolean(state?.paid);
+  useEffect(() => { if (isPaid) onPaid?.(); }, [isPaid, onPaid]);
 
   const options = session?.installments ?? [];
   useEffect(() => { if (options.length && !options.some(o => o.installments === installments)) setInstallments(1); }, [options, installments]);

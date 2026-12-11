@@ -1,21 +1,25 @@
 'use client';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft, ArrowRight, ArrowUpRight, Banknote, Check, CheckCircle2, CreditCard, Landmark, Lock, QrCode, Truck, ShieldCheck, Package, CircleAlert, Clock, LoaderCircle} from 'lucide-react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, Banknote, Check, ShieldCheck, Package, CircleAlert, Clock, LoaderCircle, Truck, UserRound, CalendarClock} from 'lucide-react';
 import {readCart, type CartItem} from '@/lib/cart';
 import {productPrice} from '@/lib/pricing';
 import {isPersonalizable, products} from '@/lib/products';
 import {ProductVisual} from './product-card';
 import {CameraArt} from './camera-art';
-import {submitOrder, type PaymentMethod} from './order-submit';
+import {submitOrder} from './order-submit';
+import {CustomerProfileForm} from './customer-profile-form';
+import {CieloPayment} from './cielo-payment';
+import {UNPAID_DAYS} from '@/lib/order-expiry';
+import type {CustomerProfileInput} from '@/lib/customer-document';
 import {UF_LIST, isValidUf} from '@/lib/customer-document';
 import {PersonalizedNotice} from './personalized-notice';
 import {deliveryTimeLabel, isPickup, PRODUCTION_DAYS, type ShippingOption} from '@/lib/shipping';
 import {ShippingIcon, ShippingName} from './shipping-icons';
 import './checkout-fields.css';
 
-/** Endereço do cadastro completo, usado para já preencher a entrega (continua editável). */
-export type CheckoutPrefill = {name: string; phone: string; cep: string; address: string; number: string; complement: string; district: string; city: string; state: string};
+/** Cadastro do cliente para a etapa Cadastro (null quando o login não está configurado). */
+export type CheckoutProfile = {account: {name: string; email: string}; loadError: boolean; certified: boolean; initial: CustomerProfileInput | null};
 
 const money = (cents: number) => (cents / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
 const onlyDigits = (value: string) => value.replace(/\D/g, '');
@@ -28,38 +32,33 @@ const formatPhone = (value: string) => {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 };
 
-type Method = {id: PaymentMethod; label: string; icon: typeof QrCode; hint: string};
-/** Sem a Cielo configurada, a equipe envia o pagamento pelo WhatsApp. */
-const METHODS: Method[] = [
-  {id: 'pix', label: 'Pix', icon: QrCode, hint: 'Enviamos a chave Pix assim que o pedido for conferido.'},
-  {id: 'card', label: 'Cartão de crédito', icon: CreditCard, hint: 'Enviamos o link de pagamento seguro, em até 5× sem juros a partir de R$ 100.'},
-];
-/** Com a Cielo: o cliente paga no próprio site logo depois de enviar o pedido. */
-const ONLINE_METHODS: Method[] = [
-  {id: 'pix', label: 'Pix', icon: QrCode, hint: 'QR Code na próxima tela, aprovação na hora.'},
-  {id: 'card', label: 'Cartão de crédito', icon: CreditCard, hint: 'Em até 5× sem juros a partir de R$ 100, aqui no site.'},
-  {id: 'debit', label: 'Cartão de débito', icon: Landmark, hint: 'Aqui no site, com a confirmação do seu banco.'},
-];
-const PAY_PARAM: Record<PaymentMethod, string> = {pix: 'pix', card: 'credito', debit: 'debito'};
-
 /** Pagamento pelo site (Cielo): null quando desligado. */
 export type OnlinePayment = {card: boolean; debit: boolean} | null;
 
 /** Cotação do frete na entrega. 'none': sem opções (a equipe combina); 'error': falhou, pode tentar de novo. */
 type Quote = {state: 'idle' | 'loading' | 'ok' | 'none' | 'error'; options: ShippingOption[]; message?: string};
 
-export function Checkout({enabled, prefill, online = null}: {enabled: boolean; prefill?: CheckoutPrefill; online?: OnlinePayment}) {
-  // Só Pix pelo site (sem as chaves do cartão): o cartão continua com o link enviado pela equipe.
-  const methods = !online ? METHODS : online.card ? ONLINE_METHODS.filter(m => m.id !== 'debit' || online.debit) : [ONLINE_METHODS[0], METHODS[1]];
+type Step = 'cadastro' | 'entrega' | 'pagamento';
+type DeliveryForm = {name: string; phone: string; cep: string; address: string; number: string; complement: string; district: string; city: string; state: string; notes: string};
+
+/** Entrega preenchida com o cadastro (pessoa física: endereço completo; empresa: só nome e telefone). Continua editável. */
+function deliveryFrom(profile: CustomerProfileInput | null, accountName: string): DeliveryForm {
+  const empty: DeliveryForm = {name: '', phone: '', cep: '', address: '', number: '', complement: '', district: '', city: '', state: '', notes: ''};
+  if (!profile) return {...empty, name: accountName};
+  if (profile.kind !== 'F') return {...empty, name: accountName, phone: formatPhone(profile.phone)};
+  return {...empty, name: profile.name, phone: formatPhone(profile.phone), cep: formatCep(profile.cep), address: profile.street, number: profile.number,
+    complement: profile.complement, district: profile.district, city: profile.city, state: profile.state};
+}
+
+const STEPS = [['cadastro', 'Cadastro', UserRound], ['entrega', 'Entrega', Truck], ['pagamento', 'Pagamento', Banknote]] as const;
+
+export function Checkout({enabled, profile, online = null}: {enabled: boolean; profile: CheckoutProfile | null; online?: OnlinePayment}) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
-  const [step, setStep] = useState<'entrega' | 'pagamento'>('entrega');
-  const [method, setMethod] = useState<PaymentMethod>('pix');
-  const [form, setForm] = useState(() => ({
-    name: prefill?.name ?? '', phone: prefill ? formatPhone(prefill.phone) : '', cep: prefill ? formatCep(prefill.cep) : '',
-    address: prefill?.address ?? '', number: prefill?.number ?? '', complement: prefill?.complement ?? '', district: prefill?.district ?? '',
-    city: prefill?.city ?? '', state: prefill?.state ?? '', notes: '',
-  }));
+  // Sem login configurado não há cadastro para pedir; com o cadastro completo, começa direto na entrega.
+  const [registered, setRegistered] = useState(!profile || profile.certified);
+  const [step, setStep] = useState<Step>(!profile || profile.certified ? 'entrega' : 'cadastro');
+  const [form, setForm] = useState<DeliveryForm>(() => deliveryFrom(profile?.initial ?? null, profile?.account.name ?? ''));
   const [touched, setTouched] = useState<Partial<Record<keyof typeof form, boolean>>>({});
   const [triedNext, setTriedNext] = useState(false);
   const [approved, setApproved] = useState(false);
@@ -69,7 +68,9 @@ export function Checkout({enabled, prefill, online = null}: {enabled: boolean; p
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');
   const [orderId, setOrderId] = useState('');
-  const [done, setDone] = useState(false);
+  // Pedido salvo (arquivos enviados, aguardando pagamento): cadastro e entrega ficam travados.
+  const [saved, setSaved] = useState(false);
+  const [paid, setPaid] = useState(false);
   const [quote, setQuote] = useState<Quote>({state: 'idle', options: []});
   const [shippingCode, setShippingCode] = useState('');
   const [quoteTry, setQuoteTry] = useState(0);
@@ -147,17 +148,31 @@ export function Checkout({enabled, prefill, online = null}: {enabled: boolean; p
   const invalid = (key: keyof typeof form) => fieldError(key) ? {'aria-invalid': true as const, 'aria-describedby': 'pay-' + key + '-error'} : {};
   const errorText = (key: keyof typeof form) => fieldError(key) && <small id={'pay-' + key + '-error'} className="zg-pay-field-error"><CircleAlert size={12} aria-hidden="true"/>{fieldError(key)}</small>;
   const missing = Object.keys(deliveryErrors).length;
-  // Cada etapa pode ser aberta a qualquer hora; o pedido só fecha com as duas concluídas.
   const deliveryDone = deliveryReady && quote.state !== 'loading' && !(quote.state === 'ok' && !shipping);
-  const paymentDone = approved && (!personalized || noticeAccepted);
-  const openStep = (next: 'entrega' | 'pagamento') => {
-    if (busy || next === step) return;
+  const confirmDone = approved && (!personalized || noticeAccepted);
+  const complete: Record<Step, boolean> = {cadastro: registered, entrega: saved, pagamento: paid};
+  // Antes de salvar: Cadastro e Entrega abrem a qualquer hora (a entrega só depois do cadastro).
+  // Depois de salvo, o pedido não muda mais: só o pagamento fica aberto.
+  const canOpen = (next: Step) => !busy && (saved ? next === 'pagamento' : next === 'cadastro' || (next === 'entrega' && registered));
+  const openStep = (next: Step) => {
+    if (!canOpen(next) || next === step) return;
     setError('');
     if (next === 'entrega') setQuoteTry(t => t + 1);
     setStep(next);
+    window.scrollTo({top: 0, behavior: 'smooth'});
   };
-  const reviewDelivery = () => { setTriedNext(true); openStep('entrega'); };
-  function goToPayment() {
+  function profileSaved(next: CustomerProfileInput) {
+    setRegistered(true);
+    // Atualiza a entrega com o cadastro salvo; o que a pessoa já mexeu na entrega continua como ela deixou.
+    const fromProfile = deliveryFrom(next, profile?.account.name ?? '');
+    setForm(f => Object.fromEntries(Object.entries(f).map(([key, value]) => [key, touched[key as keyof DeliveryForm] && value ? value : fromProfile[key as keyof DeliveryForm] || value])) as DeliveryForm);
+    setError(''); setStep('entrega'); setQuoteTry(t => t + 1);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  /** Salva o pedido (cria, envia os arquivos e confirma) e abre o pagamento. Chamado de novo, retoma o envio. */
+  async function saveOrder() {
+    if (busyRef.current) return;
     if (!deliveryReady) {
       setTriedNext(true);
       document.getElementById('pay-' + Object.keys(deliveryErrors)[0])?.focus();
@@ -165,58 +180,40 @@ export function Checkout({enabled, prefill, online = null}: {enabled: boolean; p
     }
     if (quote.state === 'loading') { setError('Aguarde o cálculo do frete.'); return; }
     if (quote.state === 'ok' && !shipping) { setError('Escolha uma opção de frete.'); return; }
-    setError(''); setStep('pagamento');
-  }
-
-  async function finish() {
-    if (busyRef.current) return;
-    if (!deliveryDone) { reviewDelivery(); return; }
     if (!approved) { setError('Confirme que revisou os álbuns e os dados do pedido.'); return; }
-    if (personalized && !noticeAccepted) { setError('Marque a caixa sobre produtos personalizados para finalizar o pedido.'); return; }
+    if (personalized && !noticeAccepted) { setError('Marque a caixa sobre produtos personalizados para salvar o pedido.'); return; }
     busyRef.current = true; setBusy(true); setError('');
     try {
       const result = await submitOrder({
-        items, phone: form.phone, notes: form.notes.trim(), paymentMethod: method,
+        items, phone: form.phone, notes: form.notes.trim(),
         shipping: shipping ? {code: shipping.code, priceCents: shipping.priceCents} : undefined,
         delivery: {name: form.name.trim(), cep: onlyDigits(form.cep), address: form.address.trim(), number: form.number.trim(), complement: form.complement.trim(), district: form.district.trim(), city: form.city.trim(), state: form.state, notes: form.notes.trim()},
         noticeAccepted, layoutApproved: approved, onProgress: setProgress, onOrderId: setOrderId,
       });
-      setOrderId(result.orderId); setDone(true); setProgress('');
+      setOrderId(result.orderId); setSaved(true); setProgress(''); setStep('pagamento');
+      window.scrollTo({top: 0, behavior: 'smooth'});
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível enviar. Seus álbuns continuam salvos neste navegador.');
+      setError(err instanceof Error ? err.message : 'Não foi possível salvar o pedido. Seus álbuns continuam salvos neste navegador.');
       setProgress('');
     } finally { busyRef.current = false; setBusy(false); }
   }
 
-  // Paga na tela seguinte, pela Cielo: o Pix sempre; o cartão só com as chaves do cartão configuradas.
-  const payOnline = Boolean(online && shipping && (method === 'pix' || online.card));
+  // Paga aqui mesmo, pela Cielo, quando o frete já está fechado (sem frete, a equipe confirma o valor antes).
+  const payOnline = Boolean(online && shipping);
+  const shortId = orderId.slice(0, 8).toUpperCase();
 
   if (!ready) return <p role="status">Carregando…</p>;
 
-  if (done) return <div className="zg-pay-done">
-    <span className="zg-pay-done-icon"><CheckCircle2 size={40} strokeWidth={1.5}/></span>
-    <h2>Pedido recebido!</h2>
-    {payOnline
-      ? <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Agora é só pagar: assim que o pagamento for confirmado, os álbuns seguem para a produção, que leva até {PRODUCTION_DAYS} dias úteis.</p>
-      : <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Vamos conferir os álbuns{shipping ? '' : ', confirmar o frete'} e enviar as instruções de pagamento por <strong>{methods.find(m => m.id === method)?.label}</strong> no WhatsApp {form.phone}. A produção leva até {PRODUCTION_DAYS} dias úteis depois do pagamento confirmado.</p>}
-    <div className="zg-pay-done-total"><span>{shipping ? 'Total com frete' : 'Total dos produtos'}</span><strong>{money(total)}</strong></div>
-    {payOnline
-      ? <Link className="button zg-button" href={`/minha-conta/pedidos/${orderId}/pagar?forma=${PAY_PARAM[method]}`}><Lock size={16}/> Pagar agora</Link>
-      : <Link className="button zg-button" href="/minha-conta/pedidos">Acompanhar meus pedidos <ArrowUpRight size={16}/></Link>}
-    {payOnline && <Link className="zg-quiet-link" href="/minha-conta/pedidos">Pagar depois em Meus pedidos <ArrowUpRight size={14}/></Link>}
-    <Link className="zg-quiet-link" href="/albuns">Voltar à loja <ArrowUpRight size={14}/></Link>
-  </div>;
-
-  if (!items.length) return <div className="zg-empty-collection zg-cart-empty"><Package size={34} strokeWidth={1}/><h2>Seu carrinho está vazio.</h2><p>Escolha um produto para seguir com o pedido.</p><Link className="button zg-button" href="/albuns">Explorar álbuns <ArrowRight size={16}/></Link></div>;
+  if (!items.length && !saved) return <div className="zg-empty-collection zg-cart-empty"><Package size={34} strokeWidth={1}/><h2>Seu carrinho está vazio.</h2><p>Escolha um produto para seguir com o pedido.</p><Link className="button zg-button" href="/albuns">Explorar álbuns <ArrowRight size={16}/></Link></div>;
 
   return <div className="zg-pay-layout">
     <div className="zg-pay-main">
-      <ol className={'zg-pay-steps' + (deliveryDone ? ' is-linked' : '')} aria-label="Etapas do pedido">
-        {([['entrega', 'Entrega', Truck, deliveryDone], ['pagamento', 'Pagamento', Banknote, paymentDone]] as const).map(([id, label, Icon, complete], i) => <li key={id} style={{['--i' as string]: String(i)}}>
-          <button type="button" className={'zg-pay-step zg-pay-step-' + id + (complete ? ' is-done' : '')} aria-current={step === id ? 'step' : undefined} disabled={busy} onClick={() => openStep(id)}>
-            <span className="zg-pay-step-num" key={complete ? 'ok' : 'n'}>{complete ? <Check size={13} strokeWidth={3} aria-hidden="true"/> : i + 1}</span>
+      <ol className={'zg-pay-steps zg-pay-steps-3' + (registered ? ' is-linked-1' : '') + (saved ? ' is-linked' : '')} aria-label="Etapas do pedido">
+        {STEPS.map(([id, label, Icon], i) => <li key={id} style={{['--i' as string]: String(i)}}>
+          <button type="button" className={'zg-pay-step zg-pay-step-' + id + (complete[id] ? ' is-done' : '')} aria-current={step === id ? 'step' : undefined} disabled={!canOpen(id) && step !== id} onClick={() => openStep(id)}>
+            <span className="zg-pay-step-num" key={complete[id] ? 'ok' : 'n'}>{complete[id] ? <Check size={13} strokeWidth={3} aria-hidden="true"/> : i + 1}</span>
             <span className="zg-pay-step-icon" aria-hidden="true"><Icon size={17} strokeWidth={1.9}/></span>
-            {label}{complete && <span className="sr-only"> (concluída)</span>}
+            {label}{complete[id] && <span className="sr-only"> (concluída)</span>}
           </button>
         </li>)}
       </ol>
@@ -224,9 +221,13 @@ export function Checkout({enabled, prefill, online = null}: {enabled: boolean; p
       {!enabled && <p className="zg-pay-alert" role="status"><CircleAlert size={16} aria-hidden="true"/>Os pedidos pelo site estarão disponíveis em breve. Seu carrinho e seus álbuns continuam salvos neste navegador.</p>}
       {unavailable && <p className="zg-pay-alert" role="alert"><CircleAlert size={16} aria-hidden="true"/>Seu carrinho tem um modelo ilustrativo ou sem preço publicado. Remova esse item no carrinho para finalizar.</p>}
 
+      {step === 'cadastro' && profile && <div className="zg-pay-embed" key="cadastro">
+        <CustomerProfileForm enabled={enabled && !profile.loadError} loadError={profile.loadError} destination="/pagamento" account={profile.account} initial={profile.initial} certified={registered} onSaved={profileSaved}/>
+      </div>}
+
       {step === 'entrega' && <section className="zg-pay-card" key="entrega">
         <h2><Truck size={19} aria-hidden="true"/>Para onde enviamos?</h2>
-        {prefill && <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>Preenchemos com o endereço do seu cadastro. Se for entregar em outro lugar, é só alterar.</p>}
+        {profile?.initial?.kind === 'F' && <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>Preenchemos com o endereço do seu cadastro. Se for entregar em outro lugar, é só alterar.</p>}
         <div className="zg-pay-fields">
           <label className="wide">Nome completo<input id="pay-name" value={form.name} onChange={e => set('name')(e.target.value)} onBlur={touch('name')} {...invalid('name')} placeholder="Quem vai receber" autoComplete="name" maxLength={100}/>{errorText('name')}</label>
           <label>Telefone / WhatsApp<input id="pay-phone" value={form.phone} inputMode="tel" onChange={e => set('phone')(formatPhone(e.target.value))} onBlur={touch('phone')} {...invalid('phone')} placeholder="(00) 00000-0000" autoComplete="tel"/>{errorText('phone')}</label>
@@ -253,37 +254,29 @@ export function Checkout({enabled, prefill, online = null}: {enabled: boolean; p
           </div>}
           {(quote.state === 'none' || quote.state === 'error') && <p className="zg-pay-note" role="status"><CircleAlert size={14} aria-hidden="true"/><span>{quote.message}{quote.state === 'error' && <> <button type="button" className="zg-pay-retry" onClick={() => setQuoteTry(t => t + 1)}>Tentar de novo</button></>}</span></p>}
         </div>}
+        <label className="zg-pay-approve"><input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)}/><span>Revisei capas, páginas e enquadramentos e autorizo o envio desta versão para a Zangraf.</span></label>
+        {personalized && <PersonalizedNotice checked={noticeAccepted} disabled={busy} onChange={setNoticeAccepted}/>}
+        <p className="zg-pay-note"><CalendarClock size={14} aria-hidden="true"/><span>Ao seguir, o pedido fica <strong>salvo em Meus pedidos</strong> e você paga na próxima etapa. Se não for pago em {UNPAID_DAYS} dias, ele é cancelado.</span></p>
+        {progress && <p className="zg-pay-progress" role="status" aria-live="polite"><LoaderCircle size={16} aria-hidden="true"/>{progress}{busy && <small className="zg-pay-keep">Mantenha esta tela aberta até terminar.</small>}</p>}
         {error && <p className="zg-config-error" role="alert">{error}</p>}
         {!deliveryReady && <p className="zg-pay-missing" role="status" aria-live="polite">{triedNext ? `Falta${missing === 1 ? '' : 'm'} ${missing} ${missing === 1 ? 'campo' : 'campos'} para seguir. Confira os destaques acima.` : 'Preencha os dados de entrega para seguir para o pagamento.'}</p>}
+        {orderId && !saved && !busy && <p className="zg-pay-note">Pedido #{shortId} em andamento. Se o envio foi interrompido, clique de novo para retomar.</p>}
         <div className="zg-pay-actions">
-          <Link className="back" href="/carrinho"><ArrowLeft size={15}/> Voltar ao carrinho</Link>
-          <button type="button" className="button zg-button" aria-disabled={!deliveryReady || quote.state === 'loading'} onClick={goToPayment}>Ir para o pagamento <ArrowRight size={16}/></button>
+          {profile ? <button type="button" className="back" disabled={busy} onClick={() => openStep('cadastro')}><ArrowLeft size={15}/> Seus dados</button> : <Link className="back" href="/carrinho"><ArrowLeft size={15}/> Voltar ao carrinho</Link>}
+          <button type="button" className="button zg-button" disabled={busy || !enabled || unavailable} aria-disabled={!deliveryDone || !confirmDone} onClick={() => void saveOrder()}>{busy ? 'Salvando o pedido…' : 'Salvar pedido e pagar'} <ArrowRight size={16}/></button>
         </div>
       </section>}
 
-      {step === 'pagamento' && <section className="zg-pay-card" key="pagamento">
-        <h2><ShieldCheck size={19} aria-hidden="true"/>Como você prefere pagar?</h2>
-        <fieldset className="zg-pay-methods" disabled={busy} role="radiogroup" aria-label="Forma de pagamento">
-          {methods.map((m, i) => <button key={m.id} type="button" role="radio" aria-checked={method === m.id} style={{['--i' as string]: String(i)}} className={'zg-pay-method' + (method === m.id ? ' is-active' : '')} onClick={() => setMethod(m.id)}>
-            <span className="zg-pay-method-icon"><m.icon size={20} aria-hidden="true"/></span>
-            <span className="zg-pay-method-copy"><strong>{m.label}</strong><small>{m.hint}</small></span>
-            <span className="zg-pay-radio" aria-hidden="true"/>
-          </button>)}
-        </fieldset>
-        <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>{payOnline
-          ? 'Depois de enviar o pedido, você paga na próxima tela, com segurança pela Cielo. A produção começa assim que o pagamento é confirmado.'
-          : <>Nada é cobrado agora. A equipe confere os álbuns{shipping ? '' : ', confirma o frete'} e envia o pagamento no seu WhatsApp. A produção começa depois do pagamento confirmado.</>}</p>
-        <label className="zg-pay-approve"><input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)}/><span>Revisei capas, páginas e enquadramentos e autorizo o envio desta versão para a Zangraf.</span></label>
-        {personalized && <PersonalizedNotice checked={noticeAccepted} disabled={busy} onChange={setNoticeAccepted}/>}
-        {progress && <p className="zg-pay-progress" role="status" aria-live="polite"><LoaderCircle size={16} aria-hidden="true"/>{progress}{busy && <small className="zg-pay-keep">Mantenha esta tela aberta até terminar.</small>}</p>}
-        {error && <p className="zg-config-error" role="alert">{error}</p>}
-        {!deliveryDone && <p className="zg-pay-pending" role="status"><Truck size={15} aria-hidden="true"/><span>Falta concluir a entrega para finalizar o pedido. <button type="button" onClick={reviewDelivery}>Completar a entrega</button></span></p>}
-        {orderId && !done && !busy && <p className="zg-pay-note">Pedido #{orderId.slice(0, 8)} em andamento. Se o envio foi interrompido, clique em Finalizar pedido de novo para retomar.</p>}
-        <div className="zg-pay-actions">
-          <button type="button" className="back" disabled={busy} onClick={() => { setError(''); setStep('entrega'); setQuoteTry(t => t + 1); }}><ArrowLeft size={15}/> Voltar</button>
-          <button type="button" className="button zg-button" disabled={busy || !enabled || unavailable || !deliveryDone || !paymentDone} onClick={() => void finish()}>{busy ? 'Enviando…' : 'Finalizar pedido'} <ArrowRight size={16}/></button>
-        </div>
-      </section>}
+      {step === 'pagamento' && saved && <div className="zg-pay-embed" key="pagamento">
+        {!paid && <p className="zg-pay-saved" role="status"><Check size={15} strokeWidth={3} aria-hidden="true"/><span>Pedido <strong>#{shortId}</strong> salvo em <Link href="/minha-conta/pedidos">Meus pedidos</Link>. Pague em até {UNPAID_DAYS} dias; depois disso ele é cancelado.</span></p>}
+        {payOnline
+          ? <div className="cz"><CieloPayment orderId={orderId} shortId={shortId} totalLabel={money(total)} initialMethod="pix" onPaid={() => setPaid(true)}/></div>
+          : <section className="zg-pay-card">
+            <h2><ShieldCheck size={19} aria-hidden="true"/>Pagamento</h2>
+            <p>{shipping ? 'O pagamento pelo site ainda não está disponível.' : 'O frete deste pedido vai ser confirmado pela equipe.'} Enviamos as instruções de pagamento no WhatsApp {form.phone}. A produção leva até {PRODUCTION_DAYS} dias úteis depois do pagamento confirmado.</p>
+            <div className="zg-pay-actions"><Link className="back" href="/albuns"><ArrowLeft size={15}/> Voltar à loja</Link><Link className="button zg-button" href="/minha-conta/pedidos">Acompanhar meus pedidos <ArrowUpRight size={16}/></Link></div>
+          </section>}
+      </div>}
     </div>
 
     <aside className="zg-order-summary zg-pay-summary">

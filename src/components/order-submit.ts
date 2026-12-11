@@ -91,7 +91,8 @@ export type SubmitResult = {status: 'sent'; orderId: string};
  * e confirma o envio. Pode ser chamado de novo para retomar um envio interrompido.
  */
 export async function submitOrder({items, phone, notes, delivery, shipping, paymentMethod, noticeAccepted, layoutApproved, onProgress, onOrderId}: {
-  items: CartItem[]; phone: string; notes: string; delivery: OrderDelivery; paymentMethod: PaymentMethod;
+  items: CartItem[]; phone: string; notes: string; delivery: OrderDelivery;
+  /** Forma de pagamento: no fluxo novo ela é escolhida depois, na tela de pagamento (fica de fora do pedido). */ paymentMethod?: PaymentMethod;
   /** Frete escolhido na entrega (código e preço vistos); sem ele, o frete fica a confirmar. */ shipping?: {code: string; priceCents: number};
   /** Caixa do aviso de personalizado. */ noticeAccepted: boolean; /** Caixa "revisei e autorizo". */ layoutApproved: boolean;
   onProgress: (text: string) => void; onOrderId?: (id: string) => void;
@@ -120,7 +121,7 @@ export async function submitOrder({items, phone, notes, delivery, shipping, paym
     requestItems.push({id: item.id, productId: item.productId, configuration: item.configuration, quantity: item.quantity, priceCents: productPrice(product, item.configuration), ...(project ? {layoutProjectId: project.id, layoutUpdatedAt: project.updatedAt, ...(project.productionModel && !single ? {printModel: {id: project.productionModel.id, variantId: project.productionModel.variantId, version: project.productionModel.version}} : {})} : {})});
   }
 
-  const payload = {items: requestItems, phone, notes, delivery, paymentMethod, ...(shipping ? {shipping} : {})};
+  const payload = {items: requestItems, phone, notes, delivery, ...(paymentMethod ? {paymentMethod} : {}), ...(shipping ? {shipping} : {})};
   const signature = await payloadSignature(JSON.stringify(payload));
   const key = 'zangraf-order-' + signature;
   let requestKey = sessionStorage.getItem(key);

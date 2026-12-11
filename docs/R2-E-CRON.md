@@ -27,9 +27,10 @@ max-time = 310
 ```
 
 ## Limpeza (todo dia)
+- Pedido não pago 7 dias depois de salvo (rascunho ou aguardando pagamento), sem recebimento, sem OS e sem Pix ou cartão tentado no último dia: vira cancelado e some de Meus pedidos. Roda mesmo sem o R2 configurado.
 - Rascunho parado há 30 dias, sem pagamento: vira cancelado.
 - Pedido cancelado há 7 dias, sem pagamento nem OS: os JPGs saem do R2. **Não dá para desfazer.**
-- Pedido aguardando pagamento, pago, em produção ou enviado nunca é limpo.
+- Pedido pago, em produção ou enviado nunca é limpo.
 
 Crie `/root/zangraf-limpeza.conf` igual ao de cima, trocando a `url` por `http://127.0.0.1:3000/api/cron/limpeza`.
 **Antes de ligar**, use a url com `?simular=1`: mostra quantos pedidos e arquivos seriam limpos, sem mudar nada.

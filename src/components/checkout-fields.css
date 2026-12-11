@@ -28,3 +28,22 @@ html[data-theme=dark] .zg-pay-field-error{color:#ff8a80}
 .zg-pay-retry{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer}
 .zg-pay-shipping .zg-pay-note svg{color:var(--muted)}
 .zg-pay-production strong{color:var(--ink);font-weight:600}
+
+/* ===== 11/12: três etapas (Cadastro → Entrega → Pagamento) ===== */
+.zg-pay-steps.is-linked-1 li:nth-child(2):after{transform:scaleX(1)}
+.zg-pay-steps-3{flex-wrap:wrap;row-gap:10px}
+/* Bonequinho do Cadastro: acena na aba aberta */
+.zg-pay-step-cadastro[aria-current=step] .zg-pay-step-icon svg{animation:zg-step-person 2.4s cubic-bezier(.45,0,.3,1) infinite;transform-origin:50% 90%}
+@keyframes zg-step-person{0%,60%,100%{transform:none}15%{transform:rotate(-8deg) translateY(-1px)}30%{transform:rotate(6deg)}45%{transform:rotate(-3deg)}}
+@media(max-width:560px){.zg-pay-steps-3{gap:16px}.zg-pay-steps-3 .zg-pay-step{padding:6px 12px 6px 6px;font-size:12.5px}.zg-pay-steps-3 .zg-pay-step-icon{display:none}
+ .zg-pay-steps-3 li+li:before,.zg-pay-steps-3 li+li:after{width:10px;right:calc(100% + 3px)}}
+
+/* Cadastro e pagamento da Cielo dentro da tela de finalizar: as mesmas cores da Minha conta */
+.zg-pay-embed{--zg-red:#e8221e;--zg-green:#19b33a;--zg-yellow:#f5e21a;--zg-blue:#1aa8e8;--zg-magenta:#e81aa5;--ca-surface:#fff;--ca-soft:color-mix(in srgb,var(--ink) 5%,var(--ca-surface));display:grid;gap:14px;animation:zg-rise .45s cubic-bezier(.22,.8,.24,1) both}
+html[data-theme=dark] .zg-pay-embed{--ca-surface:#111114}
+.zg-pay-embed .cp,.zg-pay-embed .cz{max-width:none}
+/* Pedido salvo: aviso verde em cima do pagamento */
+.zg-pay-saved{display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,#19b33a 12%,var(--ca-surface));font-size:13.5px;line-height:1.55;color:var(--ink)}
+.zg-pay-saved>svg{flex-shrink:0;margin-top:2px;padding:3px;box-sizing:content-box;border-radius:50%;background:#19b33a;color:#fff}
+.zg-pay-saved a{color:inherit;font-weight:650;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){.zg-pay-embed{animation:none}}
