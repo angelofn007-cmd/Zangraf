@@ -20,6 +20,12 @@ function adjustedPhoto(ctx:CanvasRenderingContext2D,bitmap:ImageBitmap,crop:{x:n
 
  return piece;
 }
+/** O retângulo cai inteiro fora da folha que está sendo desenhada? */
+function outsideCanvas(ctx:CanvasRenderingContext2D,x:number,y:number,width:number,height:number){
+ const t=ctx.getTransform();const xs:number[]=[],ys:number[]=[];
+ for(const [px,py] of [[x,y],[x+width,y],[x,y+height],[x+width,y+height]]){xs.push(t.a*px+t.c*py+t.e);ys.push(t.b*px+t.d*py+t.f);}
+ return Math.max(...xs)<=0||Math.min(...xs)>=ctx.canvas.width||Math.max(...ys)<=0||Math.min(...ys)>=ctx.canvas.height;
+}
 /** Abre a foto original; se o navegador perdeu o arquivo (Safari), lê de novo do armazenamento. */
 async function openPhoto(project:LayoutProject,photo:LayoutProject['photos'][number]):Promise<ImageBitmap>{
  try{return await createImageBitmap(photo.blob);}catch(first){
@@ -34,6 +40,8 @@ async function openPhoto(project:LayoutProject,photo:LayoutProject['photos'][num
 async function drawPhoto(ctx:CanvasRenderingContext2D,project:LayoutProject,slot:Slot,x:number,y:number,width:number,height:number,trim?:{x:number;y:number;w:number;h:number},page?:{w:number;h:number;bleed:number}){
  const photo=project.photos.find(p=>p.id===slot.photoId);if(!photo)return;
  if(slot.rotation&&trim&&page)({x,y,w:width,h:height}=rotatedImageBox(trim,slot.rotation,page.w,page.h,page.bleed));
+ // Página de uma lâmina: a foto que cai toda na outra metade nem precisa ser aberta.
+ if(!slot.rotation&&outsideCanvas(ctx,x,y,width,height))return;
  const bitmap=await openPhoto(project,photo);
  try{const crop=cropRectangle(bitmap.width,bitmap.height,width,height,slot);ctx.save();if(slot.rotation){const t=trim||{x,y,w:width,h:height},cx=t.x+t.w/2,cy=t.y+t.h/2;ctx.translate(cx,cy);ctx.rotate(slot.rotation*Math.PI/180);ctx.translate(-cx,-cy);ctx.beginPath();ctx.rect(x,y,width,height);ctx.clip();}ctx.translate(x+(slot.flipX?width:0),y+(slot.flipY?height:0));ctx.scale(slot.flipX?-1:1,slot.flipY?-1:1);const piece=isNeutralAdjust(slot.adjust)?undefined:adjustedPhoto(ctx,bitmap,crop,width,height,slot);if(piece){ctx.drawImage(piece,0,0,width,height);piece.width=1;piece.height=1;}else ctx.drawImage(bitmap,crop.x,crop.y,crop.width,crop.height,0,0,width,height);ctx.restore();}finally{bitmap.close();}
 }

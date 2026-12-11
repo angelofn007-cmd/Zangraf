@@ -73,6 +73,18 @@ export async function getObject(pathname) {
   return {stream: response.body, size: Number(response.headers.get('content-length')), contentType: response.headers.get('content-type') ?? ''};
 }
 
+/**
+ * Lê só o começo de um arquivo (o cabeçalho do JPG traz medidas e resolução); null quando não existe.
+ * `size` é o tamanho do arquivo inteiro, informado pelo R2.
+ */
+export async function getObjectStart(pathname, bytes) {
+  const response = await call('GET', pathname, {headers: {'accept-encoding': 'identity', range: `bytes=0-${bytes - 1}`}});
+  if (response.status === 404) { await response.body?.cancel(); return null; }
+  if (!response.ok || !response.body) await fail('ler', response);
+  const total = /\/(\d+)$/.exec(response.headers.get('content-range') ?? '')?.[1];
+  return {stream: response.body, size: Number(total ?? response.headers.get('content-length')), contentType: response.headers.get('content-type') ?? ''};
+}
+
 /** Apaga um ou vários arquivos. Caminho que não existe não é erro. */
 export async function deleteObjects(pathnames) {
   const list = [].concat(pathnames);

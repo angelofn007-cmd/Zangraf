@@ -11,7 +11,7 @@ import {printFitsThisDevice, printWarnings, renderPrintJpeg} from './diagrammer-
 
 export type PaymentMethod = 'pix' | 'card' | 'debit';
 export type OrderDelivery = {name: string; cep: string; address: string; number: string; complement?: string; district?: string; city: string; state?: string; notes: string};
-type OrderFile = {id: string; item_key: string; filename: string; pathname: string; verified: boolean};
+type OrderFile = {id: string; item_key: string; filename: string; pathname: string; verified: boolean | number; uploaded?: boolean | number};
 type PreparedOrder = {orderId: string; status: string; files: OrderFile[]};
 
 async function post<T>(path: string, body: unknown): Promise<T> {
@@ -31,6 +31,57 @@ async function sendFile(fileId: string, blob: Blob) {
     if (attempt === 3 || (response && response.status < 500 && response.status !== 429)) throw new Error('Não foi possível enviar o arquivo. Tente novamente.');
     await new Promise(resolve => setTimeout(resolve, attempt * 1500));
   }
+}
+
+/** Envios ao mesmo tempo: enquanto até 3 JPGs sobem, o próximo já está sendo gerado. */
+const PARALLEL_UPLOADS = 3;
+
+/**
+ * Gera e envia os JPGs que faltam. A geração é uma por vez (cada uma ocupa muita memória);
+ * o envio e a conferência rodam em paralelo com a geração dos próximos.
+ */
+async function sendOrderFiles(files: OrderFile[], snapshots: Map<string, LayoutProject>, onProgress: (text: string) => void) {
+  const total = files.length;
+  let done = files.filter(file => file.verified).length;
+  const report = () => onProgress(`Enviando os arquivos: ${done} de ${total} prontos…`);
+  const finished = () => { done++; report(); };
+  // Arquivo que já chegou num envio interrompido (só esses precisam ser conferidos antes).
+  const pending: OrderFile[] = [];
+  await Promise.all(files.filter(file => !file.verified).map(async file => {
+    if (file.uploaded) { try { await post('/api/arquivos/verificar', {fileId: file.id}); finished(); return; } catch { /* segue com o envio */ } }
+    pending.push(file);
+  }));
+  pending.sort((a, b) => files.indexOf(a) - files.indexOf(b));
+  report();
+  const active = new Set<Promise<void>>();
+  let failure: unknown = null;
+  for (const file of pending) {
+    while (active.size >= PARALLEL_UPLOADS) await Promise.race(active);
+    if (failure) break;
+    const project = snapshots.get(file.item_key); if (!project) throw new Error('O projeto deste arquivo não está disponível neste navegador.');
+    const blob = await renderOrderFile(project, file);
+    const task: Promise<void> = (async () => {
+      try { await sendFile(file.id, blob); }
+      catch { await post('/api/arquivos/verificar', {fileId: file.id}); finished(); return; }
+      await post('/api/arquivos/verificar', {fileId: file.id});
+      finished();
+    })().catch(error => { failure ??= error; }).finally(() => { active.delete(task); });
+    active.add(task);
+  }
+  await Promise.all(active);
+  if (failure) throw failure;
+}
+
+/** Gera o JPG de impressão de um arquivo do pedido. */
+async function renderOrderFile(project: LayoutProject, file: OrderFile) {
+  const filename = file.filename.replace(/^Capa\//, '');
+  const page = /^(pagina|lamina)-(\d+)\.jpg$/.exec(filename);
+  const numbered = /^(Lâminas|Páginas)\/(\d+)\.jpg$/.exec(filename);
+  if (!page && !numbered && !['capa-inteira.jpg', 'capa-frente.jpg', 'capa-verso.jpg'].includes(filename)) throw new Error('A lista de arquivos do pedido está inválida.');
+  const kind = ['capa-inteira.jpg', 'capa-frente.jpg'].includes(filename) ? 'cover-front' : filename === 'capa-verso.jpg' ? 'cover-back' : page?.[1] === 'lamina' || numbered?.[1] === 'Lâminas' ? 'spread' : 'page';
+  const blob = await renderPrintJpeg(project, kind, page ? Number(page[2]) - 1 : numbered ? Number(numbered[2]) - 1 : 0);
+  if (blob.size > MAX_FILE_BYTES) throw new Error(`${file.filename} ultrapassa ${MAX_FILE_MB} MB. Seu projeto está salvo. Fale com a equipe para combinar o envio deste álbum.`);
+  return blob;
 }
 
 export type SubmitResult = {status: 'warnings'; warnings: string[]} | {status: 'sent'; orderId: string};
@@ -81,27 +132,7 @@ export async function submitOrder({items, phone, notes, delivery, shipping, paym
   const order = await post<PreparedOrder>('/api/checkout', {...payload, requestKey, layoutApproved, personalizedNotice: {accepted: noticeAccepted, version: PERSONALIZED_NOTICE_VERSION}});
   onOrderId?.(order.orderId);
   if (order.status === 'cancelled') throw new Error('Esse pedido foi cancelado. Entre em contato com a equipe.');
-  if (order.status === 'draft') {
-    for (let index = 0; index < order.files.length; index++) {
-      const file = order.files[index]; if (file.verified) continue;
-      const project = snapshots.get(file.item_key); if (!project) throw new Error('O projeto deste arquivo não está disponível neste navegador.');
-      onProgress(`Preparando e enviando o arquivo ${index + 1} de ${order.files.length}…`);
-      // Um envio anterior pode ter terminado antes de a conexão cair.
-      let existing = false;
-      try { await post('/api/arquivos/verificar', {fileId: file.id}); existing = true; } catch { /* segue com o envio */ }
-      if (existing) continue;
-      const filename = file.filename.replace(/^Capa\//, '');
-      const page = /^(pagina|lamina)-(\d+)\.jpg$/.exec(filename);
-      const numbered = /^(Lâminas|Páginas)\/(\d+)\.jpg$/.exec(filename);
-      if (!page && !numbered && !['capa-inteira.jpg', 'capa-frente.jpg', 'capa-verso.jpg'].includes(filename)) throw new Error('A lista de arquivos do pedido está inválida.');
-      const kind = ['capa-inteira.jpg', 'capa-frente.jpg'].includes(filename) ? 'cover-front' : filename === 'capa-verso.jpg' ? 'cover-back' : page?.[1] === 'lamina' || numbered?.[1] === 'Lâminas' ? 'spread' : 'page';
-      const blob = await renderPrintJpeg(project, kind, page ? Number(page[2]) - 1 : numbered ? Number(numbered[2]) - 1 : 0);
-      if (blob.size > MAX_FILE_BYTES) throw new Error(`${file.filename} ultrapassa ${MAX_FILE_MB} MB. Seu projeto está salvo. Fale com a equipe para combinar o envio deste álbum.`);
-      try { await sendFile(file.id, blob); }
-      catch { await post('/api/arquivos/verificar', {fileId: file.id}); continue; }
-      await post('/api/arquivos/verificar', {fileId: file.id});
-    }
-  }
+  if (order.status === 'draft') await sendOrderFiles(order.files, snapshots, onProgress);
   onProgress('Confirmando o pedido…');
   await post('/api/pedidos/enviar', {orderId: order.orderId});
   try { const sent = new Set(items.map(item => item.id)); writeCart(readCart().filter(item => !sent.has(item.id))); } catch { /* o pedido recebido continua válido */ }
