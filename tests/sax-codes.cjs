@@ -29,9 +29,11 @@ test('1500 gramas: duas capas (até 20 e 21 a 40); Acrílico/PS: uma capa',()=>{
  assert.equal(c.defaultSlots(product('album-30x30-acrilico')).filter(s=>s.parte==='capa').length,1);
 });
 
+const estojoAvulso={id:'estojo-avulso-30x30',kind:'case',options:{sizes:['30 × 30 cm']}};
+
 test('Estojo tem 3 códigos e acessório 1',()=>{
- assert.equal(c.defaultSlots(product('estojo-30x30')).length,3);
- assert.ok(c.defaultSlots(product('estojo-30x30')).every(s=>s.parte==='componente'));
+ assert.equal(c.defaultSlots(estojoAvulso).length,3);
+ assert.ok(c.defaultSlots(estojoAvulso).every(s=>s.parte==='componente'));
  assert.equal(c.defaultSlots({kind:'accessory',options:{}}).length,1);
 });
 
@@ -106,7 +108,7 @@ test('Lista de códigos da produção (database/sax-codigos.json) cobre todos os
 });
 
 test('OS: estojo manda os 3 códigos por unidade',()=>{
- const slots=c.defaultSlots(product('estojo-30x30')).map((s,i)=>({...s,codigo:900+i}));
+ const slots=c.defaultSlots(estojoAvulso).map((s,i)=>({...s,codigo:900+i}));
  const body=m.orderToOsBody({id:ORDER,items:[{productId:'estojo-30x30',quantity:2,product:{id:'estojo-30x30',name:'Estojo',kind:'case'}}]},[{siteProductId:'estojo-30x30',laminaCodigo:null,capaCodigo:null,estojoCodigo:null,tipo:'estojo',slots}],10);
  assert.deepEqual(body.produtos,[{codigo:900,quantidade:2},{codigo:901,quantidade:2},{codigo:902,quantidade:2}]);
 });
@@ -115,4 +117,24 @@ test('OS não sai com código em branco e diz qual falta',()=>{
  const p=product('album-24x34-antirrisco');
  const slots=c.defaultSlots(p,'cada_5').map(s=>s.parte==='lamina'?{...s,codigo:3035}:s);
  assert.throws(()=>m.orderToOsBody({id:ORDER,items:[albumItem(p.id,30)]},[{siteProductId:p.id,laminaCodigo:3035,capaCodigo:null,estojoCodigo:null,tipo:'album',slots}],10),/Faltam códigos do SAX.*30 lâminas/);
+});
+
+test('Kit (álbum + estojo): lâminas, capa e um código de estojo; preço soma capa e estojo',()=>{
+ const kit=product('estojo-30x30');
+ assert.equal(kit.kind,'kit');
+ const slots=c.defaultSlots(kit,'unica');
+ assert.equal(slots.filter(s=>s.parte==='lamina').length,4);
+ assert.equal(slots.filter(s=>s.parte==='capa').length,1);
+ assert.deepEqual(slots.filter(s=>s.parte==='componente').map(s=>s.rotulo),['Estojo 30 × 30 cm']);
+ assert.doesNotThrow(()=>c.normalizeSlots([{parte:'componente',ordem:1,codigo:2868}],'kit'));
+ assert.ok(kit.albumPricing.every(r=>r.bindingCents===5900+8000));
+});
+
+test('OS: kit manda lâminas × kits, a capa e o estojo',()=>{
+ const kit=product('estojo-30x30');
+ const codes={lamina:{'500 g Brilho':2670,'500 g Fosco':2878,'800 g Brilho':2672,'800 g Fosco':2630},capa:2843,componente:2868};
+ const slots=c.defaultSlots(kit,'unica').map(s=>({...s,codigo:s.parte==='lamina'?codes.lamina[s.gramatura+' '+s.acabamento]:codes[s.parte]}));
+ const item={productId:kit.id,quantity:2,product:{id:kit.id,name:kit.name,kind:'kit'},configuration:{size:'30 × 30 cm',sheets:'20 lâminas',cover:'PS',finish:'Brilho',stock:'500 g'}};
+ const body=m.orderToOsBody({id:ORDER,items:[item]},[{siteProductId:kit.id,laminaCodigo:null,capaCodigo:null,estojoCodigo:2868,tipo:'kit',slots}],10);
+ assert.deepEqual(body.produtos,[{codigo:2670,quantidade:40},{codigo:2843,quantidade:2},{codigo:2868,quantidade:2}]);
 });

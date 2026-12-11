@@ -47,6 +47,11 @@ export async function applySaxCodeDefaults(client, log = console.log) {
       await client.query('DELETE FROM zangraf_sax_product_codes WHERE site_product_id=$1', [id]);
       await insertSlots(client, id, defaultSlots(product, entry.capaRegra));
       rebuilt++;
+    } else if ((saxTipo(product) === 'album' || saxTipo(product) === 'kit') && !saved.rows.some(r => r.parte === 'lamina')) {
+      // Kit novo (era estojo): já tem o código do estojo, faltam os espaços de lâmina e capa. Só acrescenta o que falta.
+      await client.query('UPDATE zangraf_sax_product_map SET tipo=$2,capa_regra=$3 WHERE site_product_id=$1', [id, saxTipo(product), entry.capaRegra]);
+      await insertSlots(client, id, defaultSlots(product, entry.capaRegra));
+      rebuilt++;
     }
     for (const c of entry.codigos ?? []) {
       const result = await client.query(`UPDATE zangraf_sax_product_codes SET codigo=$1,updated_at=now(3)

@@ -171,6 +171,10 @@ export function orderToOsBody(order: SiteOrder, maps: ProductMap[], saxClientId:
       const capa = capaSlotFor(map.slots, sheets, stock);
       if (capa?.codigo) add(capa.codigo, quantity);
       else if (map.slots.some(s => s.parte === 'capa')) missing(capa ? capa.rotulo : `capa para ${sheets} lâminas`);
+      // Kit: o estojo (componente) vai junto, um por kit.
+      for (const slot of map.slots.filter(s => s.parte === 'componente')) {
+        if (slot.codigo) add(slot.codigo, quantity); else missing(slot.rotulo);
+      }
       lines.push(`${quantity}x ${name}${sheets ? ` (${sheets} lâminas)` : ''}${item.configuration?.cover ? ' · ' + item.configuration.cover : ''}${stock ? ' · ' + stock : ''}`);
       continue;
     }

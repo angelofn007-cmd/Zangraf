@@ -93,9 +93,12 @@ export function defaultSlots(product, regra = defaultCapaRegra(product)) {
   const size = sizeLabel(product);
   const laminas = GRAMATURAS.flatMap(g => ACABAMENTOS.map(a => ({g, a})))
     .map(({g, a}, i) => ({parte: 'lamina', ordem: i + 1, rotulo: `Lâmina ${size} · ${g} · ${a}`.trim(), laminasDe: null, laminasAte: null, gramatura: g, acabamento: a, codigo: null}));
+  // Kit = álbum + estojo: o estojo entra como componente, junto com as lâminas e a capa.
+  const estojo = tipo === 'kit' ? [{parte: 'componente', ordem: 1, rotulo: `Estojo ${size}`.trim(), laminasDe: null, laminasAte: null, gramatura: null, acabamento: null, codigo: null}] : [];
   return [
     ...laminas,
     ...capaRanges(product, regra === 'personalizada' ? 'unica' : regra).map((range, i) => ({parte: 'capa', ordem: i + 1, gramatura: null, acabamento: null, ...range, codigo: null})),
+    ...estojo,
   ];
 }
 
@@ -140,7 +143,7 @@ export function normalizeSlots(input, tipo) {
     const ordem = Number(raw?.ordem);
     if (!parte || !Number.isInteger(ordem) || ordem < 1 || ordem > 40) throw new Error('Espaço de código inválido.');
     if ((tipo === 'estojo' || tipo === 'acessorio') && parte !== 'componente') throw new Error('Estojos e acessórios usam só códigos de componente.');
-    if ((tipo === 'album' || tipo === 'kit') && parte === 'componente') throw new Error('Álbuns usam códigos de lâmina e capa.');
+    if (tipo === 'album' && parte === 'componente') throw new Error('Álbuns usam códigos de lâmina e capa.');
     const id = `${parte}#${ordem}`;
     if (seen.has(id)) throw new Error('Espaço de código repetido.');
     seen.add(id);

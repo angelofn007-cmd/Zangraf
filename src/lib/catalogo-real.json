@@ -2816,12 +2816,12 @@
   },
   {
     "id": "estojo-24x24",
-    "name": "Estojo para álbum 24 × 24 cm",
-    "category": "Estojos",
+    "name": "Kit álbum + estojo 24 × 24 cm · Tecido",
+    "category": "Kits",
     "color": "#b6a58d",
-    "kind": "case",
+    "kind": "kit",
     "isDemo": false,
-    "description": "Estojo quadrado para guardar, proteger e presentear o seu álbum 24 × 24 cm com elegância. Consulte a Zangraf para conhecer os materiais e o que acompanha o conjunto.",
+    "description": "Kit com o álbum layflat 24 × 24 cm de capa em tecido, páginas que abrem planas, e o estojo de tecido no mesmo tamanho, para guardar e presentear. O preço já soma capa, lâminas e estojo.",
     "imageUrl": "/catalogo/1ae4b8e35efee6bedde2ba16.jpg",
     "imageUrls": [
       "/catalogo/1ae4b8e35efee6bedde2ba16.jpg",
@@ -2831,19 +2831,75 @@
       "sizes": [
         "24 × 24 cm"
       ],
-      "sheets": [],
-      "covers": [],
-      "finishes": []
-    }
+      "sheets": [
+        "10 lâminas",
+        "15 lâminas",
+        "20 lâminas",
+        "25 lâminas",
+        "30 lâminas",
+        "35 lâminas",
+        "40 lâminas",
+        "45 lâminas",
+        "50 lâminas",
+        "55 lâminas",
+        "60 lâminas"
+      ],
+      "covers": [
+        "Tecido"
+      ],
+      "finishes": [
+        "Brilho",
+        "Fosco"
+      ]
+    },
+    "printSizes": [
+      {
+        "label": "24 × 24 cm",
+        "widthMm": 240,
+        "heightMm": 240,
+        "bleedMm": 3,
+        "dpi": 300
+      }
+    ],
+    "albumPricing": [
+      {
+        "size": "24 × 24 cm",
+        "stock": "500 g",
+        "finish": "Brilho",
+        "sheetCents": 370,
+        "bindingCents": 10850
+      },
+      {
+        "size": "24 × 24 cm",
+        "stock": "800 g",
+        "finish": "Brilho",
+        "sheetCents": 550,
+        "bindingCents": 10850
+      },
+      {
+        "size": "24 × 24 cm",
+        "stock": "800 g",
+        "finish": "Fosco",
+        "sheetCents": 690,
+        "bindingCents": 10850
+      },
+      {
+        "size": "24 × 24 cm",
+        "stock": "500 g",
+        "finish": "Fosco",
+        "sheetCents": 510,
+        "bindingCents": 10850
+      }
+    ]
   },
   {
     "id": "estojo-30x30",
-    "name": "Estojo para álbum 30 × 30 cm",
-    "category": "Estojos",
+    "name": "Kit álbum + estojo 30 × 30 cm · PS",
+    "category": "Kits",
     "color": "#b6a58d",
-    "kind": "case",
+    "kind": "kit",
     "isDemo": false,
-    "description": "Estojo quadrado para guardar, proteger e presentear o seu álbum 30 × 30 cm com elegância. Consulte a Zangraf para conhecer os materiais e o que acompanha o conjunto.",
+    "description": "Kit com o álbum layflat 30 × 30 cm de capa PS com impressão UV, páginas que abrem planas, e o estojo em PS preto com impressão UV e interior de veludo no mesmo tamanho, para guardar e presentear. O preço já soma capa, lâminas e estojo.",
     "imageUrl": "/catalogo/12fbd7fc0ba8ef35393b5bda.jpg",
     "imageUrls": [
       "/catalogo/12fbd7fc0ba8ef35393b5bda.jpg",
@@ -2853,19 +2909,75 @@
       "sizes": [
         "30 × 30 cm"
       ],
-      "sheets": [],
-      "covers": [],
-      "finishes": []
-    }
+      "sheets": [
+        "10 lâminas",
+        "15 lâminas",
+        "20 lâminas",
+        "25 lâminas",
+        "30 lâminas",
+        "35 lâminas",
+        "40 lâminas",
+        "45 lâminas",
+        "50 lâminas",
+        "55 lâminas",
+        "60 lâminas"
+      ],
+      "covers": [
+        "PS"
+      ],
+      "finishes": [
+        "Brilho",
+        "Fosco"
+      ]
+    },
+    "printSizes": [
+      {
+        "label": "30 × 30 cm",
+        "widthMm": 300,
+        "heightMm": 300,
+        "bleedMm": 3,
+        "dpi": 300
+      }
+    ],
+    "albumPricing": [
+      {
+        "size": "30 × 30 cm",
+        "stock": "500 g",
+        "finish": "Brilho",
+        "sheetCents": 1060,
+        "bindingCents": 13900
+      },
+      {
+        "size": "30 × 30 cm",
+        "stock": "800 g",
+        "finish": "Brilho",
+        "sheetCents": 1260,
+        "bindingCents": 13900
+      },
+      {
+        "size": "30 × 30 cm",
+        "stock": "800 g",
+        "finish": "Fosco",
+        "sheetCents": 1685,
+        "bindingCents": 13900
+      },
+      {
+        "size": "30 × 30 cm",
+        "stock": "500 g",
+        "finish": "Fosco",
+        "sheetCents": 1485,
+        "bindingCents": 13900
+      }
+    ]
   },
   {
     "id": "estojo-34x24",
-    "name": "Estojo para álbum 34 × 24 cm",
-    "category": "Estojos",
+    "name": "Kit álbum + estojo 34 × 24 cm · PS",
+    "category": "Kits",
     "color": "#b6a58d",
-    "kind": "case",
+    "kind": "kit",
     "isDemo": false,
-    "description": "Estojo horizontal para guardar, proteger e presentear o seu álbum 34 × 24 cm com elegância. Consulte a Zangraf para conhecer os materiais e o que acompanha o conjunto.",
+    "description": "Kit com o álbum layflat 34 × 24 cm de capa PS com impressão UV, páginas que abrem planas, e o estojo em PS preto com impressão UV e interior de veludo no mesmo tamanho, para guardar e presentear. O preço já soma capa, lâminas e estojo.",
     "imageUrl": "/catalogo/47981425e0935aeb3e8dc851.jpg",
     "imageUrls": [
       "/catalogo/47981425e0935aeb3e8dc851.jpg",
@@ -2875,10 +2987,66 @@
       "sizes": [
         "34 × 24 cm"
       ],
-      "sheets": [],
-      "covers": [],
-      "finishes": []
-    }
+      "sheets": [
+        "10 lâminas",
+        "15 lâminas",
+        "20 lâminas",
+        "25 lâminas",
+        "30 lâminas",
+        "35 lâminas",
+        "40 lâminas",
+        "45 lâminas",
+        "50 lâminas",
+        "55 lâminas",
+        "60 lâminas"
+      ],
+      "covers": [
+        "PS"
+      ],
+      "finishes": [
+        "Brilho",
+        "Fosco"
+      ]
+    },
+    "printSizes": [
+      {
+        "label": "34 × 24 cm",
+        "widthMm": 340,
+        "heightMm": 240,
+        "bleedMm": 3,
+        "dpi": 300
+      }
+    ],
+    "albumPricing": [
+      {
+        "size": "34 × 24 cm",
+        "stock": "500 g",
+        "finish": "Brilho",
+        "sheetCents": 555,
+        "bindingCents": 13500
+      },
+      {
+        "size": "34 × 24 cm",
+        "stock": "800 g",
+        "finish": "Brilho",
+        "sheetCents": 775,
+        "bindingCents": 13500
+      },
+      {
+        "size": "34 × 24 cm",
+        "stock": "800 g",
+        "finish": "Fosco",
+        "sheetCents": 990,
+        "bindingCents": 13500
+      },
+      {
+        "size": "34 × 24 cm",
+        "stock": "500 g",
+        "finish": "Fosco",
+        "sheetCents": 765,
+        "bindingCents": 13500
+      }
+    ]
   },
   {
     "id": "bolacha-quadrada-10x10",

@@ -2917,6 +2917,147 @@
      "ativo": true
     }
    ]
+  },
+  "estojo-24x24": {
+   "capaRegra": "nenhuma",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2872,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2518,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2577,
+     "descricao": "LAMINA 24X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2541,
+     "descricao": "LAMINA 24X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "componente",
+     "codigo": 2935,
+     "descricao": "ESTOJO LAYFLAT 24X24 TECIDO",
+     "ativo": true
+    }
+   ]
+  },
+  "estojo-30x30": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2878,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2670,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2630,
+     "descricao": "LAMINA 30X30 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2672,
+     "descricao": "LAMINA 30X30 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2843,
+     "descricao": "ENCADERNADO LAYFLAT 30X30 PS - UV",
+     "ativo": true
+    },
+    {
+     "parte": "componente",
+     "codigo": 2868,
+     "descricao": "ESTOJO LAYFLAT 30X30 PS PRETO + UV/VELUDO",
+     "ativo": true
+    }
+   ]
+  },
+  "estojo-34x24": {
+   "capaRegra": "unica",
+   "codigos": [
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Fosco",
+     "codigo": 2880,
+     "descricao": "LAMINA 34X24 LAYFLAT FOSCO 500 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "500 g",
+     "acabamento": "Brilho",
+     "codigo": 2581,
+     "descricao": "LAMINA 34X24 LAYFLAT BRILHO 500 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Fosco",
+     "codigo": 2595,
+     "descricao": "LAMINA 34X24 LAYFLAT FOSCO 800 GRS A/R",
+     "ativo": true
+    },
+    {
+     "parte": "lamina",
+     "gramatura": "800 g",
+     "acabamento": "Brilho",
+     "codigo": 2585,
+     "descricao": "LAMINA 34X24 LAYFLAT BRILHO 800 GRS",
+     "ativo": true
+    },
+    {
+     "parte": "capa",
+     "codigo": 2842,
+     "descricao": "ENCADERNADO LAYFLAT 34X24 PS - UV",
+     "ativo": true
+    },
+    {
+     "parte": "componente",
+     "codigo": 2914,
+     "descricao": "ESTOJO LAYFLAT 34x24 PS PRETO + UV/VELUDO",
+     "ativo": true
+    }
+   ]
   }
  }
 }
