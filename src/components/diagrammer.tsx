@@ -1287,7 +1287,7 @@ export function Diagrammer({ projectId, cartItemId, requireLoginToSave = false }
      const card=({layout,lowResolution}:{layout:PhotoLayout;lowResolution:boolean},best=false)=><button key={layout.id} type="button" className={'dm-layout-card'+(best?' is-best':'')} aria-pressed={sameFrames(layout)} disabled={busy} title={(layout.description||layout.name)+(lowResolution?' · alguma foto ficaria ampliada além da resolução dela':'')} onClick={()=>applyPhotoLayout(layout)}>
       <span className="dm-layout-thumb" style={{aspectRatio:currentRatio}}>{activePage>=0&&<em className="dm-layout-fold"/>}{thumbFrames(layout).map((f,i)=><i key={i} style={{left:f.x*100+'%',top:f.y*100+'%',width:f.w*100+'%',height:f.h*100+'%'}}/>)}</span>
       <strong>{layout.name}</strong>
-      {best?<small className="dm-layout-flag best"><Sparkles size={11} aria-hidden="true"/>Melhor para suas fotos</small>:sameFrames(layout)?<small className="dm-layout-flag"><Check size={11} aria-hidden="true"/>Em uso</small>:lowResolution?<small className="dm-layout-flag warn"><CircleAlert size={11} aria-hidden="true"/>Pode perder nitidez</small>:null}
+      {best?<small className="dm-layout-flag best"><span className="zg-ring" aria-hidden="true"/><Sparkles size={11} aria-hidden="true"/>Melhor para suas fotos</small>:sameFrames(layout)?<small className="dm-layout-flag"><Check size={11} aria-hidden="true"/>Em uso</small>:lowResolution?<small className="dm-layout-flag warn"><CircleAlert size={11} aria-hidden="true"/>Pode perder nitidez</small>:null}
      </button>;
      // Medidas em milímetros inteiros: margem até 50 mm, espaço entre fotos até 40 mm
      // (menos em álbuns pequenos, onde o desenho limita a 20% do lado menor).
