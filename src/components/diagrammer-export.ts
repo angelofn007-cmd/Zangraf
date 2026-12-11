@@ -1,7 +1,6 @@
 import {ensureProjectFonts} from '@/lib/album-fonts';
 import {drawIcons,drawTexture,surfaceFit,surfaceUrl} from '@/lib/album-decorations';
 import {coverPageIndices} from '@/lib/cover-production';
-import {ISSUE_INFO,checkAlbum,issueGroups} from '@/lib/album-check';
 import { cropRectangle, defaultCover, defaultBackCover, spreadRectangles, projectSpec, frameGeometry, printDimensions, validateProjectForPrint, type LayoutProject, type Slot, loadProject } from '@/lib/layout-projects';
 import {drawCoverText,drawAlbumTexts} from './diagrammer-text';
 import {applyPhotoAdjust,isNeutralAdjust,photoWarmthLayer} from '@/lib/photo-adjust';
@@ -148,12 +147,6 @@ export async function renderPrintJpeg(project:LayoutProject,kind:PrintFileKind,i
  await drawComposition(ctx,project,isCover?(kind==='cover-back'?-2:-1):kind==='page'?Math.floor(index/2):index);
  ctx.restore();
  const blob=await canvasJpeg(canvas,spec.dpi);canvas.width=1;canvas.height=1;return blob;
-}
-
-/** Avisos importantes que o cliente confirma no pagamento (os mesmos da revisão; qualidade só abaixo de 150 DPI). */
-export function printWarnings(project:LayoutProject):string[]{
- if(!project.printSpec)return ['O tamanho do álbum ainda não foi escolhido.'];
- return issueGroups(checkAlbum(project)).filter(group=>group.kind!=='limit-dpi'&&group.kind!=='duplicate').map(group=>`${ISSUE_INFO[group.kind].title}. ${ISSUE_INFO[group.kind].hint}`);
 }
 
 /**

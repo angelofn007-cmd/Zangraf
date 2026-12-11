@@ -64,7 +64,6 @@ export function Checkout({enabled, prefill, online = null}: {enabled: boolean; p
   const [triedNext, setTriedNext] = useState(false);
   const [approved, setApproved] = useState(false);
   const [noticeAccepted, setNoticeAccepted] = useState(false);
-  const [warnings, setWarnings] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [progress, setProgress] = useState('');
@@ -180,13 +179,8 @@ export function Checkout({enabled, prefill, online = null}: {enabled: boolean; p
         items, phone: form.phone, notes: form.notes.trim(), paymentMethod: method,
         shipping: shipping ? {code: shipping.code, priceCents: shipping.priceCents} : undefined,
         delivery: {name: form.name.trim(), cep: onlyDigits(form.cep), address: form.address.trim(), number: form.number.trim(), complement: form.complement.trim(), district: form.district.trim(), city: form.city.trim(), state: form.state, notes: form.notes.trim()},
-        noticeAccepted, layoutApproved: approved, approvedWarnings: warnings, onProgress: setProgress, onOrderId: setOrderId,
+        noticeAccepted, layoutApproved: approved, onProgress: setProgress, onOrderId: setOrderId,
       });
-      if (result.status === 'warnings') {
-        setWarnings(result.warnings); setApproved(false); setProgress('');
-        setError('Encontramos alguns pontos nos álbuns. Confira abaixo e confirme de novo para enviar.');
-        return;
-      }
       setOrderId(result.orderId); setDone(true); setProgress('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível enviar. Seus álbuns continuam salvos neste navegador.');
@@ -279,7 +273,6 @@ export function Checkout({enabled, prefill, online = null}: {enabled: boolean; p
         <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>{payOnline
           ? 'Depois de enviar o pedido, você paga na próxima tela, com segurança pela Cielo. A produção começa assim que o pagamento é confirmado.'
           : <>Nada é cobrado agora. A equipe confere os álbuns{shipping ? '' : ', confirma o frete'} e envia o pagamento no seu WhatsApp. A produção começa depois do pagamento confirmado.</>}</p>
-        {!!warnings.length && <div className="zg-pay-warnings" role="alert"><strong><CircleAlert size={16} aria-hidden="true"/>Confira antes de enviar</strong><ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></div>}
         <label className="zg-pay-approve"><input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)}/><span>Revisei capas, páginas e enquadramentos e autorizo o envio desta versão para a Zangraf.</span></label>
         {personalized && <PersonalizedNotice checked={noticeAccepted} disabled={busy} onChange={setNoticeAccepted}/>}
         {progress && <p className="zg-pay-progress" role="status" aria-live="polite"><LoaderCircle size={16} aria-hidden="true"/>{progress}{busy && <small className="zg-pay-keep">Mantenha esta tela aberta até terminar.</small>}</p>}

@@ -7,7 +7,7 @@ import {coverPageIndices} from '@/lib/cover-production';
 import {MAX_FILE_BYTES, MAX_FILE_MB} from '@/lib/file-limits';
 import {expectedPrintFiles} from '@/lib/order-rules';
 import {PERSONALIZED_NOTICE_VERSION} from '@/lib/personalized-notice';
-import {printFitsThisDevice, printWarnings, renderPrintJpeg} from './diagrammer-export';
+import {printFitsThisDevice, renderPrintJpeg} from './diagrammer-export';
 
 export type PaymentMethod = 'pix' | 'card' | 'debit';
 export type OrderDelivery = {name: string; cep: string; address: string; number: string; complement?: string; district?: string; city: string; state?: string; notes: string};
@@ -84,22 +84,20 @@ async function renderOrderFile(project: LayoutProject, file: OrderFile) {
   return blob;
 }
 
-export type SubmitResult = {status: 'warnings'; warnings: string[]} | {status: 'sent'; orderId: string};
+export type SubmitResult = {status: 'sent'; orderId: string};
 
 /**
  * Envia o pedido: confere os álbuns, cria o pedido, gera e envia os JPGs de impressão
  * e confirma o envio. Pode ser chamado de novo para retomar um envio interrompido.
- * Devolve os avisos de impressão encontrados se ainda não tiverem sido aprovados.
  */
-export async function submitOrder({items, phone, notes, delivery, shipping, paymentMethod, noticeAccepted, layoutApproved, approvedWarnings, onProgress, onOrderId}: {
+export async function submitOrder({items, phone, notes, delivery, shipping, paymentMethod, noticeAccepted, layoutApproved, onProgress, onOrderId}: {
   items: CartItem[]; phone: string; notes: string; delivery: OrderDelivery; paymentMethod: PaymentMethod;
   /** Frete escolhido na entrega (código e preço vistos); sem ele, o frete fica a confirmar. */ shipping?: {code: string; priceCents: number};
   /** Caixa do aviso de personalizado. */ noticeAccepted: boolean; /** Caixa "revisei e autorizo". */ layoutApproved: boolean;
-  /** Avisos que a pessoa já viu e aprovou. */ approvedWarnings: string[];
   onProgress: (text: string) => void; onOrderId?: (id: string) => void;
 }): Promise<SubmitResult> {
   onProgress('Preparando seu pedido…');
-  const snapshots = new Map<string, LayoutProject>(); const warnings: string[] = []; const requestItems = [];
+  const snapshots = new Map<string, LayoutProject>(); const requestItems = [];
   for (const item of items) {
     const product = item.product || products.find(p => p.id === item.productId);
     if (!product || productPrice(product, item.configuration) === null) throw new Error('Há produtos ilustrativos ou sem preço. A equipe precisa liberar esses modelos antes da venda.');
@@ -117,12 +115,10 @@ export async function submitOrder({items, phone, notes, delivery, shipping, paym
       if (!spec || !project.printSpec || (['widthMm', 'heightMm', 'bleedMm', 'dpi'] as const).some(key => spec[key] !== project!.printSpec![key]) || (single && project.printSpec.single !== (spec as {single?: string}).single)) throw new Error(`Confira o formato de ${product.name} no diagramador.`);
       if (single && !project.spreads[0]?.slots.some(slot => slot.photoId)) throw new Error(`Coloque sua foto em ${product.name} antes de finalizar.`);
       if (!printFitsThisDevice(project)) throw new Error(`${product.name} tem um formato grande demais para os arquivos serem gerados neste aparelho. Seu projeto está salvo: finalize a compra pelo computador ou fale com a equipe.`);
-      warnings.push(...printWarnings(project).map(warning => `${product.name}: ${warning}`));
       snapshots.set(item.id, project);
     }
     requestItems.push({id: item.id, productId: item.productId, configuration: item.configuration, quantity: item.quantity, priceCents: productPrice(product, item.configuration), ...(project ? {layoutProjectId: project.id, layoutUpdatedAt: project.updatedAt, ...(project.productionModel && !single ? {printModel: {id: project.productionModel.id, variantId: project.productionModel.variantId, version: project.productionModel.version}} : {})} : {})});
   }
-  if (warnings.length && JSON.stringify(warnings) !== JSON.stringify(approvedWarnings)) return {status: 'warnings', warnings};
 
   const payload = {items: requestItems, phone, notes, delivery, paymentMethod, ...(shipping ? {shipping} : {})};
   const signature = await payloadSignature(JSON.stringify(payload));
