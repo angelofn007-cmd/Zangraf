@@ -112,12 +112,15 @@ export function cardSaleBody(input: CardSaleInput) {
 /** Validade do QR Code do Pix: 30 minutos (máximo da Cielo: 24 h). */
 export const PIX_EXPIRATION_SECONDS = 30 * 60;
 
-/** Corpo do POST /1/sales para Pix (integração nova, provedor "Cielo2"). */
-export function pixSaleBody(input: {merchantOrderId: string; customer: CieloCustomer; amountCents: number}) {
+/**
+ * Corpo do POST /1/sales para Pix. Sem provedor: o Pix que a conta já tem (o da Zangraf, testado em 11/12/2026).
+ * Contas liberadas no Pix novo da Cielo usam o provedor "Cielo2" (CIELO_PIX_PROVEDOR=Cielo2).
+ */
+export function pixSaleBody(input: {merchantOrderId: string; customer: CieloCustomer; amountCents: number; provider?: string | null}) {
   return {
     MerchantOrderId: input.merchantOrderId,
     Customer: customerBody(input.customer),
-    Payment: {Type: 'Pix', Provider: 'Cielo2', Amount: input.amountCents, QrCode: {Expiration: PIX_EXPIRATION_SECONDS}},
+    Payment: {Type: 'Pix', ...(input.provider ? {Provider: input.provider} : {}), Amount: input.amountCents, QrCode: {Expiration: PIX_EXPIRATION_SECONDS}},
   };
 }
 
@@ -170,6 +173,8 @@ export type CieloConfig = {
   sop: {clientId: string; clientSecret: string} | null;
   threeDs: {clientId: string; clientSecret: string; establishmentCode: string; merchantName: string; mcc: string} | null;
   softDescriptor: string; maxInstallments: number; notificationSecret: string | null;
+  /** Provedor do Pix na Cielo: null = o da conta; 'Cielo2' = Pix novo. */
+  pixProvider: string | null;
 };
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -199,6 +204,7 @@ export function parseCieloConfig(env: Record<string, string | undefined>): Cielo
     softDescriptor: softDescriptor(env.CIELO_NOME_FATURA),
     maxInstallments: Number.isInteger(max) && max >= 1 && max <= 12 ? max : MAX_INSTALLMENTS,
     notificationSecret: secret.length >= 16 ? secret : null,
+    pixProvider: /^[A-Za-z0-9]{1,20}$/.test(env.CIELO_PIX_PROVEDOR?.trim() ?? '') ? env.CIELO_PIX_PROVEDOR!.trim() : null,
   };
 }
 

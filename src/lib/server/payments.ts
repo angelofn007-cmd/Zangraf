@@ -302,7 +302,7 @@ export async function payWithPix(userId: string, orderId: string) {
   const attempt = await createAttempt({orderId, userId, kind: 'pix', amountCents: state.balanceCents, installments: 1, brand: null, last4: null});
   const row = (await getRow(attempt.id))!;
   try {
-    const sale = await createSale(cfg, pixSaleBody({merchantOrderId: attempt.merchantOrderId, customer, amountCents: state.balanceCents}));
+    const sale = await createSale(cfg, pixSaleBody({merchantOrderId: attempt.merchantOrderId, customer, amountCents: state.balanceCents, provider: cfg.pixProvider}));
     const payment = sale.Payment;
     if (!payment?.QrCodeString) throw new CieloError('A Cielo não devolveu o QR Code do Pix.', null);
     await applyPayment(row, payment);

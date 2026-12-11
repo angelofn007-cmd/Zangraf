@@ -54,9 +54,12 @@ test('Venda no débito: 1×, autenticada com o 3DS do navegador',()=>{
  assert.deepEqual(body.Payment.DebitCard,{PaymentToken:'tok',Brand:'Master'});
 });
 
-test('Pix: provedor Cielo2 e QR Code de 30 minutos',()=>{
- const body=c.pixSaleBody({merchantOrderId:'Z1',customer:{name:'Ana',document:'52998224725',kind:'F'},amountCents:9990});
- assert.deepEqual(body.Payment,{Type:'Pix',Provider:'Cielo2',Amount:9990,QrCode:{Expiration:1800}});
+test('Pix: o da conta (sem provedor) ou o novo (Cielo2), QR Code de 30 minutos',()=>{
+ const customer={name:'Ana',document:'52998224725',kind:'F'};
+ assert.deepEqual(c.pixSaleBody({merchantOrderId:'Z1',customer,amountCents:9990}).Payment,{Type:'Pix',Amount:9990,QrCode:{Expiration:1800}});
+ assert.deepEqual(c.pixSaleBody({merchantOrderId:'Z1',customer,amountCents:9990,provider:'Cielo2'}).Payment,{Type:'Pix',Provider:'Cielo2',Amount:9990,QrCode:{Expiration:1800}});
+ assert.equal(c.parseCieloConfig(base).pixProvider,null);
+ assert.equal(c.parseCieloConfig({...base,CIELO_PIX_PROVEDOR:'Cielo2'}).pixProvider,'Cielo2');
 });
 
 test('Situação da Cielo: só 2 libera o pedido',()=>{
