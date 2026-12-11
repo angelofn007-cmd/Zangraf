@@ -223,7 +223,7 @@ export async function paymentSession(userId: string, orderId: string, clientIp: 
   const p = customer.profile;
   return {
     state, environment: cfg.environment, cards: Boolean(cfg.sop),
-    installments: installmentOptions(state.balanceCents, cfg.maxInstallments),
+    installments: installmentOptions(state.balanceCents, cfg.maxInstallments, cfg.installmentsFromCents),
     sop: sop ? {accessToken: sop, script: hosts.sopScript} : null,
     threeDs: threeDs ? {accessToken: threeDs, script: hosts.mpiScript, environment: cfg.environment === 'sandbox' ? 'SDB' : 'PRD'} : null,
     billing: {
@@ -262,7 +262,7 @@ export async function payWithCard(userId: string, body: Record<string, unknown>)
   }
   const order = await loadOrder(userId, orderId);
   assertPayable(order);
-  const options = installmentOptions(order.balanceCents, cfg.maxInstallments);
+  const options = installmentOptions(order.balanceCents, cfg.maxInstallments, cfg.installmentsFromCents);
   const installments = kind === 'debit' ? 1 : Number(body.installments);
   if (!options.some(o => o.installments === installments)) throw new AdminError('Escolha uma das parcelas da lista.', 400);
   await limit('cielo-cartao', userId, 8, 3600);

@@ -11,12 +11,15 @@ export type CieloEnvironment = 'sandbox' | 'production';
 /** Parcelamento: até 5× sem juros (a Zangraf absorve; "ByMerchant" na Cielo), parcela mínima de R$ 5,00 (regra da Cielo). */
 export const MAX_INSTALLMENTS = 5;
 export const MIN_INSTALLMENT_CENTS = 500;
+/** Parcelado só a partir deste total (R$ 100,00); abaixo, o crédito é à vista. */
+export const INSTALLMENTS_FROM_CENTS = 10000;
 
-/** Opções de parcelamento para um valor: 1× até 5×, sem parcela menor que R$ 5,00. */
-export function installmentOptions(totalCents: number, max = MAX_INSTALLMENTS): {installments: number; installmentCents: number}[] {
+/** Opções de parcelamento para um valor: 1× até 5×, sem parcela menor que R$ 5,00; abaixo de `fromCents`, só à vista. */
+export function installmentOptions(totalCents: number, max = MAX_INSTALLMENTS, fromCents = INSTALLMENTS_FROM_CENTS): {installments: number; installmentCents: number}[] {
   if (!Number.isSafeInteger(totalCents) || totalCents <= 0) return [];
   const options = [];
-  for (let n = 1; n <= Math.max(1, Math.min(12, max)); n++) {
+  const limit = totalCents < fromCents ? 1 : Math.max(1, Math.min(12, max));
+  for (let n = 1; n <= limit; n++) {
     if (n > 1 && Math.floor(totalCents / n) < MIN_INSTALLMENT_CENTS) break;
     options.push({installments: n, installmentCents: Math.ceil(totalCents / n)});
   }
@@ -172,7 +175,7 @@ export type CieloConfig = {
   /** Formulário seguro do cartão (Silent Order Post). null = só Pix. */
   sop: {clientId: string; clientSecret: string} | null;
   threeDs: {clientId: string; clientSecret: string; establishmentCode: string; merchantName: string; mcc: string} | null;
-  softDescriptor: string; maxInstallments: number; notificationSecret: string | null;
+  softDescriptor: string; maxInstallments: number; installmentsFromCents: number; notificationSecret: string | null;
   /** Provedor do Pix na Cielo: null = o da conta; 'Cielo2' = Pix novo. */
   pixProvider: string | null;
 };
@@ -198,11 +201,13 @@ export function parseCieloConfig(env: Record<string, string | undefined>): Cielo
     ? {clientId: tdsId, clientSecret: tdsSecret, establishmentCode, mcc, merchantName: (env.CIELO_3DS_NOME_LOJA || 'Zangraf').trim().slice(0, 25)}
     : null;
   const max = Number.parseInt(env.CIELO_PARCELAS_MAX ?? '', 10);
+  const from = Number((env.CIELO_PARCELAS_A_PARTIR ?? '').trim().replace(',', '.'));
   const secret = env.CIELO_NOTIFICACAO_SEGREDO?.trim() ?? '';
   return {
     environment, merchantId, merchantKey, sop, threeDs,
     softDescriptor: softDescriptor(env.CIELO_NOME_FATURA),
     maxInstallments: Number.isInteger(max) && max >= 1 && max <= 12 ? max : MAX_INSTALLMENTS,
+    installmentsFromCents: env.CIELO_PARCELAS_A_PARTIR?.trim() && Number.isFinite(from) && from >= 0 && from <= 100000 ? Math.round(from * 100) : INSTALLMENTS_FROM_CENTS,
     notificationSecret: secret.length >= 16 ? secret : null,
     pixProvider: /^[A-Za-z0-9]{1,20}$/.test(env.CIELO_PIX_PROVEDOR?.trim() ?? '') ? env.CIELO_PIX_PROVEDOR!.trim() : null,
   };

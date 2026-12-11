@@ -5,8 +5,10 @@ const base={CIELO_MERCHANT_ID:'832ce400-9c97-4fe7-9d4f-0928675e36cd',CIELO_MERCH
 test('Parcelas: até 5× sem juros e parcela mínima de R$ 5,00',()=>{
  assert.deepEqual(c.installmentOptions(100000).map(o=>o.installments),[1,2,3,4,5]);
  assert.equal(c.installmentOptions(100000)[2].installmentCents,33334,'arredonda para cima');
- assert.deepEqual(c.installmentOptions(1200).map(o=>o.installments),[1,2],'R$ 12 só vai até 2× (R$ 6)');
- assert.deepEqual(c.installmentOptions(400).map(o=>o.installments),[1],'abaixo do mínimo só à vista');
+ assert.deepEqual(c.installmentOptions(1200,5,0).map(o=>o.installments),[1,2],'R$ 12 só vai até 2× (R$ 6)');
+ assert.deepEqual(c.installmentOptions(9999).map(o=>o.installments),[1],'abaixo de R$ 100 só à vista');
+ assert.deepEqual(c.installmentOptions(10000).map(o=>o.installments),[1,2,3,4,5],'a partir de R$ 100 até 5×');
+ assert.deepEqual(c.installmentOptions(400,5,0).map(o=>o.installments),[1],'abaixo do mínimo só à vista');
  assert.deepEqual(c.installmentOptions(0),[]);
  assert.deepEqual(c.installmentOptions(100000,3).map(o=>o.installments),[1,2,3]);
 });
@@ -86,6 +88,7 @@ test('Configuração: desligada sem credenciais; sandbox por padrão; 3DS opcion
  assert.equal(cfg.threeDs,null);
  assert.deepEqual(cfg.sop,{clientId:base.CIELO_SOP_CLIENT_ID,clientSecret:'segredo'});
  assert.equal(cfg.maxInstallments,5);
+ assert.equal(cfg.installmentsFromCents,10000);
  assert.equal(cfg.notificationSecret,null,'segredo curto não vale');
  assert.equal(c.parseCieloConfig({...base,CIELO_AMBIENTE:'Producao'}).environment,'production');
  const tds=c.parseCieloConfig({...base,CIELO_3DS_CLIENT_ID:'dba3a8db-fa54-40e0-8bab-7bfb9b6f2e2e',CIELO_3DS_CLIENT_SECRET:'s',CIELO_3DS_ESTABELECIMENTO:'1006993068',CIELO_3DS_MCC:'7395',CIELO_NOTIFICACAO_SEGREDO:'x'.repeat(32)});

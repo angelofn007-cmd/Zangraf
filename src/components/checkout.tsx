@@ -32,12 +32,12 @@ type Method = {id: PaymentMethod; label: string; icon: typeof QrCode; hint: stri
 /** Sem a Cielo configurada, a equipe envia o pagamento pelo WhatsApp. */
 const METHODS: Method[] = [
   {id: 'pix', label: 'Pix', icon: QrCode, hint: 'Enviamos a chave Pix assim que o pedido for conferido.'},
-  {id: 'card', label: 'Cartão de crédito', icon: CreditCard, hint: 'Enviamos o link de pagamento seguro, em até 5× sem juros.'},
+  {id: 'card', label: 'Cartão de crédito', icon: CreditCard, hint: 'Enviamos o link de pagamento seguro, em até 5× sem juros a partir de R$ 100.'},
 ];
 /** Com a Cielo: o cliente paga no próprio site logo depois de enviar o pedido. */
 const ONLINE_METHODS: Method[] = [
   {id: 'pix', label: 'Pix', icon: QrCode, hint: 'QR Code na próxima tela, aprovação na hora.'},
-  {id: 'card', label: 'Cartão de crédito', icon: CreditCard, hint: 'Em até 5× sem juros, aqui no site.'},
+  {id: 'card', label: 'Cartão de crédito', icon: CreditCard, hint: 'Em até 5× sem juros a partir de R$ 100, aqui no site.'},
   {id: 'debit', label: 'Cartão de débito', icon: Landmark, hint: 'Aqui no site, com a confirmação do seu banco.'},
 ];
 const PAY_PARAM: Record<PaymentMethod, string> = {pix: 'pix', card: 'credito', debit: 'debito'};
