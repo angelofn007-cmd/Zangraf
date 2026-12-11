@@ -75,10 +75,13 @@ test('Situação da Cielo: só 2 libera o pedido',()=>{
 test('Configuração: desligada sem credenciais; sandbox por padrão; 3DS opcional',()=>{
  assert.equal(c.parseCieloConfig({}),null);
  assert.equal(c.parseCieloConfig({...base,CIELO_MERCHANT_ID:'abc'}),null);
- assert.equal(c.parseCieloConfig({...base,CIELO_SOP_CLIENT_SECRET:''}),null);
+ const pixOnly=c.parseCieloConfig({...base,CIELO_SOP_CLIENT_SECRET:''});
+ assert.equal(pixOnly.sop,null,'só MerchantId e MerchantKey: liga só o Pix');
+ assert.equal(c.parseCieloConfig({...base,CIELO_SOP_CLIENT_ID:'',CIELO_3DS_CLIENT_ID:'dba3a8db-fa54-40e0-8bab-7bfb9b6f2e2e',CIELO_3DS_CLIENT_SECRET:'s',CIELO_3DS_ESTABELECIMENTO:'1006993068',CIELO_3DS_MCC:'7395'}).threeDs,null,'débito precisa do formulário de cartão');
  const cfg=c.parseCieloConfig(base);
  assert.equal(cfg.environment,'sandbox');
  assert.equal(cfg.threeDs,null);
+ assert.deepEqual(cfg.sop,{clientId:base.CIELO_SOP_CLIENT_ID,clientSecret:'segredo'});
  assert.equal(cfg.maxInstallments,5);
  assert.equal(cfg.notificationSecret,null,'segredo curto não vale');
  assert.equal(c.parseCieloConfig({...base,CIELO_AMBIENTE:'Producao'}).environment,'production');

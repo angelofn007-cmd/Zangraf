@@ -43,13 +43,14 @@ const ONLINE_METHODS: Method[] = [
 const PAY_PARAM: Record<PaymentMethod, string> = {pix: 'pix', card: 'credito', debit: 'debito'};
 
 /** Pagamento pelo site (Cielo): null quando desligado. */
-export type OnlinePayment = {debit: boolean} | null;
+export type OnlinePayment = {card: boolean; debit: boolean} | null;
 
 /** Cotação do frete na entrega. 'none': sem opções (a equipe combina); 'error': falhou, pode tentar de novo. */
 type Quote = {state: 'idle' | 'loading' | 'ok' | 'none' | 'error'; options: ShippingOption[]; message?: string};
 
 export function Checkout({enabled, prefill, online = null}: {enabled: boolean; prefill?: CheckoutPrefill; online?: OnlinePayment}) {
-  const methods = online ? ONLINE_METHODS.filter(m => m.id !== 'debit' || online.debit) : METHODS;
+  // Só Pix pelo site (sem as chaves do cartão): o cartão continua com o link enviado pela equipe.
+  const methods = !online ? METHODS : online.card ? ONLINE_METHODS.filter(m => m.id !== 'debit' || online.debit) : [ONLINE_METHODS[0], METHODS[1]];
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState<'entrega' | 'pagamento'>('entrega');
@@ -193,19 +194,22 @@ export function Checkout({enabled, prefill, online = null}: {enabled: boolean; p
     } finally { busyRef.current = false; setBusy(false); }
   }
 
+  // Paga na tela seguinte, pela Cielo: o Pix sempre; o cartão só com as chaves do cartão configuradas.
+  const payOnline = Boolean(online && shipping && (method === 'pix' || online.card));
+
   if (!ready) return <p role="status">Carregando…</p>;
 
   if (done) return <div className="zg-pay-done">
     <span className="zg-pay-done-icon"><CheckCircle2 size={40} strokeWidth={1.5}/></span>
     <h2>Pedido recebido!</h2>
-    {online && shipping
+    {payOnline
       ? <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Agora é só pagar: assim que o pagamento for confirmado, os álbuns seguem para a produção, que leva até {PRODUCTION_DAYS} dias úteis.</p>
       : <p>Referência <strong>#{orderId.slice(0, 8)}</strong>. Vamos conferir os álbuns{shipping ? '' : ', confirmar o frete'} e enviar as instruções de pagamento por <strong>{methods.find(m => m.id === method)?.label}</strong> no WhatsApp {form.phone}. A produção leva até {PRODUCTION_DAYS} dias úteis depois do pagamento confirmado.</p>}
     <div className="zg-pay-done-total"><span>{shipping ? 'Total com frete' : 'Total dos produtos'}</span><strong>{money(total)}</strong></div>
-    {online && shipping
+    {payOnline
       ? <Link className="button zg-button" href={`/minha-conta/pedidos/${orderId}/pagar?forma=${PAY_PARAM[method]}`}><Lock size={16}/> Pagar agora</Link>
       : <Link className="button zg-button" href="/minha-conta/pedidos">Acompanhar meus pedidos <ArrowUpRight size={16}/></Link>}
-    {online && shipping && <Link className="zg-quiet-link" href="/minha-conta/pedidos">Pagar depois em Meus pedidos <ArrowUpRight size={14}/></Link>}
+    {payOnline && <Link className="zg-quiet-link" href="/minha-conta/pedidos">Pagar depois em Meus pedidos <ArrowUpRight size={14}/></Link>}
     <Link className="zg-quiet-link" href="/albuns">Voltar à loja <ArrowUpRight size={14}/></Link>
   </div>;
 
@@ -272,7 +276,7 @@ export function Checkout({enabled, prefill, online = null}: {enabled: boolean; p
             <span className="zg-pay-radio" aria-hidden="true"/>
           </button>)}
         </fieldset>
-        <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>{online && shipping
+        <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>{payOnline
           ? 'Depois de enviar o pedido, você paga na próxima tela, com segurança pela Cielo. A produção começa assim que o pagamento é confirmado.'
           : <>Nada é cobrado agora. A equipe confere os álbuns{shipping ? '' : ', confirma o frete'} e envia o pagamento no seu WhatsApp. A produção começa depois do pagamento confirmado.</>}</p>
         {!!warnings.length && <div className="zg-pay-warnings" role="alert"><strong><CircleAlert size={16} aria-hidden="true"/>Confira antes de enviar</strong><ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></div>}

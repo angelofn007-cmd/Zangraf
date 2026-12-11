@@ -21,7 +21,7 @@ export default async function Page({params, searchParams}: Props) {
   const cfg = getCieloConfig();
   const shortId = String(order.id).slice(0, 8).toUpperCase();
   const back = <Link className="cz-back" href="/minha-conta/pedidos"><ArrowLeft size={15} aria-hidden="true"/>Meus pedidos</Link>;
-  const method: PayMethod = forma === 'credito' ? 'credit' : forma === 'debito' && cfg?.threeDs ? 'debit' : 'pix';
+  const method: PayMethod = !cfg?.sop ? 'pix' : forma === 'credito' ? 'credit' : forma === 'debito' && cfg.threeDs ? 'debit' : 'pix';
   if (order.status === 'awaiting_payment' && order.total_cents === null) return <div className="cz">{back}<div className="cz-card cz-note">
     <h2>Pedido #{shortId}</h2><p>O frete deste pedido ainda vai ser confirmado pela equipe. Assim que o valor final estiver pronto, você paga por aqui.</p>
   </div></div>;

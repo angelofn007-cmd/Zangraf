@@ -212,17 +212,17 @@ export async function paymentSession(userId: string, orderId: string, clientIp: 
   const cfg = requireConfig();
   await limit('cielo-sessao', userId, 40, 600);
   const state = await paymentState(userId, orderId);
-  if (state.paid) return {state, environment: cfg.environment, installments: [], sop: null, threeDs: null, billing: null};
+  if (state.paid) return {state, environment: cfg.environment, cards: false, installments: [], sop: null, threeDs: null, billing: null};
   assertPayable({status: state.orderStatus, totalCents: state.totalCents, receivedCents: state.receivedCents, balanceCents: state.balanceCents});
   const customer = await customerOf(userId);
   const hosts = cieloHosts(cfg.environment);
   const [sop, threeDs] = await Promise.all([
-    sopAccessToken(cfg).catch(error => { console.error('Cielo SOP:', (error as Error).message); return null; }),
+    !cfg.sop ? Promise.resolve(null) : sopAccessToken(cfg).catch(error => { console.error('Cielo SOP:', (error as Error).message); return null; }),
     cfg.threeDs ? threeDsAccessToken(cfg).catch(error => { console.error('Cielo 3DS:', (error as Error).message); return null; }) : Promise.resolve(null),
   ]);
   const p = customer.profile;
   return {
-    state, environment: cfg.environment,
+    state, environment: cfg.environment, cards: Boolean(cfg.sop),
     installments: installmentOptions(state.balanceCents, cfg.maxInstallments),
     sop: sop ? {accessToken: sop, script: hosts.sopScript} : null,
     threeDs: threeDs ? {accessToken: threeDs, script: hosts.mpiScript, environment: cfg.environment === 'sandbox' ? 'SDB' : 'PRD'} : null,
@@ -247,6 +247,7 @@ export async function payWithCard(userId: string, body: Record<string, unknown>)
   const orderId = String(body.orderId ?? '');
   const kind = body.kind === 'debit' ? 'debit' : body.kind === 'credit' ? 'credit' : null;
   if (!kind) throw new AdminError('Escolha crédito ou débito.', 400);
+  if (!cfg.sop) throw new AdminError('O pagamento com cartão ainda não está disponível pelo site. Use o Pix.', 409);
   if (typeof body.paymentToken !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.paymentToken)) throw new AdminError('Os dados do cartão não chegaram à Cielo. Tente de novo.', 400);
   const brand = (kind === 'credit' ? CREDIT_BRANDS : DEBIT_BRANDS).find(b => b === body.brand) as CardBrand | undefined;
   if (!brand) throw new AdminError(kind === 'debit' ? 'No débito aceitamos Visa, Mastercard e Elo.' : 'Bandeira não aceita. Use Visa, Mastercard, Elo, Amex ou Aura.', 400);

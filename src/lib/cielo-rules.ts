@@ -166,33 +166,36 @@ export function paymentLabel(kind: CieloKind, installments: number, brand?: stri
 
 export type CieloConfig = {
   environment: CieloEnvironment; merchantId: string; merchantKey: string;
-  sop: {clientId: string; clientSecret: string};
+  /** Formulário seguro do cartão (Silent Order Post). null = só Pix. */
+  sop: {clientId: string; clientSecret: string} | null;
   threeDs: {clientId: string; clientSecret: string; establishmentCode: string; merchantName: string; mcc: string} | null;
   softDescriptor: string; maxInstallments: number; notificationSecret: string | null;
 };
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /**
- * Configuração pelas variáveis de ambiente. Sem as credenciais da loja e do Silent Order Post, o pagamento
- * online fica desligado (null) e o site segue com o pagamento combinado pela equipe.
+ * Configuração pelas variáveis de ambiente. Sem o MerchantId e a MerchantKey, o pagamento online fica desligado
+ * (null) e o site segue com o pagamento combinado pela equipe. Só com os dois, liga o Pix; o cartão precisa também
+ * das chaves do Silent Order Post, e o débito das do 3DS.
  */
 export function parseCieloConfig(env: Record<string, string | undefined>): CieloConfig | null {
   const merchantId = env.CIELO_MERCHANT_ID?.trim() ?? '';
   const merchantKey = env.CIELO_MERCHANT_KEY?.trim() ?? '';
   const sopId = env.CIELO_SOP_CLIENT_ID?.trim() ?? '', sopSecret = env.CIELO_SOP_CLIENT_SECRET?.trim() ?? '';
-  if (!GUID.test(merchantId) || merchantKey.length < 20 || !GUID.test(sopId) || !sopSecret) return null;
+  if (!GUID.test(merchantId) || merchantKey.length < 20) return null;
+  const sop = GUID.test(sopId) && sopSecret ? {clientId: sopId, clientSecret: sopSecret} : null;
   const rawEnv = (env.CIELO_AMBIENTE ?? 'sandbox').trim().toLowerCase();
   const environment: CieloEnvironment = rawEnv === 'producao' || rawEnv === 'produção' || rawEnv === 'production' ? 'production' : 'sandbox';
   const tdsId = env.CIELO_3DS_CLIENT_ID?.trim() ?? '', tdsSecret = env.CIELO_3DS_CLIENT_SECRET?.trim() ?? '';
   const establishmentCode = (env.CIELO_3DS_ESTABELECIMENTO ?? '').replace(/\D/g, '');
   const mcc = (env.CIELO_3DS_MCC ?? '').replace(/\D/g, '');
-  const threeDs = GUID.test(tdsId) && tdsSecret && establishmentCode.length === 10 && mcc.length === 4
+  const threeDs = sop && GUID.test(tdsId) && tdsSecret && establishmentCode.length === 10 && mcc.length === 4
     ? {clientId: tdsId, clientSecret: tdsSecret, establishmentCode, mcc, merchantName: (env.CIELO_3DS_NOME_LOJA || 'Zangraf').trim().slice(0, 25)}
     : null;
   const max = Number.parseInt(env.CIELO_PARCELAS_MAX ?? '', 10);
   const secret = env.CIELO_NOTIFICACAO_SEGREDO?.trim() ?? '';
   return {
-    environment, merchantId, merchantKey, sop: {clientId: sopId, clientSecret: sopSecret}, threeDs,
+    environment, merchantId, merchantKey, sop, threeDs,
     softDescriptor: softDescriptor(env.CIELO_NOME_FATURA),
     maxInstallments: Number.isInteger(max) && max >= 1 && max <= 12 ? max : MAX_INSTALLMENTS,
     notificationSecret: secret.length >= 16 ? secret : null,

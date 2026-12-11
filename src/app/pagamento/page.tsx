@@ -23,7 +23,7 @@ export default async function Page() {
   ? {name: profile.name, phone: profile.phone, cep: profile.cep, address: profile.street, number: profile.number, complement: profile.complement, district: profile.district, city: profile.city, state: profile.state}
   : profile?.certifiedAt ? {name: session?.user.name ?? '', phone: profile.phone, cep: '', address: '', number: '', complement: '', district: '', city: '', state: ''} : undefined;
  const cielo = getCieloConfig();
- const online = cielo ? {debit: Boolean(cielo.threeDs)} : null;
+ const online = cielo ? {card: Boolean(cielo.sop), debit: Boolean(cielo.threeDs)} : null;
  return <section className="zg-section zg-cart-page zg-pay-page">
   <header className="zg-cart-head">
    <h1>Finalizar <em>pedido.</em></h1>

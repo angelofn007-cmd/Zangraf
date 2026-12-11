@@ -37,6 +37,7 @@ const basic = (id: string, secret: string) => 'Basic ' + Buffer.from(`${id}:${se
  * Vale 20 minutos e só serve para criar um PaymentToken.
  */
 export async function sopAccessToken(cfg: CieloConfig): Promise<string> {
+  if (!cfg.sop) throw new CieloError('Formulário de cartão não configurado.', null);
   const hosts = cieloHosts(cfg.environment);
   const oauth = await call(hosts.oauth, {
     method: 'POST', timeoutMs: 15_000,

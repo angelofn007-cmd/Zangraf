@@ -11,7 +11,7 @@ type PaymentState = {
   last: {kind: PayMethod; outcome: 'paid' | 'pending' | 'denied' | 'cancelled'; message: string | null; label: string} | null;
 };
 type Session = {
-  state: PaymentState; environment: 'sandbox' | 'production'; installments: {installments: number; installmentCents: number}[];
+  state: PaymentState; environment: 'sandbox' | 'production'; cards: boolean; installments: {installments: number; installmentCents: number}[];
   sop: {accessToken: string; script: string} | null;
   threeDs: {accessToken: string; script: string; environment: 'SDB' | 'PRD'} | null;
   billing: {document: string; name: string; email: string; phone: string; ip: string | null; street: string; complement: string; district: string; city: string; state: string; cep: string} | null;
@@ -84,7 +84,8 @@ export function CieloPayment({orderId, shortId, totalLabel, initialMethod}: {ord
     api<Session>('/api/pagamento/cielo/sessao', {orderId}).then(data => {
       if (!alive) return;
       setSession(data); setState(data.state);
-      if (initialMethod === 'debit' && !data.threeDs) setMethod('credit');
+      if (!data.cards) setMethod('pix');
+      else if (initialMethod === 'debit' && !data.threeDs) setMethod('credit');
       if (data.sop) loadScript(data.sop.script).catch(() => undefined);
     }, err => alive && setLoadError((err as Error).message));
     return () => { alive = false; };
@@ -216,8 +217,10 @@ export function CieloPayment({orderId, shortId, totalLabel, initialMethod}: {ord
   const pixLeft = pix ? Math.max(0, Math.floor((new Date(pix.expiresAt).getTime() - now) / 1000)) : 0;
   const methods: {id: PayMethod; label: string; icon: typeof QrCode; hint: string}[] = [
     {id: 'pix', label: 'Pix', icon: QrCode, hint: 'Aprovação na hora'},
-    {id: 'credit', label: 'Crédito', icon: CreditCard, hint: options.length > 1 ? `Até ${options[options.length - 1].installments}× sem juros` : 'À vista'},
-    ...(session.threeDs ? [{id: 'debit' as const, label: 'Débito', icon: Landmark, hint: 'Confirmado pelo seu banco'}] : []),
+    ...(session.cards ? [
+      {id: 'credit' as const, label: 'Crédito', icon: CreditCard, hint: options.length > 1 ? `Até ${options[options.length - 1].installments}× sem juros` : 'À vista'},
+      ...(session.threeDs ? [{id: 'debit' as const, label: 'Débito', icon: Landmark, hint: 'Confirmado pelo seu banco'}] : []),
+    ] : []),
   ];
   const cardPending = state.last && state.last.kind !== 'pix' && state.last.outcome === 'pending';
 
