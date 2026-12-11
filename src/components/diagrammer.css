@@ -3163,3 +3163,20 @@ html:root body .dm-studio :is(.dm-topbar .dm-button.primary,.dr-finish,.dm-pv-bu
 .dm-bs-tools button:focus-visible{outline:2px solid var(--hp-blue,#1a8ae8);outline-offset:2px}
 .dm-bs-tools button[aria-pressed=false]{color:var(--dm-muted)}
 .dm-bs-head h2{padding-right:92px}
+
+/* ===== 11/12: selo "Melhor para suas fotos" colorido: degradê azul, roxo, rosa e laranja correndo por dentro,
+   purpurina passando junto e a estrelinha girando em amarelo. O degradê anda por transform (placa de vídeo). ===== */
+.dm-studio .dm-layout-grid .dm-layout-flag.best{isolation:isolate;background:#0a0a0b;color:#fff!important;text-shadow:0 1px 2px rgba(10,10,11,.45);letter-spacing:.01em}
+.dm-studio .dm-layout-grid .dm-layout-flag.best:before{content:'';position:absolute;top:0;bottom:0;left:0;width:200%;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(circle at 8% 30%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 21% 72%,#fff5a0 0 .7px,transparent 1.3px),
+  radial-gradient(circle at 34% 25%,#fff 0 .6px,transparent 1.2px),radial-gradient(circle at 46% 68%,#fff 0 .8px,transparent 1.4px),
+  radial-gradient(circle at 58% 30%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 71% 72%,#fff5a0 0 .7px,transparent 1.3px),
+  radial-gradient(circle at 84% 25%,#fff 0 .6px,transparent 1.2px),radial-gradient(circle at 96% 68%,#fff 0 .8px,transparent 1.4px),
+  linear-gradient(90deg,#1a8ae8,#7b3ff2 8.33%,#e81aa5 16.67%,#f0592a 25%,#e81aa5 33.33%,#7b3ff2 41.67%,#1a8ae8 50%,#7b3ff2 58.33%,#e81aa5 66.67%,#f0592a 75%,#e81aa5 83.33%,#7b3ff2 91.67%,#1a8ae8);
+ animation:dm-best-flow 5s linear infinite}
+@keyframes dm-best-flow{to{transform:translateX(-50%)}}
+.dm-studio .dm-layout-grid .dm-layout-flag.best svg{color:#ffe94d;filter:drop-shadow(0 0 3px rgba(255,233,77,.9));animation:dm-best-star 2.2s ease-in-out infinite}
+@keyframes dm-best-star{0%,100%{transform:scale(1) rotate(0);color:#ffe94d}25%{transform:scale(1.3) rotate(25deg);color:#fff}50%{transform:scale(.9) rotate(-10deg);color:#ffe94d}75%{transform:scale(1.2) rotate(15deg);color:#fff}}
+.dm-studio .dm-layout-grid .dm-layout-flag.best:after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation-duration:2.8s}
+@media(prefers-reduced-motion:reduce){.dm-studio .dm-layout-grid .dm-layout-flag.best:before,.dm-studio .dm-layout-grid .dm-layout-flag.best svg{animation:none!important}}
