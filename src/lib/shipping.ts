@@ -175,3 +175,45 @@ export function shippingSummary(option: Pick<ShippingOption, 'code' | 'service' 
   const price = (option.priceCents / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
   return `${option.service} (${option.carrier}) · ${price} · ${deliveryTimeLabel(option.days).toLowerCase()}`;
 }
+
+/** Feriados nacionais de data fixa (mês-dia). Os móveis (Carnaval, Sexta-feira Santa, Corpus Christi) ficam fora: a data é uma previsão. */
+const FIXED_HOLIDAYS = new Set(['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25']);
+const isBusinessDay = (date: Date) => {
+  const day = date.getDay();
+  return day !== 0 && day !== 6 && !FIXED_HOLIDAYS.has(String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0'));
+};
+
+/** Soma dias úteis a uma data (sábado, domingo e feriados nacionais fixos não contam). */
+export function addBusinessDays(from: Date, days: number): Date {
+  const date = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  for (let left = Math.max(0, Math.floor(days)); left > 0;) {
+    date.setDate(date.getDate() + 1);
+    if (isBusinessDay(date)) left--;
+  }
+  return date;
+}
+
+/** Previsão para um pedido feito em `from`: produção e depois o transporte. Retirada: o dia em que fica pronto. Sem prazo da transportadora: null. */
+export function arrivalDate(option: Pick<ShippingOption, 'code' | 'days'>, from: Date = new Date()): Date | null {
+  if (isPickup(option)) return addBusinessDays(from, PRODUCTION_DAYS);
+  return option.days === null ? null : addBusinessDays(from, PRODUCTION_DAYS + option.days);
+}
+
+/** "qua., 14 de jan." */
+export const shortDate = (date: Date) => date.toLocaleDateString('pt-BR', {weekday: 'short', day: 'numeric', month: 'short'});
+
+/** Endereço achado pelo CEP (Frenet ou ViaCEP). Campo vazio quando o serviço não informa (CEP geral de cidade pequena não tem rua). */
+export type CepAddress = {street: string; district: string; city: string; state: string};
+
+const field = (value: unknown) => typeof value === 'string' ? value.trim().slice(0, 120) : '';
+/** Resposta da Frenet (/CEP/Address) ou do ViaCEP → endereço; null quando o CEP não existe. */
+export function parseCepAddress(json: unknown): CepAddress | null {
+  if (!json || typeof json !== 'object') return null;
+  const r = json as Record<string, unknown>;
+  if (r.erro === true || r.erro === 'true') return null;
+  const address = {
+    street: field(r.Street ?? r.logradouro), district: field(r.District ?? r.bairro),
+    city: field(r.City ?? r.localidade), state: field(r.UF ?? r.uf).toUpperCase(),
+  };
+  return address.city && /^[A-Z]{2}$/.test(address.state) ? address : null;
+}

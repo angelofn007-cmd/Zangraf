@@ -12,11 +12,9 @@ type Form = Record<Exclude<CustomerProfileField, 'kind'>, string> & {kind: Custo
 const EMPTY: Form = {kind: 'F', document: '', name: '', email: '', phone: '', cep: '', street: '', number: '', complement: '', district: '', city: '', state: ''};
 
 /** Formulário do cadastro completo ("login com certificado"), pedido antes do frete e do pagamento. */
-export function CustomerProfileForm({enabled, loadError, destination, account, initial, certified, onSaved}: {
+export function CustomerProfileForm({enabled, loadError, destination, account, initial, certified}: {
   enabled: boolean; loadError: boolean; destination: string; account: {name: string; email: string};
   initial: CustomerProfileInput | null; certified: boolean;
-  /** Dentro da tela de finalizar (etapa Cadastro): em vez de mudar de página, avisa que salvou. */
-  onSaved?: (profile: CustomerProfileInput) => void;
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Form>(() => initial
@@ -80,7 +78,6 @@ export function CustomerProfileForm({enabled, loadError, destination, account, i
         return;
       }
       setSaved(true);
-      if (onSaved) { onSaved(normalizeProfile(form)); return; }
       if (destination !== '/minha-conta/dados') { router.push(destination); router.refresh(); return; }
       setMessage('Cadastro salvo. Tudo pronto para calcular o frete e pagar.');
       router.refresh();
@@ -105,8 +102,8 @@ export function CustomerProfileForm({enabled, loadError, destination, account, i
   return <div className="cp">
     <header className="cp-head">
       <div>
-        <h2>{onSaved ? 'Seus dados' : 'Cadastro para entrega e pagamento'}</h2>
-        <p>{onSaved ? 'Confira seus dados: eles vão no pedido, na nota e no pagamento. Fica tudo salvo para as próximas compras.' : 'Sua conta já guarda seus álbuns. Para calcular o frete e emitir o pedido, a produção precisa destes dados uma única vez.'}</p>
+        <h2>Cadastro para entrega e pagamento</h2>
+        <p>Sua conta já guarda seus álbuns. Para calcular o frete e emitir o pedido, a produção precisa destes dados uma única vez.</p>
       </div>
       <span className={'cp-status' + (saved ? ' is-done' : '')} role="status">
         {saved ? <><BadgeCheck size={16} aria-hidden="true"/>Cadastro completo (certificado)</> : <><UserRound size={16} aria-hidden="true"/>Cadastro básico</>}
@@ -154,12 +151,11 @@ export function CustomerProfileForm({enabled, loadError, destination, account, i
       {!enabled && !loadError && <p className="cp-message" role="status">O cadastro estará disponível em breve.</p>}
 
       <div className="cp-actions">
-        {onSaved ? <Link className="ca-link" href="/carrinho"><ArrowLeft size={15} aria-hidden="true"/>Voltar ao carrinho</Link>
-          : destination !== '/minha-conta/dados'
+        {destination !== '/minha-conta/dados'
           ? <Link className="ca-link" href={destination === '/pagamento' ? '/carrinho' : destination}><ArrowLeft size={15} aria-hidden="true"/>Voltar</Link>
           : <Link className="ca-link" href="/minha-conta/dados"><ArrowLeft size={15} aria-hidden="true"/>Meus dados</Link>}
         <button type="submit" className="ca-button" disabled={!enabled || pending}>
-          {pending ? <><LoaderCircle size={16} className="cp-spin" aria-hidden="true"/>Salvando…</> : <>{onSaved ? 'Salvar e ir para a entrega' : destination === '/pagamento' ? 'Salvar e continuar' : 'Salvar cadastro'}<ArrowRight size={16} aria-hidden="true"/></>}
+          {pending ? <><LoaderCircle size={16} className="cp-spin" aria-hidden="true"/>Salvando…</> : <>{destination === '/pagamento' ? 'Salvar e continuar' : 'Salvar cadastro'}<ArrowRight size={16} aria-hidden="true"/></>}
         </button>
       </div>
       <p className="cp-privacy">Usamos estes dados só para emitir o pedido, a nota e a entrega. <Link href="/privacidade">Privacidade</Link></p>

@@ -1,25 +1,24 @@
 'use client';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft, ArrowRight, ArrowUpRight, Banknote, Check, ShieldCheck, Package, CircleAlert, Clock, LoaderCircle, Truck, UserRound, CalendarClock} from 'lucide-react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, Banknote, Check, ShieldCheck, Package, CircleAlert, LoaderCircle, Truck, CalendarClock, MapPin, Factory, PackageCheck} from 'lucide-react';
 import {readCart, type CartItem} from '@/lib/cart';
 import {productPrice} from '@/lib/pricing';
 import {isPersonalizable, products} from '@/lib/products';
 import {ProductVisual} from './product-card';
 import {CameraArt} from './camera-art';
 import {submitOrder} from './order-submit';
-import {CustomerProfileForm} from './customer-profile-form';
 import {CieloPayment} from './cielo-payment';
 import {UNPAID_DAYS} from '@/lib/order-expiry';
 import type {CustomerProfileInput} from '@/lib/customer-document';
 import {UF_LIST, isValidUf} from '@/lib/customer-document';
 import {PersonalizedNotice} from './personalized-notice';
-import {deliveryTimeLabel, isPickup, PRODUCTION_DAYS, type ShippingOption} from '@/lib/shipping';
+import {addBusinessDays, arrivalDate, isPickup, PRODUCTION_DAYS, shortDate, type CepAddress, type ShippingOption} from '@/lib/shipping';
 import {ShippingIcon, ShippingName} from './shipping-icons';
 import './checkout-fields.css';
 
-/** Cadastro do cliente para a etapa Cadastro (null quando o login não está configurado). */
-export type CheckoutProfile = {account: {name: string; email: string}; loadError: boolean; certified: boolean; initial: CustomerProfileInput | null};
+/** Cadastro do cliente, só para preencher a entrega (null quando o login não está configurado). */
+export type CheckoutProfile = {accountName: string; initial: CustomerProfileInput | null};
 
 const money = (cents: number) => (cents / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
 const onlyDigits = (value: string) => value.replace(/\D/g, '');
@@ -38,7 +37,9 @@ export type OnlinePayment = {card: boolean; debit: boolean} | null;
 /** Cotação do frete na entrega. 'none': sem opções (a equipe combina); 'error': falhou, pode tentar de novo. */
 type Quote = {state: 'idle' | 'loading' | 'ok' | 'none' | 'error'; options: ShippingOption[]; message?: string};
 
-type Step = 'cadastro' | 'entrega' | 'pagamento';
+type Step = 'entrega' | 'pagamento';
+/** Busca do endereço pelo CEP. */
+type CepLookup = {state: 'idle' | 'loading' | 'ok' | 'not_found'; address?: CepAddress};
 type DeliveryForm = {name: string; phone: string; cep: string; address: string; number: string; complement: string; district: string; city: string; state: string; notes: string};
 
 /** Entrega preenchida com o cadastro (pessoa física: endereço completo; empresa: só nome e telefone). Continua editável. */
@@ -50,15 +51,17 @@ function deliveryFrom(profile: CustomerProfileInput | null, accountName: string)
     complement: profile.complement, district: profile.district, city: profile.city, state: profile.state};
 }
 
-const STEPS = [['cadastro', 'Cadastro', UserRound], ['entrega', 'Entrega', Truck], ['pagamento', 'Pagamento', Banknote]] as const;
+const STEPS = [['entrega', 'Entrega', Truck], ['pagamento', 'Pagamento', Banknote]] as const;
 
 export function Checkout({enabled, profile, online = null}: {enabled: boolean; profile: CheckoutProfile | null; online?: OnlinePayment}) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
-  // Sem login configurado não há cadastro para pedir; com o cadastro completo, começa direto na entrega.
-  const [registered, setRegistered] = useState(!profile || profile.certified);
-  const [step, setStep] = useState<Step>(!profile || profile.certified ? 'entrega' : 'cadastro');
-  const [form, setForm] = useState<DeliveryForm>(() => deliveryFrom(profile?.initial ?? null, profile?.account.name ?? ''));
+  const [step, setStep] = useState<Step>('entrega');
+  const [form, setForm] = useState<DeliveryForm>(() => deliveryFrom(profile?.initial ?? null, profile?.accountName ?? ''));
+  // O CEP que veio do cadastro já tem endereço: só busca quando a pessoa digita outro.
+  const [cepLookup, setCepLookup] = useState<CepLookup>({state: 'idle'});
+  const cepDone = useRef(onlyDigits(form.cep));
+  const today = useMemo(() => new Date(), []);
   const [touched, setTouched] = useState<Partial<Record<keyof typeof form, boolean>>>({});
   const [triedNext, setTriedNext] = useState(false);
   const [approved, setApproved] = useState(false);
@@ -68,7 +71,7 @@ export function Checkout({enabled, profile, online = null}: {enabled: boolean; p
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');
   const [orderId, setOrderId] = useState('');
-  // Pedido salvo (arquivos enviados, aguardando pagamento): cadastro e entrega ficam travados.
+  // Pedido salvo (arquivos enviados, aguardando pagamento): a entrega fica travada.
   const [saved, setSaved] = useState(false);
   const [paid, setPaid] = useState(false);
   const [quote, setQuote] = useState<Quote>({state: 'idle', options: []});
@@ -130,7 +133,32 @@ export function Checkout({enabled, profile, online = null}: {enabled: boolean; p
     }, 450);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [enabled, unavailable, cepDigits, quoteItems, quoteTry]);
+  // Endereço pelo CEP (Frenet/ViaCEP): preenche rua, bairro, cidade e estado; número e complemento ficam com a pessoa.
+  useEffect(() => {
+    if (!enabled || cepDigits.length !== 8 || cepDigits === cepDone.current) { if (cepDigits.length !== 8) setCepLookup({state: 'idle'}); return; }
+    const controller = new AbortController();
+    setCepLookup({state: 'loading'});
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/api/cep?cep=' + cepDigits, {signal: controller.signal});
+        const data = await response.json().catch(() => ({}));
+        cepDone.current = cepDigits;
+        if (data.status !== 'ok' || !data.address) { setCepLookup({state: response.ok ? 'not_found' : 'idle'}); return; }
+        const address: CepAddress = data.address;
+        setCepLookup({state: 'ok', address});
+        setForm(f => ({...f, address: address.street || f.address, district: address.district || f.district, city: address.city, state: isValidUf(address.state) ? address.state : f.state}));
+      } catch { if (!controller.signal.aborted) { cepDone.current = cepDigits; setCepLookup({state: 'idle'}); } }
+    }, 300);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [enabled, cepDigits]);
   const shipping = quote.state === 'ok' ? quote.options.find(option => option.code === shippingCode) : undefined;
+  // Etiquetas nas opções: a mais barata e a mais rápida entre as transportadoras.
+  const carriers = quote.options.filter(option => !isPickup(option));
+  const cheapest = carriers.length > 1 ? carriers.reduce((a, b) => b.priceCents < a.priceCents ? b : a).code : '';
+  const timed = carriers.filter(option => option.days !== null);
+  const fastest = timed.length > 1 ? timed.reduce((a, b) => (b.days as number) < (a.days as number) ? b : a).code : '';
+  const arrival = shipping ? arrivalDate(shipping, today) : null;
+  const productionEnd = addBusinessDays(today, PRODUCTION_DAYS);
   const total = subtotal + (shipping?.priceCents ?? 0);
   // Cada campo explica o que falta; o botão só libera quando a entrega está completa.
   const deliveryErrors: Partial<Record<keyof typeof form, string>> = {};
@@ -150,25 +178,14 @@ export function Checkout({enabled, profile, online = null}: {enabled: boolean; p
   const missing = Object.keys(deliveryErrors).length;
   const deliveryDone = deliveryReady && quote.state !== 'loading' && !(quote.state === 'ok' && !shipping);
   const confirmDone = approved && (!personalized || noticeAccepted);
-  const complete: Record<Step, boolean> = {cadastro: registered, entrega: saved, pagamento: paid};
-  // Antes de salvar: Cadastro e Entrega abrem a qualquer hora (a entrega só depois do cadastro).
+  const complete: Record<Step, boolean> = {entrega: saved, pagamento: paid};
   // Depois de salvo, o pedido não muda mais: só o pagamento fica aberto.
-  const canOpen = (next: Step) => !busy && (saved ? next === 'pagamento' : next === 'cadastro' || (next === 'entrega' && registered));
+  const canOpen = (next: Step) => !busy && (saved ? next === 'pagamento' : next === 'entrega');
   const openStep = (next: Step) => {
     if (!canOpen(next) || next === step) return;
-    setError('');
-    if (next === 'entrega') setQuoteTry(t => t + 1);
-    setStep(next);
+    setError(''); setStep(next);
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
-  function profileSaved(next: CustomerProfileInput) {
-    setRegistered(true);
-    // Atualiza a entrega com o cadastro salvo; o que a pessoa já mexeu na entrega continua como ela deixou.
-    const fromProfile = deliveryFrom(next, profile?.account.name ?? '');
-    setForm(f => Object.fromEntries(Object.entries(f).map(([key, value]) => [key, touched[key as keyof DeliveryForm] && value ? value : fromProfile[key as keyof DeliveryForm] || value])) as DeliveryForm);
-    setError(''); setStep('entrega'); setQuoteTry(t => t + 1);
-    window.scrollTo({top: 0, behavior: 'smooth'});
-  }
 
   /** Salva o pedido (cria, envia os arquivos e confirma) e abre o pagamento. Chamado de novo, retoma o envio. */
   async function saveOrder() {
@@ -208,7 +225,7 @@ export function Checkout({enabled, profile, online = null}: {enabled: boolean; p
 
   return <div className="zg-pay-layout">
     <div className="zg-pay-main">
-      <ol className={'zg-pay-steps zg-pay-steps-3' + (registered ? ' is-linked-1' : '') + (saved ? ' is-linked' : '')} aria-label="Etapas do pedido">
+      <ol className={'zg-pay-steps' + (saved ? ' is-linked' : '')} aria-label="Etapas do pedido">
         {STEPS.map(([id, label, Icon], i) => <li key={id} style={{['--i' as string]: String(i)}}>
           <button type="button" className={'zg-pay-step zg-pay-step-' + id + (complete[id] ? ' is-done' : '')} aria-current={step === id ? 'step' : undefined} disabled={!canOpen(id) && step !== id} onClick={() => openStep(id)}>
             <span className="zg-pay-step-num" key={complete[id] ? 'ok' : 'n'}>{complete[id] ? <Check size={13} strokeWidth={3} aria-hidden="true"/> : i + 1}</span>
@@ -221,17 +238,20 @@ export function Checkout({enabled, profile, online = null}: {enabled: boolean; p
       {!enabled && <p className="zg-pay-alert" role="status"><CircleAlert size={16} aria-hidden="true"/>Os pedidos pelo site estarão disponíveis em breve. Seu carrinho e seus álbuns continuam salvos neste navegador.</p>}
       {unavailable && <p className="zg-pay-alert" role="alert"><CircleAlert size={16} aria-hidden="true"/>Seu carrinho tem um modelo ilustrativo ou sem preço publicado. Remova esse item no carrinho para finalizar.</p>}
 
-      {step === 'cadastro' && profile && <div className="zg-pay-embed" key="cadastro">
-        <CustomerProfileForm enabled={enabled && !profile.loadError} loadError={profile.loadError} destination="/pagamento" account={profile.account} initial={profile.initial} certified={registered} onSaved={profileSaved}/>
-      </div>}
-
       {step === 'entrega' && <section className="zg-pay-card" key="entrega">
         <h2><Truck size={19} aria-hidden="true"/>Para onde enviamos?</h2>
         {profile?.initial?.kind === 'F' && <p className="zg-pay-note"><ShieldCheck size={14} aria-hidden="true"/>Preenchemos com o endereço do seu cadastro. Se for entregar em outro lugar, é só alterar.</p>}
         <div className="zg-pay-fields">
-          <label className="wide">Nome completo<input id="pay-name" value={form.name} onChange={e => set('name')(e.target.value)} onBlur={touch('name')} {...invalid('name')} placeholder="Quem vai receber" autoComplete="name" maxLength={100}/>{errorText('name')}</label>
+          <label className="wide zg-pay-cep">CEP<input id="pay-cep" value={form.cep} inputMode="numeric" onChange={e => set('cep')(formatCep(e.target.value))} onBlur={touch('cep')} {...invalid('cep')} placeholder="00000-000" autoComplete="postal-code"/>{errorText('cep')}
+            {!fieldError('cep') && <small className={'zg-pay-cep-status is-' + cepLookup.state} role="status" aria-live="polite">
+              {cepLookup.state === 'loading' ? <><LoaderCircle size={12} aria-hidden="true"/>Buscando o endereço…</>
+                : cepLookup.state === 'ok' && cepLookup.address ? <><MapPin size={12} aria-hidden="true"/>{[cepLookup.address.district, cepLookup.address.city + ' · ' + cepLookup.address.state].filter(Boolean).join(', ')}</>
+                : cepLookup.state === 'not_found' ? <><CircleAlert size={12} aria-hidden="true"/>Não achamos este CEP. Confira os números ou preencha o endereço abaixo.</>
+                : <a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noreferrer">Não sei meu CEP <ArrowUpRight size={11} aria-hidden="true"/></a>}
+            </small>}
+          </label>
+          <label>Nome de quem recebe<input id="pay-name" value={form.name} onChange={e => set('name')(e.target.value)} onBlur={touch('name')} {...invalid('name')} placeholder="Quem vai receber" autoComplete="name" maxLength={100}/>{errorText('name')}</label>
           <label>Telefone / WhatsApp<input id="pay-phone" value={form.phone} inputMode="tel" onChange={e => set('phone')(formatPhone(e.target.value))} onBlur={touch('phone')} {...invalid('phone')} placeholder="(00) 00000-0000" autoComplete="tel"/>{errorText('phone')}</label>
-          <label>CEP<input id="pay-cep" value={form.cep} inputMode="numeric" onChange={e => set('cep')(formatCep(e.target.value))} onBlur={touch('cep')} {...invalid('cep')} placeholder="00000-000" autoComplete="postal-code"/>{errorText('cep')}</label>
           <label className="wide">Endereço<input id="pay-address" value={form.address} onChange={e => set('address')(e.target.value)} onBlur={touch('address')} {...invalid('address')} placeholder="Rua, avenida…" autoComplete="address-line1" maxLength={160}/>{errorText('address')}</label>
           <label>Número<input id="pay-number" value={form.number} onChange={e => set('number')(e.target.value)} onBlur={touch('number')} {...invalid('number')} placeholder="Ex.: 120 ou s/n" maxLength={20}/>{errorText('number')}</label>
           <label>Complemento <small>(opcional)</small><input id="pay-complement" value={form.complement} onChange={e => set('complement')(e.target.value)} placeholder="Apto, bloco…" autoComplete="address-line2" maxLength={80}/></label>
@@ -240,18 +260,28 @@ export function Checkout({enabled, profile, online = null}: {enabled: boolean; p
           <label>Estado<select id="pay-state" value={form.state} onChange={e => set('state')(e.target.value)} onBlur={touch('state')} {...invalid('state')} autoComplete="address-level1"><option value="">Selecione</option>{UF_LIST.map(uf => <option key={uf} value={uf}>{uf}</option>)}</select>{errorText('state')}</label>
           <label className="wide">Observações <small>(opcional)</small><textarea rows={2} value={form.notes} maxLength={300} onChange={e => set('notes')(e.target.value)} placeholder="Ponto de referência, horário para entrega…"/></label>
         </div>
-        <p className="zg-pay-note zg-pay-production"><Clock size={14} aria-hidden="true"/><span>A produção da Zangraf leva até <strong>{PRODUCTION_DAYS} dias úteis</strong>. O prazo do frete começa a contar quando o pedido fica pronto.</span></p>
         {quote.state !== 'idle' && <div className="zg-pay-shipping">
-          <h3><Truck size={16} aria-hidden="true"/>Frete</h3>
+          <h3><Truck size={16} aria-hidden="true"/>Frete e prazo <small>pedindo hoje, {shortDate(today)}</small></h3>
           {quote.state === 'loading' && <p className="zg-pay-progress" role="status"><LoaderCircle size={16} aria-hidden="true"/>Calculando o frete…</p>}
           {quote.state === 'ok' && <div className="zg-pay-methods" role="radiogroup" aria-label="Opções de frete">
             {quote.options.map((option, i) => <button key={option.code} type="button" role="radio" aria-checked={shippingCode === option.code} style={{['--i' as string]: String(i)}} className={'zg-pay-method' + (shippingCode === option.code ? ' is-active' : '')} onClick={() => { setShippingCode(option.code); setError(''); }}>
               <ShippingIcon option={option}/>
-              <span className="zg-pay-method-copy"><ShippingName option={option}/><small>{isPickup(option) ? `Pronto em até ${PRODUCTION_DAYS} dias úteis · avisamos quando estiver pronto` : `${deliveryTimeLabel(option.days)} após a produção`}</small></span>
+              <span className="zg-pay-method-copy"><ShippingName option={option}/>
+                <span className="zg-pay-ship-when">{(() => { const when = arrivalDate(option, today); return isPickup(option)
+                  ? <>Pronto para retirar a partir de <b>{shortDate(when as Date)}</b></>
+                  : when ? <>Chega até <b>{shortDate(when)}</b></> : <>Prazo informado na confirmação</>; })()}</span>
+                <small>{isPickup(option) ? 'Sem custo · avisamos no WhatsApp quando estiver pronto' : option.days ? `${option.days} ${option.days === 1 ? 'dia útil' : 'dias úteis'} de transporte + ${PRODUCTION_DAYS} de produção` : `${PRODUCTION_DAYS} dias úteis de produção + transporte`}</small>
+                {(option.code === cheapest || option.code === fastest) && <span className="zg-pay-ship-tags">{option.code === cheapest && <em className="is-cheap">Mais barato</em>}{option.code === fastest && <em className="is-fast">Mais rápido</em>}</span>}
+              </span>
               <strong className="zg-pay-ship-price">{isPickup(option) ? 'Grátis' : money(option.priceCents)}</strong>
               <span className="zg-pay-radio" aria-hidden="true"/>
             </button>)}
           </div>}
+          {shipping && <ol className="zg-pay-timeline" aria-label="Previsão do pedido">
+            <li className="is-now"><Check size={13} strokeWidth={3} aria-hidden="true"/><span>Pedido hoje<b>{shortDate(today)}</b></span></li>
+            <li><Factory size={13} aria-hidden="true"/><span>Produção até<b>{shortDate(productionEnd)}</b></span></li>
+            <li className="is-end">{isPickup(shipping) ? <MapPin size={13} aria-hidden="true"/> : <PackageCheck size={13} aria-hidden="true"/>}<span>{isPickup(shipping) ? 'Retirada a partir de' : 'Chega até'}<b>{arrival ? shortDate(arrival) : 'a confirmar'}</b></span></li>
+          </ol>}
           {(quote.state === 'none' || quote.state === 'error') && <p className="zg-pay-note" role="status"><CircleAlert size={14} aria-hidden="true"/><span>{quote.message}{quote.state === 'error' && <> <button type="button" className="zg-pay-retry" onClick={() => setQuoteTry(t => t + 1)}>Tentar de novo</button></>}</span></p>}
         </div>}
         <label className="zg-pay-approve"><input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)}/><span>Revisei capas, páginas e enquadramentos e autorizo o envio desta versão para a Zangraf.</span></label>
@@ -262,7 +292,7 @@ export function Checkout({enabled, profile, online = null}: {enabled: boolean; p
         {!deliveryReady && <p className="zg-pay-missing" role="status" aria-live="polite">{triedNext ? `Falta${missing === 1 ? '' : 'm'} ${missing} ${missing === 1 ? 'campo' : 'campos'} para seguir. Confira os destaques acima.` : 'Preencha os dados de entrega para seguir para o pagamento.'}</p>}
         {orderId && !saved && !busy && <p className="zg-pay-note">Pedido #{shortId} em andamento. Se o envio foi interrompido, clique de novo para retomar.</p>}
         <div className="zg-pay-actions">
-          {profile ? <button type="button" className="back" disabled={busy} onClick={() => openStep('cadastro')}><ArrowLeft size={15}/> Seus dados</button> : <Link className="back" href="/carrinho"><ArrowLeft size={15}/> Voltar ao carrinho</Link>}
+          <Link className="back" href="/carrinho"><ArrowLeft size={15}/> Voltar ao carrinho</Link>
           <button type="button" className="button zg-button" disabled={busy || !enabled || unavailable} aria-disabled={!deliveryDone || !confirmDone} onClick={() => void saveOrder()}>{busy ? 'Salvando o pedido…' : 'Salvar pedido e pagar'} <ArrowRight size={16}/></button>
         </div>
       </section>}
@@ -291,7 +321,8 @@ export function Checkout({enabled, profile, online = null}: {enabled: boolean; p
         <div><dt>Produtos</dt><dd>{quantity} {quantity === 1 ? 'unidade' : 'unidades'}</dd></div>
         <div><dt>Subtotal</dt><dd>{unavailable ? 'Sob consulta' : money(subtotal)}</dd></div>
         <div><dt>Produção</dt><dd>Até {PRODUCTION_DAYS} dias úteis</dd></div>
-        <div><dt>Frete</dt><dd>{quote.state === 'loading' ? 'Calculando…' : shipping ? money(shipping.priceCents) : 'A confirmar'}</dd></div>
+        <div><dt>Frete</dt><dd>{quote.state === 'loading' ? 'Calculando…' : shipping ? (isPickup(shipping) ? 'Grátis' : money(shipping.priceCents)) : 'A confirmar'}</dd></div>
+        {shipping && <div className="zg-pay-sum-arrival"><dt>{isPickup(shipping) ? 'Retirada' : 'Chega até'}</dt><dd>{arrival ? shortDate(arrival) : 'A confirmar'}</dd></div>}
       </dl>
       <div className="zg-cart-total"><span>{shipping ? 'Total' : 'Total estimado'}</span><strong>{unavailable ? 'Sob consulta' : money(total)}</strong></div>
       <CameraArt/>

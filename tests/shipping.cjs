@@ -118,3 +118,20 @@ test('Servidor: sem token fica "a confirmar"; cotação em cache por 10 minutos;
  const boom=await sv.quoteShipping('20000001',lines,{env,rules,fetcher:async()=>{throw new Error('rede');}});
  assert.equal(boom.status,'error');
 });
+
+test('Previsão de chegada: dias úteis, pula fim de semana e feriado fixo',()=>{
+ const sexta=new Date(2026,0,9);// sexta, 9/1/2026
+ assert.equal(s.addBusinessDays(sexta,1).getDate(),12,'sexta + 1 útil = segunda');
+ assert.equal(s.addBusinessDays(new Date(2026,11,24),1).getDate(),28,'pula o Natal e o fim de semana');
+ assert.equal(s.addBusinessDays(sexta,0).getDate(),9);
+ const pickup=s.arrivalDate({code:'retirada',days:null},sexta),sedex=s.arrivalDate({code:'04014',days:3},sexta);
+ assert.equal(sedex-s.addBusinessDays(sexta,s.PRODUCTION_DAYS+3),0);
+ assert.equal(pickup-s.addBusinessDays(sexta,s.PRODUCTION_DAYS),0);
+ assert.equal(s.arrivalDate({code:'x',days:null},sexta),null);
+});
+
+test('Endereço pelo CEP: Frenet, ViaCEP e CEP inexistente',()=>{
+ assert.deepEqual(s.parseCepAddress({CEP:'86770000',UF:'pr',City:'Santa Fé',District:'Centro',Street:''}),{street:'',district:'Centro',city:'Santa Fé',state:'PR'});
+ assert.deepEqual(s.parseCepAddress({logradouro:'Av. Paulista',bairro:'Bela Vista',localidade:'São Paulo',uf:'SP'}),{street:'Av. Paulista',district:'Bela Vista',city:'São Paulo',state:'SP'});
+ assert.equal(s.parseCepAddress({erro:'true'}),null);assert.equal(s.parseCepAddress({erro:true}),null);assert.equal(s.parseCepAddress(null),null);
+});

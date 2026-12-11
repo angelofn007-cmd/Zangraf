@@ -29,16 +29,7 @@ html[data-theme=dark] .zg-pay-field-error{color:#ff8a80}
 .zg-pay-shipping .zg-pay-note svg{color:var(--muted)}
 .zg-pay-production strong{color:var(--ink);font-weight:600}
 
-/* ===== 11/12: três etapas (Cadastro → Entrega → Pagamento) ===== */
-.zg-pay-steps.is-linked-1 li:nth-child(2):after{transform:scaleX(1)}
-.zg-pay-steps-3{flex-wrap:wrap;row-gap:10px}
-/* Bonequinho do Cadastro: acena na aba aberta */
-.zg-pay-step-cadastro[aria-current=step] .zg-pay-step-icon svg{animation:zg-step-person 2.4s cubic-bezier(.45,0,.3,1) infinite;transform-origin:50% 90%}
-@keyframes zg-step-person{0%,60%,100%{transform:none}15%{transform:rotate(-8deg) translateY(-1px)}30%{transform:rotate(6deg)}45%{transform:rotate(-3deg)}}
-@media(max-width:560px){.zg-pay-steps-3{gap:16px}.zg-pay-steps-3 .zg-pay-step{padding:6px 12px 6px 6px;font-size:12.5px}.zg-pay-steps-3 .zg-pay-step-icon{display:none}
- .zg-pay-steps-3 li+li:before,.zg-pay-steps-3 li+li:after{width:10px;right:calc(100% + 3px)}}
-
-/* Cadastro e pagamento da Cielo dentro da tela de finalizar: as mesmas cores da Minha conta */
+/* Pagamento da Cielo dentro da tela de finalizar: as mesmas cores da Minha conta */
 .zg-pay-embed{--zg-red:#e8221e;--zg-green:#19b33a;--zg-yellow:#f5e21a;--zg-blue:#1aa8e8;--zg-magenta:#e81aa5;--ca-surface:#fff;--ca-soft:color-mix(in srgb,var(--ink) 5%,var(--ca-surface));display:grid;gap:14px;animation:zg-rise .45s cubic-bezier(.22,.8,.24,1) both}
 html[data-theme=dark] .zg-pay-embed{--ca-surface:#111114}
 .zg-pay-embed .cp,.zg-pay-embed .cz{max-width:none}
@@ -47,3 +38,36 @@ html[data-theme=dark] .zg-pay-embed{--ca-surface:#111114}
 .zg-pay-saved>svg{flex-shrink:0;margin-top:2px;padding:3px;box-sizing:content-box;border-radius:50%;background:#19b33a;color:#fff}
 .zg-pay-saved a{color:inherit;font-weight:650;text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){.zg-pay-embed{animation:none}}
+
+/* ===== 11/12: entrega com endereço pelo CEP e previsão de chegada (Frenet) ===== */
+.zg-pay-cep input{max-width:260px}
+.zg-pay-cep-status{display:flex;align-items:center;gap:5px;min-height:18px;font-size:12px;font-weight:500;color:var(--muted)}
+.zg-pay-cep-status svg{flex-shrink:0}
+.zg-pay-cep-status.is-loading svg{animation:zg-spin 1s linear infinite}
+.zg-pay-cep-status.is-ok{color:#2f7d3a}
+html[data-theme=dark] .zg-pay-cep-status.is-ok{color:#7fd48b}
+.zg-pay-cep-status.is-not_found{color:#9a6700}
+html[data-theme=dark] .zg-pay-cep-status.is-not_found{color:#f2c94c}
+.zg-pay-cep-status a{display:inline-flex;align-items:center;gap:3px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.zg-pay-shipping h3 small{margin-left:auto;font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.zg-pay-ship-when{font-size:13.5px;color:var(--ink)}
+.zg-pay-ship-when b{font-weight:700}
+.zg-pay-ship-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.zg-pay-ship-tags em{padding:2px 8px;border-radius:999px;font-size:11px;font-style:normal;font-weight:700;letter-spacing:.02em}
+.zg-pay-ship-tags .is-cheap{background:#e3f5e6;color:#1f6b2c}
+.zg-pay-ship-tags .is-fast{background:#e2f0fc;color:#0f5c9c}
+html[data-theme=dark] .zg-pay-ship-tags .is-cheap{background:#16351c;color:#8fe09b}
+html[data-theme=dark] .zg-pay-ship-tags .is-fast{background:#10283d;color:#8cc8f5}
+/* Linha do tempo: pedido hoje → produção → chegada */
+.zg-pay-timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:14px 0 0;padding:14px 12px;border:1px solid var(--line);border-radius:14px;list-style:none;background:color-mix(in srgb,var(--ink) 3%,transparent);animation:zg-rise .4s cubic-bezier(.22,.8,.24,1) both}
+.zg-pay-timeline li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11.5px;color:var(--muted)}
+.zg-pay-timeline li+li:before{content:"";position:absolute;top:13px;right:calc(50% + 18px);width:calc(100% - 36px);height:2px;border-radius:2px;background:var(--line)}
+.zg-pay-timeline li>svg{box-sizing:content-box;padding:6px;border-radius:50%;background:var(--beige,#f1ede4);color:#5a5c38}
+.zg-pay-timeline li.is-now>svg{background:#2f7d3a;color:#fff}
+.zg-pay-timeline li.is-end>svg{background:#252720;color:#fdf153}
+.zg-pay-timeline span{display:flex;flex-direction:column;gap:2px}
+.zg-pay-timeline b{font-size:13px;font-weight:700;color:var(--ink)}
+html[data-theme=dark] .zg-pay-timeline li>svg{background:#26272b;color:#d8d6c8}
+html[data-theme=dark] .zg-pay-timeline li.is-end>svg{background:#fdf153;color:#252720}
+.zg-pay-sum-arrival dd{font-weight:700;color:var(--ink)}
+@media(max-width:560px){.zg-pay-cep input{max-width:none}.zg-pay-shipping h3{flex-wrap:wrap}.zg-pay-shipping h3 small{margin-left:0;width:100%}}
